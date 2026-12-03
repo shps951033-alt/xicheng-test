@@ -3570,17 +3570,36 @@ function hbSizeCfg(){
   return l[k];
 }
 
+/* ★ 全客製只用我們現成的那一支刀模 → 尺寸與蓋型都由刀模決定（老闆 2026-12-03：
+     「直式的呈現方式比照橫式的」）。這支回傳「這張單走的是哪支刀模」，
+     尺寸鈕底下的小字與蓋型那段說明都吃它，兩個版式寫法才會一致。 */
+function customDieInfo(){
+  if(S.product !== 'hongbao' || S.hbMode !== 'custom') return null;
+  var west = isWestDie(), D = customDie().dieFront;
+  return {
+    flap: west ? 'sqround' : 'round',
+    name: west ? '西式' : '圓口',
+    layout: west ? '橫式' : '直式',
+    front: D.w + ' × ' + D.h,
+    note: '喜成現成' + (west ? '西式' : '圓口') + '刀模（成品 ' + D.w + ' × ' + D.h + '，不含蓋頭）'
+  };
+}
 function buildHbSizes(){
   var list = sizeList(), keys = sizeKeys(), cur = S.hbSize[S.hbLayout];
   $('hbSizeGrid').style.gridTemplateColumns = 'repeat(' + Math.min(keys.length, 4) + ',minmax(0,1fr))';
   $('hbSizeGrid').innerHTML = keys.map(function(k){
     var s = list[k];
-    // 橫式的蓋型是跟著尺寸走的，直接標在尺寸上，客人一眼看得出兩款不一樣
-    var note = s.flap ? '<span class="block text-[11px] text-[#8F8674] mt-1">' +
-                        PRICE.hongbao.flaps[s.flap].name + '</span>' +
-                        (s.note ? '<span class="block text-[10.5px] text-[#6E6558] mt-0.5 leading-4">' + s.note + '</span>' : '')
-                      : '';
-    return '<button class="chip' + (s.flap ? ' !py-2.5' : '') + '" data-hbsize="' + k + '" aria-pressed="' +
+    /* 橫式的蓋型是跟著尺寸走的，直接標在尺寸上，客人一眼看得出兩款不一樣。
+       全客製直式比照橫式：也把刀模的蓋型與來源標在尺寸鈕底下（老闆 2026-12-03）。
+       ⚠️ 不要把 flap／note 寫進 PRICE 的 s18 —— 那一筆公版也在用，寫死會把公版的蓋型一起鎖掉。 */
+    var ci = customDieInfo();
+    var fk = s.flap || (ci ? ci.flap : '');
+    var fnote = s.note || (ci && !s.flap ? ci.note : '');
+    var note = fk ? '<span class="block text-[11px] text-[#8F8674] mt-1">' +
+                    PRICE.hongbao.flaps[fk].name + '</span>' +
+                    (fnote ? '<span class="block text-[10.5px] text-[#6E6558] mt-0.5 leading-4">' + fnote + '</span>' : '')
+                  : '';
+    return '<button class="chip' + (fk ? ' !py-2.5' : '') + '" data-hbsize="' + k + '" aria-pressed="' +
            (k === cur) + '">' + s.label.replace(/ /g, '') + note + '</button>';
   }).join('');
 }
@@ -3815,8 +3834,11 @@ function applyModeUI(){
 /* 蓋型換了：平頭蓋沒有蓋面可加工，整塊收起來並取消勾選 */
 function applyFlapUI(){
   /* 橫式公版只有兩款、蓋型由尺寸決定 —— 這時不讓客人自己挑，
-     直接鎖成該尺寸的蓋型，避免出現「選了做不出來的組合」。 */
-  var fixed = S.product === 'hongbao' && hbSizeCfg() && hbSizeCfg().flap;
+     直接鎖成該尺寸的蓋型，避免出現「選了做不出來的組合」。
+     ★ 全客製（直式與橫式都算）一律鎖成那支現成刀模的蓋型、不給挑，只唯讀顯示
+       —— 老闆 2026-12-03：「直式的呈現方式比照橫式的」。 */
+  var ci0 = customDieInfo();
+  var fixed = (S.product === 'hongbao' && hbSizeCfg() && hbSizeCfg().flap) || (ci0 ? ci0.flap : '');
   if(fixed) S.hbFlap = fixed;
   /* 換版式／換模式時把蓋型拉回這時候真的能選的那組，不然會留著上一個狀態的蓋型
      （畫不出來、也報錯價）。全客製直式只剩圓頭蓋，所以切過來一定會被拉成圓頭蓋。 */
@@ -3832,19 +3854,15 @@ function applyFlapUI(){
     : byoMode() ? '您袋子的蓋型（選一個最接近的）' : '刀模形狀（全客製才需指定）';
 
   var f = flapCfg();
-  // 只剩一個選項（全客製直式）就不用再講「標現成刀模的不收錢」，直接說明為什麼只有這款
-  var oneFlap = flapOK.length === 1 && S.hbMode === 'custom';
-  var why = (fixed && S.hbMode === 'custom')
-            ? '橫式走我們現成的西式刀模，蓋型就是「' + f.name + '」。'
-          : oneFlap
-            ? '直式走我們現成的圓口刀模，成品 ' + PRICE.hongbao.custom.dieFront.w + ' × ' +
-              PRICE.hongbao.custom.dieFront.h + ' 公分、蓋型就是「' + f.name + '」。' +
-              '要別的形狀要新開一支刀模，請用官方 LINE 問我們。'
+  // 全客製：直式與橫式同一個寫法（老闆 2026-12-03「直式的呈現方式比照橫式的」）
+  var why = (ci0)
+            ? ci0.layout + '走我們現成的' + ci0.name + '刀模，成品 ' + ci0.front +
+              ' 公分、蓋型就是「' + f.name + '」。要別的尺寸或形狀要新開一支刀模，請用官方 LINE 問我們。'
           : fixed ? '這款橫式公版是「' + f.name + '」，蓋型隨尺寸固定。'
           : isStock() ? '本款公版的蓋型是「' + f.name + '」。要自己指定刀模形狀請改選「全客製」。'
           : byoMode() ? '選一個最接近您袋子的蓋型，預覽才畫得像；我們不會依這個去開刀模。' : '';
   // 老闆 2026-10-12：現成刀模只有圓頭蓋與西式橫式，其他形狀要新開一支
-  var tail = (pick && !byoMode() && !oneFlap) ? '　標「現成刀模」的不另外收費；標「需新開刀模」的會多一筆開模費。' : '';
+  var tail = (pick && !byoMode()) ? '　標「現成刀模」的不另外收費；標「需新開刀模」的會多一筆開模費。' : '';
   /* 公版一律只做正面（老闆 2026-12-03）→ 蓋型說明裡「蓋面可再燙金或數位印」那句要拿掉 */
   var fdesc = isStock() ? f.desc.replace(/；蓋面可再[^。]*。/, '。') : f.desc;
   $('flapDesc').textContent = why + fdesc + tail;
