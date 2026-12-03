@@ -355,8 +355,11 @@ section[id]{ scroll-margin-top:76px }
           —— 之前預覽卡是 sticky，單欄時價格明細會從它底下滑過去，老闆說不好看。 -->
   <div class="max-w-6xl mx-auto mt-6 grid lg:grid-cols-[minmax(0,1fr),minmax(0,440px)] gap-5 lg:gap-6 items-start">
 
-    <!-- ── 左：設定區（由上往下）── -->
-    <div class="space-y-5">
+    <!-- ── 左：設定區（由上往下）──
+         老闆 2026-12-03：公版要「款式」排在「加工方式」前面 → 這一欄改成 flex-col，
+         由 applyModeUI 用 order 把款式那張卡（matBox）提上來，DOM 不動，
+         全客製／自備袋維持原本的順序。 -->
+    <div class="space-y-5 flex flex-col">
 
       <!-- 公版／全客製：最上層的分野，決定底下哪些東西能選（老闆 2026-10-12） -->
       <div id="modeBox" class="rounded-2xl border border-ink-3 bg-ink-2 p-5">
@@ -389,7 +392,7 @@ section[id]{ scroll-margin-top:76px }
       </div>
 
       <!-- 加工方式（可複選、疊著做） -->
-      <div class="rounded-2xl border border-ink-3 bg-ink-2 p-5">
+      <div id="procBox" class="rounded-2xl border border-ink-3 bg-ink-2 p-5">
         <div class="flex items-baseline justify-between mb-1">
           <span class="lbl !mb-0">加工方式</span>
           <span class="text-[11.5px] text-gold-dim">可複選，一起做</span>
@@ -498,7 +501,7 @@ section[id]{ scroll-margin-top:76px }
       </div>
 
       <!-- 材質 -->
-      <div class="rounded-2xl border border-ink-3 bg-ink-2 p-5 space-y-4">
+      <div id="matBox" class="rounded-2xl border border-ink-3 bg-ink-2 p-5 space-y-4">
         <div>
           <label class="lbl" id="matLabel" for="matSel">紙張材質</label>
           <!-- 老闆 2026-11-22：「傳統春聯紙的選項拿掉，我們配合的紙廠沒有那些紙」
@@ -571,16 +574,21 @@ section[id]{ scroll-margin-top:76px }
           </div>
         </div>
 
+      </div>
+      <!-- ／材質卡結束 -->
+
+      <!-- 燙印色與版／數位印刷色：2026-12-03 從材質卡拆出來自成一張卡。
+           公版要把「款式」提到「加工方式」上面（老闆 2026-12-03），但選色挑版
+           還是應該排在加工方式後面 —— 同一張卡做不到，所以拆開。 -->
+      <div id="foilBox" class="rounded-2xl border border-ink-3 bg-ink-2 p-5 space-y-4">
+
         <div id="foilColorBox">
           <div class="flex items-baseline justify-between mb-1">
             <span class="lbl !mb-0">燙印色與版</span>
             <span class="text-[11.5px] text-gold-dim">每一塊版分開算</span>
           </div>
-          <p class="text-[12px] text-[#8F8674] mt-1 mb-3 leading-5">
-            一個顏色＝一塊版。兩色疊燙、或正反面圖案不同，都要各算一塊版——請分別新增，
-            <span class="text-gold-light">尺寸填你圖稿實際要燙多大</span>（該塊版自己的，不要把幾塊版加總）。<br>
-            <span id="areaHintLine"></span>
-          </p>
+          <!-- 這段說明由 buildPlateList 依模式改寫：公版沒有尺寸可填（老闆 2026-12-03） -->
+          <p id="foilIntro" class="text-[12px] text-[#8F8674] mt-1 mb-3 leading-5"></p>
           <div id="plateList" class="space-y-2"></div>
           <button type="button" id="plateAdd"
             class="mt-3 text-[13px] text-gold-dim hover:text-gold-light underline underline-offset-4">＋ 新增一塊版</button>
@@ -649,7 +657,8 @@ section[id]{ scroll-margin-top:76px }
         <div>
           <span class="lbl">加購加工（選填）</span>
           <div class="grid gap-2">
-            <label class="chip !text-left flex items-center gap-2.5 cursor-pointer">
+            <!-- 成品袋（公版／自備袋）沒辦法再軋型 → 整顆不出現（老闆 2026-12-03：做不了的不要出現） -->
+            <label id="diecutWrap" class="chip !text-left flex items-center gap-2.5 cursor-pointer">
               <input type="checkbox" id="diecutChk" class="w-4 h-4 accent-[#D4AF37] mt-0.5">
               <span>
                 <span class="block">特殊刀模（需新開）</span>
@@ -731,7 +740,8 @@ section[id]{ scroll-margin-top:76px }
         <!-- 擺字區（老闆 2026-11-18）：加吉祥話、拖到想要的位置；選中的那個可以換面／改字級／刪除 -->
         <div id="placeBox" class="px-4 py-3 border-t border-ink-3">
           <div class="flex items-center justify-between gap-3 flex-wrap">
-            <span class="text-[12px] text-gold-dim">加字放上去，直接用手指或滑鼠拖到喜歡的位置；正面、背面、蓋頭上都可以拖</span>
+            <!-- 這行由 applyModeUI 改寫：公版只做正面（老闆 2026-12-03） -->
+            <span id="placeHint" class="text-[12px] text-gold-dim"></span>
             <div class="flex gap-1.5 flex-wrap" id="greetBtns"><!-- JS 產生 --></div>
           </div>
           <div id="itemBar" class="hidden mt-3 pt-3 border-t border-ink-3">
@@ -801,9 +811,8 @@ section[id]{ scroll-margin-top:76px }
             <span id="perUnit" class="block text-[12px] text-[#8F8674] mt-2"></span>
           </div>
         </div>
-        <p class="text-[11.5px] text-[#7E7565] mt-4 leading-5">
-          燙金製版費為固定報價，<span class="text-gold-light">依實際燙印面積另行增減費用</span>。<br>
-        </p>
+        <!-- 這行備註由 renderPrice 依模式改寫（公版是固定價、不依面積增減） -->
+        <p id="plateNote" class="text-[11.5px] text-[#7E7565] mt-4 leading-5"></p>
         </div><!-- ／收窄區 -->
       </div>
       <!-- ／價格明細結束 -->
@@ -1198,6 +1207,16 @@ var PRICE = {
          ‧這就是燙金工費「正常面積 3 元」那一檔的範圍，超出去就是滿版那檔
          ‧預覽上的可燙金虛線框也照這個比例畫，客人看得到實際能燙多大 */
     foilArea: { short:6, long:15, cm2:90, label:'6 × 15 公分' },
+    /* ★★ 公版燙金（老闆 2026-12-03 當面定案，整組取代原本「公版也照面積算版費」的做法）★★
+         老闆原話：「公版一律只有正面單面就好，燙金版直接 500 元，不論客人要燙多大面積，
+         我都直接用 6*15 公分算燙金版費，不用再填燙印面積。所以示意圖就是直接規範
+         置中 6*15 公分的燙印範圍。」
+       ‧**一塊版固定 500 元**，不看面積（兩色就是兩塊版＝1,000）
+       ‧公版不給客人填燙印尺寸，狀態一律鎖成 6 × 15（見 lockStockPlate）
+       ‧示意圖只畫正面，虛線框就是正面置中 6 × 15
+       ‧工費照舊走 foilLabor 的「正常面積一色 3 元」那檔（90㎠ 剛好＝正常面積，不會跳滿版）
+       ⚠️ 這個 500 只給公版用。全客製／自備袋仍照 foilPlate 的 max(250, 面積×4.4999)。 */
+    stockFoil: { plate:500, w:6, h:15, cm2:90, label:'6 × 15 公分' },
     procUnit: {
       digital: { 10:21.5, 30:13.5, 50:10.0, 100:6.0, 300:4.8, 500:4.2, 1000:3.5, 2000:3.0 },
       emboss:  { 100:0.8 },
@@ -1923,7 +1942,28 @@ function sizeRowHtml(key, p, label){
          '</div>';
 }
 /* 燙印版列表：一列＝一塊版＝一個顏色＋該塊版自己的燙印長寬 */
+/* 公版那一列的「尺寸」欄位換成一行固定說明（老闆 2026-12-03：公版不用填燙印面積） */
+function stockFoilRowHtml(){
+  return '<div class="mt-2 text-[12px] text-[#8F8674] leading-5">' +
+           '燙印範圍：<span class="text-gold-light">正面置中 ' + PRICE.hongbao.stockFoil.label +
+           '</span>（公版固定，不用填尺寸）</div>';
+}
 function buildPlateList(){
+  /* 上面那段說明文字分兩種寫法（老闆 2026-12-03）：
+       公版 → 範圍固定、不用填尺寸
+       其他 → 照客人實際圖稿填長寬 */
+  var intro = $('foilIntro');
+  if(intro){
+    intro.innerHTML = isStock()
+      ? '一個顏色＝一塊版。公版的燙印範圍固定在<span class="text-gold-light">正面置中 ' +
+        PRICE.hongbao.stockFoil.label + '</span>，不用填尺寸；' +
+        '要燙兩色就多加一塊版，每塊版各自算版費。'
+      : '一個顏色＝一塊版。兩色疊燙、或正反面圖案不同，都要各算一塊版——請分別新增，' +
+        '<span class="text-gold-light">尺寸填你圖稿實際要燙多大</span>（該塊版自己的，不要把幾塊版加總）。' +
+        '<br><span id="areaHintLine"></span>';
+  }
+  // 公版：每次重畫都把版的尺寸鎖回 6 × 15，免得從全客製切過來時留著舊數字
+  if(isStock()) S.plates.forEach(lockStockPlate);
   // 把「正常燙印範圍」寫出來，客人才知道什麼情況會跳到滿版那一檔
   var FA = PRICE.hongbao.foilArea, hint = $('areaHintLine'), m = foilMaxCm();
   if(hint){
@@ -1950,7 +1990,7 @@ function buildPlateList(){
                    'data-pdel="' + i + '" aria-label="移除這塊版">×</button>'
                  : '<span class="shrink-0 w-6"></span>') +
              '</div>' +
-             sizeRowHtml('foil:' + i, p, '燙印尺寸') +
+             (isStock() ? stockFoilRowHtml() : sizeRowHtml('foil:' + i, p, '燙印尺寸')) +
            '</div>';
   }).join('');
 }
@@ -2396,6 +2436,8 @@ function renderItemBar(){
      挑到的色不在上面任何一塊版裡就提醒 —— 多一個色就是多一塊版、要多一次製版費。 */
   var foilOn = hasProc('foil');
   $('itemFoilBox').classList.toggle('hidden', !foilOn);
+  // 公版沒有尺寸欄可以帶（範圍固定 6 × 15），這顆按鈕就不出現
+  $('itemUseSize').classList.toggle('hidden', isStock());
   if(foilOn){
     $('itemFoilSel').innerHTML = FOILS.map(function(f){
       return '<option value="' + f.k + '"' + (f.k === it.foil ? ' selected' : '') + '>' + f.name + '</option>';
@@ -2616,6 +2658,8 @@ function renderPreview(){
     /* 正反兩面並排（老闆 2026-11-18：「預覽的示意圖 用正反2面」）。
        現在除了糊邊整張都能燙，背面也要讓客人看得到可以做。
        背面那欄往下墊一個蓋頭的高度，兩片袋身才會對齊在同一條線上。 */
+    /* 公版只做正面（老闆 2026-12-03）→ 背面那一片整個不畫，虛線框就是固定的置中 6 × 15 */
+    var oneSide = isStock();
     var backBox = area(bx, by, bw, bh, noItems ? '背面也可燙金' : '') + faceHtml('back');
     var cap = 'text-center text-[11px] text-[#7E7565] mt-2 tracking-[.14em]';
     /* ★ 老闆 2026-11-18：「示意圖就隨意讓客人拖拉就好，不用分正面背面」
@@ -2625,16 +2669,19 @@ function renderPreview(){
     html = '<div id="pvBoard" class="relative">' +
              '<div class="flex items-start justify-center gap-5 sm:gap-7">' +
                '<div style="width:' + W + 'px">' + envelopeArt(W, flapH, H, mat.css, '', bodyInner) + '</div>' +
-               '<div style="width:' + W + 'px;padding-top:' + flapH + 'px">' + backArt(W, H, mat.css, backBox) + '</div>' +
+               (oneSide ? ''
+                 : '<div style="width:' + W + 'px;padding-top:' + flapH + 'px">' +
+                   backArt(W, H, mat.css, backBox) + '</div>') +
              '</div>' +
              // 圖文層蓋在整張示意圖上，所以文字說明要放到 pvBoard 外面，不然會被一起算進可拖範圍
              '<div id="pvLayer" class="absolute inset-0">' + S.items.map(itemHtml).join('') + '</div>' +
            '</div>' +
            '<div class="flex justify-center gap-5 sm:gap-7">' +
              '<p class="' + cap + '" style="width:' + W + 'px">正面（蓋子未摺）</p>' +
-             '<p class="' + cap + '" style="width:' + W + 'px">背面</p>' +
+             (oneSide ? '' : '<p class="' + cap + '" style="width:' + W + 'px">背面</p>') +
            '</div>' +
            '<p class="text-center text-[11px] text-[#7E7565] mt-3 tracking-[.14em]">攤平示意' +
+           (oneSide ? '　公版只燙正面，範圍固定置中 ' + PRICE.hongbao.stockFoil.label : '') +
            (flapOn() ? '　蓋面虛線內亦可加工' : '') +
            (isFormed() ? '' : '　糊邊以外都能燙金／打凸') + '</p>';
 
@@ -2907,17 +2954,22 @@ function calc(){
   var foilPlateCount = foil ? S.plates.length : 0;
   var plateRows = [];
   if(foilPlateCount){
-    // 每塊版各算各的 max(250, 面積×4.4999)，絕不把面積加總；算式不寫給客人看
-    var pf = S.plates.reduce(function(s, p){
-      return s + Math.round(Math.max(PRICE.foilPlate.min, (+p.area || 0) * PRICE.foilPlate.rate));
-    }, 0);
+    /* ★ 公版（老闆 2026-12-03）：一塊版固定 500 元，不看面積 ——
+         他說「燙金版直接 500 元，不論客人要燙多大面積，我都直接用 6*15 公分算」。
+       其他模式照舊：每塊版各算各的 max(250, 面積×4.4999)，絕不把面積加總；算式不給客人看。 */
+    var pf = isStock()
+      ? S.plates.length * PRICE.hongbao.stockFoil.plate
+      : S.plates.reduce(function(s, p){
+          return s + Math.round(Math.max(PRICE.foilPlate.min, (+p.area || 0) * PRICE.foilPlate.rate));
+        }, 0);
     plateRows.push({
       name:'燙金製版費', sort:42,
       note: foilPlateCount + ' 塊版（' +
             S.plates.map(function(p){
               var f = FOILS.filter(function(x){ return x.k === p.color })[0];
               return (f ? f.name : p.color) + (p.full ? '・滿版' : '');
-            }).join('、') + '），每色一塊、各自計價　※ ' + PRICE.foilPlate.note,
+            }).join('、') + '），每色一塊、各自計價　※ ' +
+            (isStock() ? '公版版費固定，不依面積增減' : PRICE.foilPlate.note),
       v: pf
     });
   }
@@ -3059,6 +3111,11 @@ function applyOppUI(){
 
 function renderPrice(){
   applyOppUI();
+  /* 明細底下那行備註：公版是固定版費（老闆 2026-12-03），不能再寫「依面積增減」 */
+  var pn = $('plateNote');
+  if(pn) pn.innerHTML = isStock()
+    ? '公版燙金製版費為<span class="text-gold-light">固定價</span>，不論實際燙印面積，一塊版就是一塊版的錢。'
+    : '燙金製版費為固定報價，<span class="text-gold-light">依實際燙印面積另行增減費用</span>。';
   var q = calc();
   var rows = [];
   var mat = matCfg();
@@ -3401,6 +3458,11 @@ function foilMaxCm(){
    只看有勾的工序）；都沒填就退回正常燙印範圍 6 × 15。回傳的 w 是橫向、h 是縱向，
    跟客人填的「寬 × 長」同一個方向，不自己幫他轉向。 */
 function foilBoxCm(){
+  /* 公版：範圍固定在正面置中 6 × 15，不看客人填什麼（老闆 2026-12-03） */
+  if(isStock()){
+    var SF = PRICE.hongbao.stockFoil;
+    return { w:SF.w, h:SF.h, label:'燙印範圍 ' + SF.label + '・置中', own:true };
+  }
   var FA = PRICE.hongbao.foilArea, list = [], best = null;
   if(hasProc('foil'))   list = list.concat(S.plates);
   if(hasProc('emboss')) list = list.concat(S.embossPlates);
@@ -3487,6 +3549,14 @@ function buildFlaps(){
      isStock()  ＝「是我們的公版袋」→ 有紙材費、款式固定
      isFormed() ＝「已經糊好的成品袋」（stock 或 byo）→ 不能再進壓力機打凸打凹、不用刀模 */
 function isStock(){ return S.product === 'hongbao' && S.hbMode === 'stock' }
+/* 公版的燙印範圍固定「正面置中 6 × 15 公分」，版費也固定（老闆 2026-12-03）。
+   客人不填尺寸，所以狀態這邊一律鎖成 6 × 15 —— 工費分檔、示意圖、訂單摘要
+   都是讀這組數字，不鎖的話從全客製切過來會留著上一組大小、各說各話。 */
+function lockStockPlate(p){
+  var SF = PRICE.hongbao.stockFoil;
+  p.w = SF.w; p.h = SF.h; p.area = SF.cm2; p.full = false;
+  return p;
+}
 function byoMode(){ return S.product === 'hongbao' && S.hbMode === 'byo' }
 /* 自備袋要客人多寄幾個備品（老闆 2026-11-19）：至少 10 個，或總數 5%，取多的 */
 function byoSpareQty(qty){
@@ -3540,7 +3610,8 @@ function applyModeUI(){
   $('modeBox').classList.toggle('hidden', !hb);
   if(hb) pressGroup('mode', S.hbMode);
   $('modeDesc').textContent = !hb ? '' : stock
-    ? '用現成的公版袋子加工：紙材與蓋型都是現成的，只做燙金／數位印。不能打凸、打凹（成型的袋子沒辦法再進壓力機）。'
+    ? '用現成的公版袋子加工：紙材與蓋型都是現成的，只做正面單面的燙金，燙印範圍固定在正面置中 '
+      + PRICE.hongbao.stockFoil.label + '。要數位印、打凸打凹，或自己挑紙、挑尺寸，請改選「全客製」。'
     : byo
     ? '您自己的紅包袋寄來給我們加工：線上金額只算燙金／印刷的工費與製版費，不含袋子。'
       + '袋子已經糊好了，一樣不能打凸、打凹。寄之前請先用 LINE 跟我們確認。'
@@ -3563,6 +3634,12 @@ function applyModeUI(){
   if(szHint) szHint.classList.toggle('hidden', !byo);
   // 擺字區只有紅包袋有（春聯的預覽沒有正反面可以放）
   $('placeBox').classList.toggle('hidden', !hb);
+  /* 公版只燙正面、範圍固定（老闆 2026-12-03）→ 說明不能再寫「背面、蓋頭都可以拖」 */
+  var ph = $('placeHint');
+  if(ph) ph.textContent = stock
+    ? '加字放上去，直接用手指或滑鼠拖到喜歡的位置；公版只燙正面，請擺在正面虛線框（置中 '
+      + PRICE.hongbao.stockFoil.label + '）裡面'
+    : '加字放上去，直接用手指或滑鼠拖到喜歡的位置；正面、背面、蓋頭上都可以拖';
   if(stock){ applyStock(); buildStockList() }
 
   /* 同一個位置兩種選單：公版挑「款式」（紙材跟著走）、全客製挑「紙張材質」。
@@ -3592,11 +3669,30 @@ function applyModeUI(){
   // 刀模形狀：只有全客製才「選」；公版是現成款式，跟著尺寸走
   applyFlapUI();
 
-  // 打凸／打凹：公版不能做，停用並取消勾選
-  Object.keys(PRICE.processes).forEach(function(k){
-    var only = PRICE.processes[k].customOnly || k === 'emboss' || k === 'deboss';
-    if(only && !canPress() && S.procs[k]) S.procs[k] = false;
-  });
+  /* 這個模式做不了的工序一律取消勾選（按鈕本身已經不出現了，見 procOK）。 */
+  Object.keys(PRICE.processes).forEach(function(k){ if(!procOK(k)) S.procs[k] = false });
+
+  /* ★ 公版（老闆 2026-12-03）：只剩燙金一種工序 → 直接幫他勾著，不然畫面會跳
+       「請至少選一道加工方式」。同時鎖成正面單面、燙印範圍固定 6 × 15。 */
+  if(stock){
+    S.procs.foil = true;
+    S.sides = 'single';
+    pressGroup('sides', 'single');
+    S.plates.forEach(lockStockPlate);
+  }
+
+  /* ★ 版面順序（老闆 2026-12-03）：公版要「公版款式」排在「加工方式」前面。
+     左欄是 flex-col，所以只要把訂製方式與款式那兩張卡的 order 調到前面就好，
+     DOM 不動 → 全客製／自備袋維持原本的順序。 */
+  $('modeBox').style.order = stock ? '-2' : '';
+  $('matBox').style.order  = stock ? '-1' : '';
+
+  /* 特殊刀模（挖窗、異形開口）要平張上機 → 成品袋做不了，整顆不出現（老闆 2026-12-03） */
+  var dw = $('diecutWrap');
+  if(dw){
+    dw.classList.toggle('hidden', hb && isFormed());
+    if(hb && isFormed() && S.diecut){ S.diecut = false; $('diecutChk').checked = false }
+  }
 }
 
 /* 蓋型換了：平頭蓋沒有蓋面可加工，整塊收起來並取消勾選 */
@@ -3630,9 +3726,13 @@ function applyFlapUI(){
           : byoMode() ? '選一個最接近您袋子的蓋型，預覽才畫得像；我們不會依這個去開刀模。' : '';
   // 老闆 2026-10-12：現成刀模只有圓頭蓋與西式橫式，其他形狀要新開一支
   var tail = (pick && !byoMode()) ? '　標「現成刀模」的不另外收費；標「需新開刀模」的會多一筆開模費。' : '';
-  $('flapDesc').textContent = why + f.desc + tail;
-  $('flapPrintBox').classList.toggle('hidden', !f.canPrint);
-  if(!f.canPrint && S.flapPrint){
+  /* 公版一律只做正面（老闆 2026-12-03）→ 蓋型說明裡「蓋面可再燙金或數位印」那句要拿掉 */
+  var fdesc = isStock() ? f.desc.replace(/；蓋面可再[^。]*。/, '。') : f.desc;
+  $('flapDesc').textContent = why + fdesc + tail;
+  /* 蓋面加工整區：公版不出現（只做正面），其他模式照舊看蓋型有沒有蓋面 */
+  var canFlapWork = f.canPrint && !isStock();
+  $('flapPrintBox').classList.toggle('hidden', !canFlapWork);
+  if(!canFlapWork && S.flapPrint){
     S.flapPrint = false;
     $('flapChk').checked = false;
     $('flapTextBox').classList.add('hidden');
@@ -3640,25 +3740,33 @@ function applyFlapUI(){
   $('flapChkLabel').textContent = hasProc('foil') ? '蓋面也加燙金' : '蓋面也加印';
 }
 
+/* ★ 這個模式做得到哪些工序（老闆 2026-12-03：「做不了的，直接不要出現選項，看起來才不會複雜」）
+     ‧公版現貨 → **只有燙金**。數位印老闆 2026-12-03 說「不接公版數位印」；
+       合版／打凸／打凹本來就要平張上機，成型的袋子做不了。
+     ‧自備袋　 → 一樣是成品袋，不能合版／打凸／打凹，剩燙金與數位印。
+     ‧全客製　 → 全部都能選。
+   ⚠️ 以前是把做不了的畫成灰色按鈕留在畫面上，老闆說太複雜 → 現在整顆不出現，別改回去。 */
+function procOK(k){
+  if(isStock()) return k === 'foil';
+  var p = PRICE.processes[k];
+  return !((p.customOnly || k === 'emboss' || k === 'deboss') && !canPress());
+}
 /* 工序清單（複選按鈕） */
 function buildProcs(){
   $('procGrid').innerHTML = Object.keys(PRICE.processes)
+    .filter(procOK)
     .sort(function(a, b){ return PRICE.processes[a].order - PRICE.processes[b].order })
     .map(function(k){
       var p = PRICE.processes[k];
-      // 公版袋子已經糊好，沒辦法再進壓力機 → 打凸／打凹停用並說明原因
-      var off = (PRICE.processes[k].customOnly || k === 'emboss' || k === 'deboss') && !canPress();
-      return '<button class="chip !text-left !py-3 !px-3.5' + (off ? ' opacity-40 cursor-not-allowed' : '') +
-             '" data-proc="' + k + '" aria-pressed="' + (!off && !!S.procs[k]) + '"' +
-             (off ? ' disabled title="公版不能打凸／打凹，請改選全客製"' : '') + '>' +
+      return '<button class="chip !text-left !py-3 !px-3.5" data-proc="' + k +
+             '" aria-pressed="' + (!!S.procs[k]) + '">' +
                '<span class="flex items-start gap-2.5">' +
                  '<span class="shrink-0 mt-0.5 w-4 h-4 rounded border border-gold-dim/60 grid place-items-center text-[11px] leading-none">' +
                    (S.procs[k] ? '✓' : '') + '</span>' +
                  '<span><span class="block text-[13.5px]">' + p.name + '</span>' +
                  '<span class="block text-[11.5px] text-[#8F8674] mt-1 leading-5">' +
-                 (off ? '公版做不了（要平張上機），<span class="text-gold-dim">請改選「全客製」</span>'
-                      : p.desc + '　<span class="text-gold-dim">' +
-                        (((clLabor(k) || {}).moq) || p.moq) + ' 份起</span>') +
+                 p.desc + '　<span class="text-gold-dim">' +
+                 (((clLabor(k) || {}).moq) || p.moq) + ' 份起</span>' +
                  '</span></span>' +
                '</span></button>';
     }).join('');
@@ -3673,8 +3781,10 @@ function applyCraftUI(){
   buildProcs();
   $('foilColorBox').classList.toggle('hidden', !foil);
   $('inkColorBox').classList.toggle('hidden',  !dig);
-  // 單／雙面只對數位印刷有意義；春聯一律單面，連選項都不給
-  $('sidesBox').classList.toggle('hidden', !dig || S.product === 'chunlian');
+  // 燙印色與版自成一張卡（2026-12-03 拆出來）→ 兩塊都沒內容時整張收起來，不留空框
+  $('foilBox').classList.toggle('hidden', !foil && !dig);
+  // 單／雙面只對數位印刷有意義；春聯一律單面，公版也一律正面單面（老闆 2026-12-03）
+  $('sidesBox').classList.toggle('hidden', !dig || S.product === 'chunlian' || isStock());
   $('embossBox').classList.toggle('hidden', !hasProc('emboss'));
   $('debossBox').classList.toggle('hidden', !hasProc('deboss'));
   $('sidesLabel').textContent = foil ? '燙金面' : '印刷面';
@@ -3967,6 +4077,8 @@ $('itemFoilSel').addEventListener('change', function(){
 /* 把預覽上量到的實際公分，帶進「燙印尺寸」的長寬欄 —— 客人拉到喜歡的大小就不用自己換算。
    帶去哪一塊版：這一筆的箔色對得上就帶那一塊，對不上就帶第 1 塊。 */
 $('itemUseSize').addEventListener('click', function(){
+  // 公版的燙印範圍是固定的（老闆 2026-12-03），不讓這顆把尺寸改掉
+  if(isStock()) return;
   var it = selItem(); if(!it) return;
   var c = itemCm(it.id); if(!c) return;
   var idx = -1;
@@ -4124,8 +4236,11 @@ function orderText(no){
     S.plates.forEach(function(p, i){
       var f = FOILS.filter(function(x){ return x.k === p.color })[0];
       // 老闆 2026-11-18：面積以客人圖稿為主 → 單子上要看到他填的長寬，面積放後面備註
-      L.push('　第 ' + (i + 1) + ' 版：' + (f ? f.name : p.color) + '　燙印尺寸 ' + p.w + ' × ' + p.h +
-             ' 公分（' + p.area + ' 平方公分' + (p.full ? '，滿版那一檔' : '') + '）');
+      L.push('　第 ' + (i + 1) + ' 版：' + (f ? f.name : p.color) + (isStock()
+        // 公版沒有讓客人填尺寸（老闆 2026-12-03），單子上就寫固定範圍
+        ? '　燙印範圍 正面置中 ' + PRICE.hongbao.stockFoil.label + '（公版固定）'
+        : '　燙印尺寸 ' + p.w + ' × ' + p.h + ' 公分（' + p.area + ' 平方公分' +
+          (p.full ? '，滿版那一檔' : '') + '）'));
     });
   }
   if(hasProc('digital')){
@@ -4210,7 +4325,9 @@ function orderText(no){
 
   L.push('');
   L.push('※ 完稿檔請以 LINE 傳送（PDF／AI，文字轉外框、圖片嵌入）');
-  L.push('※ 燙金製版費為固定報價，依實際燙印面積另行增減費用');
+  L.push(isStock()
+    ? '※ 公版燙金製版費為固定價，不依實際燙印面積增減'
+    : '※ 燙金製版費為固定報價，依實際燙印面積另行增減費用');
   return L.join('\n');
 }
 function val(id){ var e = $(id); return e ? e.value.trim() : '' }
