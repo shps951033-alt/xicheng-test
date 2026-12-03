@@ -353,7 +353,7 @@ section[id]{ scroll-margin-top:76px }
        手機仍是單欄（設定 → 預覽 → 價格），順序不變。
        ⚠️ 價格試算明細改成「橫跨兩欄、放最下面」，而且**不再 sticky**
           —— 之前預覽卡是 sticky，單欄時價格明細會從它底下滑過去，老闆說不好看。 -->
-  <div class="max-w-6xl mx-auto mt-6 grid lg:grid-cols-[minmax(0,1fr),minmax(0,440px)] gap-5 lg:gap-6 items-start">
+  <div id="wsGrid" class="max-w-6xl mx-auto mt-6 grid lg:grid-cols-[minmax(0,1fr),minmax(0,440px)] gap-5 lg:gap-6 items-start">
 
     <!-- ── 左：設定區（由上往下）──
          老闆 2026-12-03：公版要「款式」排在「加工方式」前面 → 這一欄改成 flex-col，
@@ -384,8 +384,11 @@ section[id]{ scroll-margin-top:76px }
           ③ <span class="text-gold-light">請多寄備品：總數的 5%，至少 10 個</span>（例如訂 500 個就多寄 25 個）。
              燙金是一個一個過機器，難免有幾個位置歪掉或吃箔不勻，我們不另外收費，但袋子要您自己補。<br>
           ④ 線上這個金額<span class="text-gold-light">不含袋子</span>，只算燙金工費與製版費；加工完寄回的運費另計。<br>
+          <!-- 老闆 2026-12-03：自備袋整組精簡成「燙金＋箔色＋數量」 -->
+          ⑤ 線上只要選<span class="text-gold-light">箔色與數量</span>就好：袋子尺寸、要燙多大、燙在哪裡，
+             都在 LINE 上跟您確認，不用在這裡填。<br>
           <!-- 老闆 2026-11-19：自備紅包袋不收整理費 -->
-          ⑤ <span class="text-gold-light">不另收整理費</span>：袋子寄來我們幫您點數、整理、上機，這些不另外跟您收錢；
+          ⑥ <span class="text-gold-light">不另收整理費</span>：袋子寄來我們幫您點數、整理、上機，這些不另外跟您收錢；
              一樣是燙金 100 份起。<br>
           <span class="block mt-1 text-[#6E6558]">※ 太厚、已經裝好東西、表面上過亮膜或有凹凸紋路的袋子不一定吃得上箔，先問過比較保險。</span>
         </div>
@@ -603,8 +606,8 @@ section[id]{ scroll-margin-top:76px }
       </div>
 
 
-      <!-- 圖檔上傳 -->
-      <div class="rounded-2xl border border-ink-3 bg-ink-2 p-5">
+      <!-- 圖檔上傳（自備袋不出現：老闆 2026-12-03「上傳那邊也刪掉」） -->
+      <div id="uploadBox" class="rounded-2xl border border-ink-3 bg-ink-2 p-5">
         <span class="lbl">上傳 Logo／圖檔（PNG／SVG／AI，可多份）</span>
         <label for="fileInp" class="block border border-dashed border-ink-4 hover:border-gold-dim rounded-xl p-5 text-center cursor-pointer transition">
           <svg class="mx-auto mb-2 text-gold-dim" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
@@ -722,7 +725,7 @@ section[id]{ scroll-margin-top:76px }
             若直接把 sticky 放在格子本身，Chrome 會讓它滑出自己那一列、
             蓋住底下橫跨兩欄的價格明細（老闆 2026-11-17 回報「這邊擋到了」）。
             外層撐滿後，sticky 的活動範圍就被鎖在設定欄那一列裡，到底就停住。 -->
-    <div class="self-stretch">
+    <div id="previewCol" class="self-stretch">
     <div class="lg:sticky lg:top-24">
       <div class="rounded-2xl border border-ink-3 bg-ink-2 overflow-hidden">
         <div class="flex items-center justify-between px-4 py-3 border-b border-ink-3">
@@ -1217,6 +1220,17 @@ var PRICE = {
        ‧工費照舊走 foilLabor 的「正常面積一色 3 元」那檔（90㎠ 剛好＝正常面積，不會跳滿版）
        ⚠️ 這個 500 只給公版用。全客製／自備袋仍照 foilPlate 的 max(250, 面積×4.4999)。 */
     stockFoil: { plate:500, w:6, h:15, cm2:90, label:'6 × 15 公分' },
+    /* ★★ 自備袋加工（老闆 2026-12-03 當面給的整組價，取代原本沿用公版那套）★★
+         老闆原話：「自備袋加工那邊，加工方式燙金就好。然後燙一塊版板費 750 元，
+         一樣僅單面。燙一色 5 元。基本上機費 1200 元。套準 2 色以上每一色加 1 元。」
+       ‧版費：一塊版固定 **750**，不看面積（兩色＝兩塊版＝1,500）
+       ‧工費：燙一色 **每個 5 元**；2 色以上要套準 → **每一色加 1 元** ⇒ 每色 6 元、
+               n 色就是 6n（例：2 色每個 12、3 色每個 18）
+       ‧**基本上機費 1,200**：工費算出來不到 1,200 就以 1,200 計
+       ‧一律單面；客人自備袋子，所以沒有紙錢、沒有放損費（備品請他多寄）
+       ⚠️ 三套價各走各的，不可互套：公版 500／塊版＋工費 3；自備袋 750／塊版＋工費 5；
+          全客製 max(250, 面積×4.4999)＋工費 3。 */
+    byoFoil: { plate:750, one:5, regAdd:1, min:1200 },
     procUnit: {
       digital: { 10:21.5, 30:13.5, 50:10.0, 100:6.0, 300:4.8, 500:4.2, 1000:3.5, 2000:3.0 },
       emboss:  { 100:0.8 },
@@ -1895,6 +1909,8 @@ function specText(){
       var s = stockCfg();
       return s.spec + '（' + PRICE.hongbao.layouts[s.layout].name + '・' + flapCfg().name + '）';
     }
+    // 自備袋 2026-12-03 起不問尺寸蓋型（老闆：「尺寸那邊也可以刪掉」）→ 收到袋子再確認
+    if(byoMode()) return '依客人寄來的袋子為準（網站未填尺寸蓋型）';
     return hbSizeCfg().label + ' cm（' + PRICE.hongbao.layouts[S.hbLayout].name + '）・' + flapCfg().name;
   }
   return S.couplet === 'dofang' ? sizeCfg().spec : typeCfg().spec;
@@ -1958,6 +1974,9 @@ function buildPlateList(){
       ? '一個顏色＝一塊版。公版的燙印範圍固定在<span class="text-gold-light">正面置中 ' +
         PRICE.hongbao.stockFoil.label + '</span>，不用填尺寸；' +
         '要燙兩色就多加一塊版，每塊版各自算版費。'
+      : byoMode()
+      ? '一個顏色＝一塊版。<span class="text-gold-light">選您要燙的箔色就好</span>，' +
+        '尺寸與位置我們收到單之後用官方 LINE 跟您確認；要燙兩色就多加一塊版。'
       : '一個顏色＝一塊版。兩色疊燙、或正反面圖案不同，都要各算一塊版——請分別新增，' +
         '<span class="text-gold-light">尺寸填你圖稿實際要燙多大</span>（該塊版自己的，不要把幾塊版加總）。' +
         '<br><span id="areaHintLine"></span>';
@@ -1990,7 +2009,10 @@ function buildPlateList(){
                    'data-pdel="' + i + '" aria-label="移除這塊版">×</button>'
                  : '<span class="shrink-0 w-6"></span>') +
              '</div>' +
-             (isStock() ? stockFoilRowHtml() : sizeRowHtml('foil:' + i, p, '燙印尺寸')) +
+             (isStock() ? stockFoilRowHtml()
+               // 自備袋只選箔色，不填尺寸（老闆 2026-12-03）
+               : byoMode() ? ''
+               : sizeRowHtml('foil:' + i, p, '燙印尺寸')) +
            '</div>';
   }).join('');
 }
@@ -2868,6 +2890,21 @@ function calc(){
       rawC = qty * perC;
       u = Math.max(minC, rawC) / qty;
       if(rawC < minC) note = (note ? note + '，' : '') + '數量少，這筆以基本費計';
+    } else if(k === 'foil' && byoMode()){
+      /* ★ 自備袋的燙金工費（老闆 2026-12-03 給的整組價）：
+           一色 每個 5 元；2 色以上要套準 → 每一色加 1 元 ⇒ 每色 6 元、n 色就是 6n；
+           整筆有基本上機費 1,200，算出來不到就以 1,200 計。
+         ⚠️ 不要拿公版那組 foilLabor（3／4／10）來算自備袋。 */
+      var BF = PRICE.hongbao.byoFoil, nb = S.plates.length;
+      var perB = nb >= 2 ? (BF.one + BF.regAdd) * nb : BF.one;
+      // 特殊箔材的加價逐版累加（雷射金／玫瑰金等），跟其他模式同一套
+      var fxb = S.plates.reduce(function(s, p){ return s + (PRICE.foilExtra[p.color] || 0) }, 0);
+      perB += fxb;
+      rawC = qty * perB;
+      u = Math.max(BF.min, rawC) / qty;
+      note = nb >= 2 ? '燙 ' + nb + ' 色＋套準對位' : '燙一色';
+      if(fxb) note += '，含特殊箔材加價';
+      if(rawC < BF.min) note += '，數量少，這筆以基本上機費計';
     } else if(k === 'foil' && PRICE[S.product].foilLabor){
       /* 老闆 2026-10-12 的固定價：正常一色 3／滿版一色 4／2 色以上且套準 10。
          ⚠️ 10 元那檔已含套準，不要再疊套準費；也不要再乘版數（10 元就是整個的價）。 */
@@ -2959,6 +2996,9 @@ function calc(){
        其他模式照舊：每塊版各算各的 max(250, 面積×4.4999)，絕不把面積加總；算式不給客人看。 */
     var pf = isStock()
       ? S.plates.length * PRICE.hongbao.stockFoil.plate
+      // 自備袋：一塊版固定 750（老闆 2026-12-03），同樣不看面積
+      : byoMode()
+      ? S.plates.length * PRICE.hongbao.byoFoil.plate
       : S.plates.reduce(function(s, p){
           return s + Math.round(Math.max(PRICE.foilPlate.min, (+p.area || 0) * PRICE.foilPlate.rate));
         }, 0);
@@ -2969,7 +3009,8 @@ function calc(){
               var f = FOILS.filter(function(x){ return x.k === p.color })[0];
               return (f ? f.name : p.color) + (p.full ? '・滿版' : '');
             }).join('、') + '），每色一塊、各自計價　※ ' +
-            (isStock() ? '公版版費固定，不依面積增減' : PRICE.foilPlate.note),
+            (isFormed() ? (isStock() ? '公版版費固定，不依面積增減' : '自備袋版費固定，不依面積增減')
+                        : PRICE.foilPlate.note),
       v: pf
     });
   }
@@ -3093,9 +3134,14 @@ function wantInvoice(){ return /^\d{8}$/.test(val('oVat')) }
 function applyOppUI(){
   var box = $('oppBox');
   if(!box) return;
-  var hb = S.product === 'hongbao';
+  /* 自備袋 2026-12-03 起不給加購 OPP 袋：蓋型與尺寸都不問了，判不出要配短袋還是長袋。
+     客人需要的話走官方 LINE 另外談。 */
+  var hb = S.product === 'hongbao' && !byoMode();
   box.classList.toggle('hidden', !hb);          // 春聯沒有這種袋子
-  if(!hb) return;
+  if(!hb){
+    if(S.opp || S.oppPack){ S.opp = false; S.oppPack = false; $('oppChk').checked = false }
+    return;
+  }
   var O = PRICE.opp, kind = O[oppKind()];
   var qty = Math.max(moq(), S.qty || moq());
   var bags = Math.ceil(qty / O.per);
@@ -3113,8 +3159,9 @@ function renderPrice(){
   applyOppUI();
   /* 明細底下那行備註：公版是固定版費（老闆 2026-12-03），不能再寫「依面積增減」 */
   var pn = $('plateNote');
-  if(pn) pn.innerHTML = isStock()
-    ? '公版燙金製版費為<span class="text-gold-light">固定價</span>，不論實際燙印面積，一塊版就是一塊版的錢。'
+  if(pn) pn.innerHTML = isFormed()
+    ? (isStock() ? '公版' : '自備袋') +
+      '燙金製版費為<span class="text-gold-light">固定價</span>，不論實際燙印面積，一塊版就是一塊版的錢。'
     : '燙金製版費為固定報價，<span class="text-gold-light">依實際燙印面積另行增減費用</span>。';
   var q = calc();
   var rows = [];
@@ -3613,8 +3660,9 @@ function applyModeUI(){
     ? '用現成的公版袋子加工：紙材與蓋型都是現成的，只做正面單面的燙金，燙印範圍固定在正面置中 '
       + PRICE.hongbao.stockFoil.label + '。要數位印、打凸打凹，或自己挑紙、挑尺寸，請改選「全客製」。'
     : byo
-    ? '您自己的紅包袋寄來給我們加工：線上金額只算燙金／印刷的工費與製版費，不含袋子。'
-      + '袋子已經糊好了，一樣不能打凸、打凹。寄之前請先用 LINE 跟我們確認。'
+    ? '您自己的紅包袋寄來給我們加工：只做燙金、單面，線上金額只算燙金的工費與製版費，不含袋子。'
+      + '袋子的尺寸、材質與要燙的位置，我們收到您的稿件再用官方 LINE 一起確認。'
+      + '寄之前請先用 LINE 跟我們說一聲。'
     : '從平張紙開始做：紙材自己挑、刀模形狀自己指定，可以加打凸、打凹。'
       + '用我們現成的刀模（直式圓頭蓋、西式平蓋）不另外收費；其他形狀要新開一支刀模，會多一筆。';
   $('byoBox').classList.toggle('hidden', !byo);
@@ -3628,8 +3676,9 @@ function applyModeUI(){
   $('hbLayoutPick').classList.toggle('hidden', !landscapeOK());
 
   /* 公版：版式／尺寸／蓋型那整張卡收起來（都由款式決定）。
-     自備袋要留著 —— 客人得告訴我們袋子多大、什麼蓋型，預覽與可燙範圍才對。 */
-  $('hbLayoutBox').classList.toggle('hidden', !hb || stock);
+     自備袋 2026-12-03 起也收起來 —— 老闆說「尺寸那邊也可以刪掉，示意圖、袋子那邊也刪掉」，
+     袋子的尺寸材質改成收到單之後用 LINE 跟客人確認，不在網站上問。 */
+  $('hbLayoutBox').classList.toggle('hidden', !hb || stock || byo);
   var szHint = $('hbSizeHint');
   if(szHint) szHint.classList.toggle('hidden', !byo);
   // 擺字區只有紅包袋有（春聯的預覽沒有正反面可以放）
@@ -3680,6 +3729,21 @@ function applyModeUI(){
     pressGroup('sides', 'single');
     S.plates.forEach(lockStockPlate);
   }
+
+  /* ★ 自備袋（老闆 2026-12-03）：整頁砍到只剩「燙金＋箔色＋數量」。
+       他要刪掉的：尺寸／蓋型那張卡、袋子（材質）那張卡、即時預覽示意圖、圖檔上傳。
+       留下來的：訂製方式（含寄件須知）、加工方式、燙印色、數量、加購（轉印刷檔）、運費。 */
+  if(byo){
+    S.procs.foil = true;
+    S.sides = 'single';
+    pressGroup('sides', 'single');
+  }
+  $('matBox').classList.toggle('hidden', byo);
+  $('uploadBox').classList.toggle('hidden', byo);
+  $('previewCol').classList.toggle('hidden', byo);
+  // 預覽那一欄收掉之後，設定欄就不用再擠在 1fr 裡；順便收窄，不然一張表拉到 1,152px 很空
+  $('wsGrid').style.gridTemplateColumns = byo ? 'minmax(0,1fr)' : '';
+  $('wsGrid').style.maxWidth            = byo ? '720px' : '';
 
   /* ★ 版面順序（老闆 2026-12-03）：公版要「公版款式」排在「加工方式」前面。
      左欄是 flex-col，所以只要把訂製方式與款式那兩張卡的 order 調到前面就好，
@@ -3743,11 +3807,12 @@ function applyFlapUI(){
 /* ★ 這個模式做得到哪些工序（老闆 2026-12-03：「做不了的，直接不要出現選項，看起來才不會複雜」）
      ‧公版現貨 → **只有燙金**。數位印老闆 2026-12-03 說「不接公版數位印」；
        合版／打凸／打凹本來就要平張上機，成型的袋子做不了。
-     ‧自備袋　 → 一樣是成品袋，不能合版／打凸／打凹，剩燙金與數位印。
+     ‧自備袋　 → **也只有燙金**（老闆 2026-12-03：「加工方式 燙金就好」）。
      ‧全客製　 → 全部都能選。
    ⚠️ 以前是把做不了的畫成灰色按鈕留在畫面上，老闆說太複雜 → 現在整顆不出現，別改回去。 */
 function procOK(k){
-  if(isStock()) return k === 'foil';
+  // 公版／自備袋都只做燙金（公版：老闆 2026-12-03；自備袋：老闆 2026-12-03「加工方式燙金就好」）
+  if(isFormed()) return k === 'foil';
   var p = PRICE.processes[k];
   return !((p.customOnly || k === 'emboss' || k === 'deboss') && !canPress());
 }
@@ -4199,7 +4264,7 @@ function orderText(no){
                                        : '全客製（自選紙材、指定刀模形狀）'));
     if(isStock()) L.push('‧公版款式：' + stockCfg().name);
     if(byoMode()){
-      L.push('　（下面的尺寸與蓋型是客人在網站上挑「最接近的」，實際袋子以收到的實物為準）');
+      L.push('　（網站上已不問尺寸蓋型，也沒有示意圖與圖檔上傳 —— 一律收到袋子與稿件再確認）');
       L.push('　（備品：請客人多寄 ' + byoSpareQty(q.qty).toLocaleString('en-US') +
              ' 個＝總數 5%、至少 10 個）');
       L.push('　（請跟客人確認：袋子尺寸材質、寄件時間、加工完寄回的方式）');
@@ -4211,7 +4276,8 @@ function orderText(no){
   // ⚠️ 老闆 2026-11-18：紙錢（含牌價與落數）不對客人顯示 → 這份複製給 LINE 的內容也不寫
   /* 客人在預覽上擺的圖文位置（老闆 2026-11-18）：一定要帶進訂單，不然我們不知道他要放哪。
      座標是相對位置（左上角為 0%），完稿時照這個比例擺。 */
-  if(S.product === 'hongbao' && S.items.length){
+  // 自備袋沒有示意圖可以拖（2026-12-03 整欄收掉），所以不帶擺放位置
+  if(S.product === 'hongbao' && !byoMode() && S.items.length){
     L.push('‧版面擺放（客人在預覽上拖的位置，整張示意圖左上角為 0%，正/背面是依落點判的）：');
     S.items.forEach(function(it){
       var lg = it.type === 'logo' ? logoById(it.logoId) : null;
@@ -4239,6 +4305,8 @@ function orderText(no){
       L.push('　第 ' + (i + 1) + ' 版：' + (f ? f.name : p.color) + (isStock()
         // 公版沒有讓客人填尺寸（老闆 2026-12-03），單子上就寫固定範圍
         ? '　燙印範圍 正面置中 ' + PRICE.hongbao.stockFoil.label + '（公版固定）'
+        // 自備袋也不填尺寸（老闆 2026-12-03），要跟客人另外確認
+        : byoMode() ? '　燙印尺寸：未填（請跟客人確認圖稿大小與位置）'
         : '　燙印尺寸 ' + p.w + ' × ' + p.h + ' 公分（' + p.area + ' 平方公分' +
           (p.full ? '，滿版那一檔' : '') + '）'));
     });
@@ -4286,7 +4354,8 @@ function orderText(no){
   L.push('■ 費用試算' + (DRAFT_PRICING ? '（草稿價，待確認）' : ''));
   L.push('‧數量：' + q.qty.toLocaleString('en-US') + ' 份（' +
          '套用 ' + q.tier.q + ' 份級距）');
-  if(q.spoilQty) L.push('‧放損：另備 ' + q.spoilQty + ' 張（' + q.layers + ' 層加工，每層 ' +
+  /* 自備袋不是我們出紙，放損改成「請客人多寄備品」那一行（下面另有），這裡不重複講 */
+  if(q.spoilQty && !byoMode()) L.push('‧放損：另備 ' + q.spoilQty + ' 張（' + q.layers + ' 層加工，每層 ' +
                         PRICE.spoil.min + '～' + PRICE.spoil.max + ' 張），客人實拿仍是 ' +
                         q.qty.toLocaleString('en-US') + ' 份');
   L.push(byoMode()
@@ -4325,8 +4394,8 @@ function orderText(no){
 
   L.push('');
   L.push('※ 完稿檔請以 LINE 傳送（PDF／AI，文字轉外框、圖片嵌入）');
-  L.push(isStock()
-    ? '※ 公版燙金製版費為固定價，不依實際燙印面積增減'
+  L.push(isFormed()
+    ? '※ ' + (isStock() ? '公版' : '自備袋') + '燙金製版費為固定價，不依實際燙印面積增減'
     : '※ 燙金製版費為固定報價，依實際燙印面積另行增減費用');
   return L.join('\n');
 }
