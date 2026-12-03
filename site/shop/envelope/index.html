@@ -381,8 +381,10 @@ section[id]{ scroll-margin-top:76px }
           <!-- 老闆 2026-11-19：地址直接寫出來（頁尾本來就有），但還是要先講好再寄 -->
           ② 寄到 <span class="text-gold-light">高雄市阿蓮區峰園路 58 號　喜成企業社 收</span>（0986-990-812）。
              <span class="text-gold-light">請先用 LINE 跟我們說一聲再寄</span>，我們才知道要等這批貨。<br>
-          ③ <span class="text-gold-light">請多寄備品：總數的 5%，至少 10 個</span>（例如訂 500 個就多寄 25 個）。
-             燙金是一個一個過機器，難免有幾個位置歪掉或吃箔不勻，我們不另外收費，但袋子要您自己補。<br>
+          ③ <span class="text-gold-light">請多寄備品：每燙一次 總數的 5%、至少 10 個，燙幾色就乘幾次</span>。
+             例如 100 個要燙 5 色 ＝ 上機 5 次 ＝ 備品 50 個，<span class="text-gold-light">請寄 150 個來</span>；
+             500 個燙一色就是多寄 25 個。
+             燙金是一個一個過機器，每次上機都要試機對位，我們不另外收費，但袋子要您自己補。<br>
           ④ 線上這個金額<span class="text-gold-light">不含袋子</span>，只算燙金工費與製版費；加工完寄回的運費另計。<br>
           <!-- 老闆 2026-12-03：自備袋整組精簡成「燙金＋箔色＋數量」 -->
           ⑤ 線上只要選<span class="text-gold-light">箔色與數量</span>就好：袋子尺寸、要燙多大、燙在哪裡，
@@ -1224,10 +1226,10 @@ var PRICE = {
          老闆原話：「自備袋加工那邊，加工方式燙金就好。然後燙一塊版板費 750 元，
          一樣僅單面。燙一色 5 元。基本上機費 1200 元。套準 2 色以上每一色加 1 元。」
        ‧版費：一塊版固定 **750**，不看面積（兩色＝兩塊版＝1,500）
-       ‧工費：**逐色各有各的價，要累加**（老闆 2026-12-03 第二次修正，整組取代先前
-               「每一色加 1 元」那個寫法 —— 舊的作廢，不要再拿回來用）：
-                 第一色 5｜第二色 6｜第三色 6｜第四色 7｜第五色 8
-               ⇒ 每個的工費 ＝ 前 n 色相加：1 色 5、2 色 11、3 色 17、4 色 24、5 色 32
+       ‧工費：**看燙幾色查一個單價，不累加**（老闆 2026-12-03 親口更正：
+               「不是 +6+7+8，是變成 6 元 7 元 8 元」）：
+                 燙 1 色 每個 5｜2 色 每個 6｜3 色 每個 6｜4 色 每個 7｜5 色 每個 8
+               ⚠️ 我一度算成「逐色累加」（2 色 11、5 色 32），**那是錯的，不要再改回去**。
        ‧**基本上機費 1,200**：工費算出來不到 1,200 就以 1,200 計
        ‧一律單面；客人自備袋子，所以沒有紙錢、沒有放損費（備品請他多寄）
        ⚠️ 6 色以上老闆沒給價 → 先暫用第五色的 8 元往上加，小字會提醒客人會再確認。
@@ -2894,20 +2896,18 @@ function calc(){
       u = Math.max(minC, rawC) / qty;
       if(rawC < minC) note = (note ? note + '，' : '') + '數量少，這筆以基本費計';
     } else if(k === 'foil' && byoMode()){
-      /* ★ 自備袋的燙金工費（老闆 2026-12-03 第二次給的確定值）：
-           逐色各有各的價、要累加 —— 第一色 5、第二色 6、第三色 6、第四色 7、第五色 8
-           ⇒ 1 色 5／2 色 11／3 色 17／4 色 24／5 色 32（每個）。
+      /* ★ 自備袋的燙金工費（老闆 2026-12-03 更正後的確定值）：
+           **看燙幾色查一個單價，不累加** —— 1 色 5、2 色 6、3 色 6、4 色 7、5 色 8（每個）。
            整筆有基本上機費 1,200，算出來不到就以 1,200 計。
-         ⚠️ 不要拿公版那組 foilLabor（3／4／10）來算自備袋，也不要回去用舊的「每色 6 元」。 */
+         ⚠️ 不要拿公版那組 foilLabor（3／4／10）來算自備袋，也不要把 steps 加總（老闆更正過）。 */
       var BF = PRICE.hongbao.byoFoil, nb = S.plates.length;
-      var perB = 0, ci;
-      for(ci = 0; ci < nb; ci++) perB += (BF.steps[ci] !== undefined ? BF.steps[ci] : BF.extra);
+      var perB = BF.steps[nb - 1] !== undefined ? BF.steps[nb - 1] : BF.extra;
       // 特殊箔材的加價逐版累加（雷射金／玫瑰金等），跟其他模式同一套
       var fxb = S.plates.reduce(function(s, p){ return s + (PRICE.foilExtra[p.color] || 0) }, 0);
       perB += fxb;
       rawC = qty * perB;
       u = Math.max(BF.min, rawC) / qty;
-      note = nb >= 2 ? '燙 ' + nb + ' 色＋套準對位（逐色計價）' : '燙一色';
+      note = nb >= 2 ? '燙 ' + nb + ' 色＋套準對位' : '燙一色';
       if(fxb) note += '，含特殊箔材加價';
       if(nb > BF.steps.length) note += '，' + nb + ' 色這個組合的價格我們會再跟您確認';
       if(rawC < BF.min) note += '，數量少，這筆以基本上機費計';
@@ -3055,15 +3055,17 @@ function calc(){
   var spoilCost = spoilQty * paperUnit;
   /* 自備袋：放損這筆我們不收錢（袋子不是我們出的），但客人要多寄備品，
      所以改成一行「不收費、請多寄」的提醒，金額 0。 */
-  /* 自備袋的備品（老闆 2026-11-19 給的確定值）：至少 10 個，或總數的 5%，取多的。
+  /* 自備袋的備品（老闆 2026-12-03 更正）：每上機一次 max(10, 總數 5%)，燙幾色就乘幾次。
      我們不收這筆錢，但袋子要客人自己多寄。 */
-  var spareQty = byoSpareQty(qty);
+  var spareQty = byoSpareQty(qty), sparePer = byoSparePer(qty), sparePass = byoPasses();
   if(byoMode()) plateRows.push({
     name:'備品（請您多寄，不收費）', sort:70,
-    note:'燙金是一個一個過機器，難免有幾個要試機對位或位置不理想。請多寄 ' +
-         spareQty.toLocaleString('en-US') + ' 個備品（總數的 ' +
-         Math.round(PRICE.byoSpare.pct * 100) + '%，至少 ' + PRICE.byoSpare.min +
-         ' 個）。我們不收這筆錢，但袋子要您補',
+    note:'燙金是一個一個過機器，每上機一次都要試機對位。請多寄 ' +
+         spareQty.toLocaleString('en-US') + ' 個備品（每燙一次 ' + sparePer +
+         ' 個＝總數的 ' + Math.round(PRICE.byoSpare.pct * 100) + '%、至少 ' + PRICE.byoSpare.min +
+         ' 個，這一單燙 ' + sparePass + ' 次）＝連同正式的共寄 ' +
+         (qty + spareQty).toLocaleString('en-US') +
+         ' 個來。我們不收這筆錢，但袋子要您補',
     v: 0
   });
   if(spoilCost) plateRows.push({
@@ -3611,8 +3613,21 @@ function lockStockPlate(p){
   return p;
 }
 function byoMode(){ return S.product === 'hongbao' && S.hbMode === 'byo' }
-/* 自備袋要客人多寄幾個備品（老闆 2026-11-19）：至少 10 個，或總數 5%，取多的 */
+/* 燙幾色就上機幾次 —— 每一次都要試機對位，所以備品要乘次數 */
+function byoPasses(){
+  return Math.max(1, hasProc('foil') ? S.plates.length : 1);
+}
+/* 自備袋要客人多寄幾個備品。
+   ★ 老闆 2026-12-03 更正：「100 個但要燙 5 次，每一次至少 10 張備品 → 請他多準備 50 個，
+      所以要請他寄至少 150 個來」。
+   ⇒ 備品 ＝ 每上機一次 max(10, 總數 5%) × 上機次數（燙幾色就幾次）。
+   ⚠️ 原本只算一次（2026-11-19 的寫法）是不夠的，別改回去。 */
 function byoSpareQty(qty){
+  var B = PRICE.byoSpare;
+  var per = Math.max(B.min, Math.ceil((qty || 0) * B.pct));
+  return per * byoPasses();
+}
+function byoSparePer(qty){
   var B = PRICE.byoSpare;
   return Math.max(B.min, Math.ceil((qty || 0) * B.pct));
 }
@@ -4272,7 +4287,9 @@ function orderText(no){
     if(byoMode()){
       L.push('　（網站上已不問尺寸蓋型，也沒有示意圖與圖檔上傳 —— 一律收到袋子與稿件再確認）');
       L.push('　（備品：請客人多寄 ' + byoSpareQty(q.qty).toLocaleString('en-US') +
-             ' 個＝總數 5%、至少 10 個）');
+             ' 個＝每燙一次 ' + byoSparePer(q.qty) + ' 個（總數 5%、至少 10 個）× 上機 ' +
+             byoPasses() + ' 次　→ 連同正式的共寄 ' +
+             (q.qty + byoSpareQty(q.qty)).toLocaleString('en-US') + ' 個來）');
       L.push('　（請跟客人確認：袋子尺寸材質、寄件時間、加工完寄回的方式）');
     }
   }
