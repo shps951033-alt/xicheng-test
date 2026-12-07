@@ -455,6 +455,8 @@ section[id]{ scroll-margin-top:76px }
         <div>
           <span class="lbl" id="hbSizeLabel">尺寸（公版規格）</span>
           <div id="hbSizeGrid" class="grid gap-2"></div>
+          <!-- 全客製：尺寸是刀模決定的、不給選，只寫出來（老闆 2026-12-07「不用選，因為是固定的」） -->
+          <div id="hbSizeFixed" class="hidden rounded-xl border border-ink-3 bg-ink px-4 py-3 text-[13.5px] leading-7"></div>
           <p id="hbSizeNote" class="text-[12px] text-[#8F8674] mt-2 leading-5">單位公分，公版同價。另有客製尺寸，請用 LINE 詢問。</p>
           <!-- 自備袋：這個尺寸只是拿來畫預覽、抓可燙範圍，不影響價格 -->
           <p id="hbSizeHint" class="hidden text-[12px] text-gold-dim mt-1 leading-5">
@@ -3759,13 +3761,29 @@ function applyModeUI(){
   $('hbLayoutBox').classList.toggle('hidden', !hb || stock || byo);
   var szHint = $('hbSizeHint');
   if(szHint) szHint.classList.toggle('hidden', !byo);
-  /* 尺寸那區的標題與小字分模式（老闆 2026-12-03 把全客製鎖成現成刀模的那一款之後，
-     再寫「公版規格／公版同價」會對不上）*/
-  var szLbl = $('hbSizeLabel'), szNote = $('hbSizeNote');
-  if(szLbl) szLbl.textContent = (hb && S.hbMode === 'custom') ? '尺寸（我們現成刀模的成品）' : '尺寸（公版規格）';
-  if(szNote) szNote.textContent = (hb && S.hbMode === 'custom')
-    ? '單位公分。這是我們現成那支刀模做出來的成品尺寸；要別的尺寸就要新開一支刀模，請用 LINE 詢問。'
+  /* ★ 尺寸那一區分兩種呈現（老闆 2026-12-07：「尺寸這邊只寫出直式的尺寸與橫式的尺寸、
+       不用選，因為是固定的」）：
+         全客製 → 按鈕整組收起來，改成一行純文字把兩個版式的成品尺寸寫出來
+         公版／自備袋 → 照舊是四款可以點的尺寸
+     ⚠️ 這裡一定要呼叫 buildHbSizes()：切模式只跑 applyModeUI／applyCraftUI，
+        漏掉就會出現「標題已經變成全客製、底下還留著公版那四顆」的錯畫面（2026-12-07 出過）。 */
+  var cust = hb && S.hbMode === 'custom';
+  var szLbl = $('hbSizeLabel'), szNote = $('hbSizeNote'), szFix = $('hbSizeFixed');
+  if(szLbl) szLbl.textContent = cust ? '尺寸（固定）' : '尺寸（公版規格）';
+  if(szNote) szNote.textContent = cust
+    ? '單位公分，不含蓋頭。這是我們現成刀模做出來的成品尺寸，固定不能改；要別的尺寸就要新開一支刀模，請用 LINE 詢問。'
     : '單位公分，公版同價。另有客製尺寸，請用 LINE 詢問。';
+  if(hb) buildHbSizes();
+  $('hbSizeGrid').classList.toggle('hidden', cust);
+  if(szFix){
+    szFix.classList.toggle('hidden', !cust);
+    if(cust){
+      var CD = PRICE.hongbao.custom, CW = CD.west;
+      szFix.innerHTML =
+        '直式　<span class="text-gold-light">' + CD.dieFront.w + ' × ' + CD.dieFront.h + ' 公分</span><br>' +
+        '橫式　<span class="text-gold-light">' + CW.dieFront.w + ' × ' + CW.dieFront.h + ' 公分</span>';
+    }
+  }
   // 擺字區只有紅包袋有（春聯的預覽沒有正反面可以放）
   $('placeBox').classList.toggle('hidden', !hb);
   /* 公版只燙正面、範圍固定（老闆 2026-12-03）→ 說明不能再寫「背面、蓋頭都可以拖」 */
