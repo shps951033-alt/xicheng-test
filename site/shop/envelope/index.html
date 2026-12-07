@@ -2960,10 +2960,11 @@ function calc(){
       /* ★ 全客製的彩色印刷（老闆 2026-12-07）：以 22 × 27 的平張印，
            **單面一張 18 元、雙面一張 30 元**（一張 ＝ 一個紅包袋，沒有數量級距）。
          ⚠️ 雙面不是 18 × 2，是老闆直接給的 30 → 下面那段「雙面 ×2」的通則要跳過全客製。 */
+      /* ⚠️ 老闆 2026-12-07：「明細那邊也不要」→ 這一列的小字**不要寫紙大**（原本是
+         「以 22 × 27 公分平張印，…」）。價是照 22 × 27 一張算的沒變，只是不寫出來。 */
       var CP = PRICE.hongbao.custom.color, dbl = S.sides === 'double';
       u = dbl ? CP.both : CP.one;
-      note = '以 ' + customDie().dieBlank.w + ' × ' + customDie().dieBlank.h + ' 公分平張印，' +
-             (dbl ? '雙面（正反各過一次機）' : '單面');
+      note = dbl ? '雙面（正反各過一次機）' : '單面';
     } else if(k === 'emboss' || k === 'deboss'){
       /* ★ 打凸／打凹工費（老闆 2026-11-19，「打凹打凸一樣」）：max(1200, 個數 × 4 × 處數)。
          ⚠️ 這一列的總額不是「單價 × 數量」那麼單純（有基本費地板），
@@ -3920,7 +3921,9 @@ function buildProcs(){
     .filter(procOK)
     .sort(function(a, b){ return PRICE.processes[a].order - PRICE.processes[b].order })
     .map(function(k){
-      var p = PRICE.processes[k];
+      /* ⚠️ 老闆 2026-12-07：「幾份起都拿掉」→ 按鈕上不再標 MOQ（原本是「100 份起」那個金字）。
+         起訂量的判定沒有動，還是照 moq()／PRICE.processes[k].moq 走，
+         只是改由數量那一欄的標題與提醒去講，不在這裡重複。別把這段加回來。 */
       return '<button class="chip !text-left !py-3 !px-3.5" data-proc="' + k +
              '" aria-pressed="' + (!!S.procs[k]) + '">' +
                '<span class="flex items-start gap-2.5">' +
@@ -3928,8 +3931,7 @@ function buildProcs(){
                    (S.procs[k] ? '✓' : '') + '</span>' +
                  '<span><span class="block text-[13.5px]">' + procName(k) + '</span>' +
                  '<span class="block text-[11.5px] text-[#8F8674] mt-1 leading-5">' +
-                 procDesc(k) + '　<span class="text-gold-dim">' +
-                 (((clLabor(k) || {}).moq) || p.moq) + ' 份起</span>' +
+                 procDesc(k) +
                  '</span></span>' +
                '</span></button>';
     }).join('');
