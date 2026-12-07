@@ -658,6 +658,8 @@ section[id]{ scroll-margin-top:76px }
             <input id="qtyInp" type="number" min="1" step="1" value="500" class="fld !w-32">
             <span class="text-[12px] text-[#8F8674]" id="qtyTierHint"></span>
           </div>
+          <!-- 少量提醒（老闆 2026-12-07）：數量可以任意填，但版費與基本上機費攤不下來時要先講一聲 -->
+          <p id="qtyLowNote" class="hidden text-[12px] text-gold-dim mt-2 leading-5"></p>
         </div>
 
         <div>
@@ -1720,6 +1722,10 @@ function moq(){
    ‧價格級距表（紙材 blank、公版 procUnit…）照舊會依這個數量去查該落在哪一格，那是成本，不是限制。
    ⚠️ 不要把 Math.max(moq(), …) 加回來。 */
 function orderQty(){ var q = Math.floor(+S.qty || 0); return q > 0 ? q : 1 }
+/* 這張單算不算「少量」：拿實際填的數量跟這幾道工序原本的建議起印量比。
+   ★ 老闆 2026-12-07：數量開放任意填之後要補一句提醒 —— 版費、基本上機費都是整張單
+     只收一次，數量少就攤不下來，單價會很難看。這裡只是**提醒**，不擋也不改數字。 */
+function lowQty(){ return orderQty() < moq() }
 function qtySteps(){
   var m = moq();
   if(m >= 100) return [100, 300, 500, 1000, 2000];
@@ -3340,11 +3346,24 @@ function renderPrice(){
      客人要看平均每份多少，下面那條的「平均每份 X 元」還在。 */
   $('unitLine').textContent = q.big ? '大量訂製・專人報價' : '';
 
-  // 數量級距提示也不要寫出紙材單價（同上）
+  /* 右邊那行小字：只在「量太大要專人報價」時出現。
+     ⚠️ 原本平常會寫「套用 500 份級距」，2026-12-07 拿掉 —— 級距是我們的成本結構，不外露。 */
   $('qtyTierHint').classList.toggle('!text-crimson-soft', q.big);
-  $('qtyTierHint').textContent = q.big
-    ? '超過 5,000 個，請用官方 LINE 洽詢專人報價'
-    : '套用 ' + q.tier.q + ' 份級距';
+  $('qtyTierHint').textContent = q.big ? '超過 5,000 個，請用官方 LINE 洽詢專人報價' : '';
+
+  /* 少量提醒（老闆 2026-12-07）。只講「為什麼會貴」與「可以問我們」，
+     不寫版費多少、也不寫幾份起 —— 數量還是客人自己決定，我們不擋。 */
+  var lowNote = $('qtyLowNote');
+  if(lowNote){
+    var low = lowQty() && !q.big;
+    lowNote.classList.toggle('hidden', !low);
+    if(low){
+      lowNote.innerHTML = '※ 這個數量偏少，<span class="text-gold-light">平均每' + unitWord() +
+        '的單價會比較高</span>——製版費與機器的基本費是整張單只收一次，' +
+        '數量少就攤不下來。還是可以照這個數量下單；想抓一個划算的量，' +
+        '也歡迎先用官方 LINE 問我們。';
+    }
+  }
 }
 
 /* ── 全部重繪 ─────────────────────────────────────────────────────── */
