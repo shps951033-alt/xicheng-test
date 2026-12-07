@@ -233,13 +233,29 @@ details[open] .faq-plus{ transform:rotate(45deg) }
 /* 錨點跳轉時別被固定頁首蓋住標題 */
 section[id]{ scroll-margin-top:76px }
 
-/* 照片欄位：檔案存在就蓋掉底下的示意圖／虛線空位
-   ⚠️ .ph 一定要撐滿父層，不然裡面的絕對定位空位會塌成一條線（踩過） */
-.ph{ height:100%; width:100% }
-.ph-empty{ border:1.2px dashed rgba(240,220,168,.28); border-radius:6px }
-.ph.has-photo .ph-empty{ display:none }
-.ph:not(.has-photo){ background:transparent }
-#worksGrid .ph:not(.has-photo){ background:#15120E }
+/* 作品案例輪播：一張卡可以放多張照片或影片。
+   捲動容器 ＋ scroll-snap ＝ 手機手指滑、觸控板橫滑都是瀏覽器原生的，不用寫拖曳邏輯。
+   ⚠️ .wk-slide 要 position:relative，裡面的媒體是 absolute inset-0。 */
+.wk-track{ display:flex; height:100%; overflow-x:auto; scroll-snap-type:x mandatory;
+           scrollbar-width:none; -ms-overflow-style:none; cursor:zoom-in }
+.wk-track::-webkit-scrollbar{ display:none }
+.wk-slide{ position:relative; flex:0 0 100%; height:100%; scroll-snap-align:center }
+.wk-nav{ position:absolute; top:50%; transform:translateY(-50%); z-index:3;
+         width:34px; height:34px; border-radius:999px; font-size:20px; line-height:1;
+         background:rgba(16,13,10,.62); border:1px solid rgba(240,220,168,.35); color:#F0DCA8;
+         display:grid; place-items:center }
+.wk-nav:hover{ background:rgba(16,13,10,.85) }
+.wk-dots{ position:absolute; left:0; right:0; bottom:9px; z-index:3;
+          display:flex; justify-content:center; gap:5px; pointer-events:none }
+.wk-dot{ width:6px; height:6px; border-radius:999px; background:rgba(240,220,168,.38);
+         transition:width .18s, background .18s }
+.wk-dot.on{ width:16px; background:#F0DCA8 }
+.wk-tag, .wk-zoom{ position:absolute; top:8px; z-index:3; font-size:11px; letter-spacing:.06em;
+         padding:3px 8px; border-radius:999px; background:rgba(16,13,10,.62);
+         border:1px solid rgba(240,220,168,.28); color:#C9BFA8; pointer-events:none }
+.wk-tag{ left:8px }
+.wk-zoom{ right:8px }
+#lbTrack{ cursor:default }
 </style>
 </head>
 <body class="font-sans antialiased">
@@ -576,6 +592,15 @@ section[id]{ scroll-margin-top:76px }
               <figcaption id="dieCap" class="mt-1.5 text-[11.5px] text-[#8F8674] leading-5"></figcaption>
             </figure>
             <p id="dieNote" class="text-[12px] text-[#8F8674] mt-2 leading-5"></p>
+            <!-- 刀模檔下載（老闆 2026-12-07）：檔案放 訂購網站\files\，網址用英數檔名、
+                 download 屬性才是客人存下來看到的中文檔名。兩支刀模由 applyDieBox() 換。 -->
+            <a id="dieDl" href="files/hongbao-die-round.ai" download="喜成紅包袋刀模-圓口直式.ai"
+               class="inline-block mt-3 text-[12.5px] text-gold-light border border-ink-4 hover:border-gold-dim rounded-full px-3.5 py-1.5">
+              ⬇ 下載這支刀模檔（<span id="dieDlName">.ai</span>，約 1.2 MB）
+            </a>
+            <p class="text-[11.5px] text-[#6E6558] mt-1.5 leading-5">
+              給您的設計師出稿用：直接在刀模線上面排圖，完稿再把刀模線那層關掉或刪掉就好。
+            </p>
           </div>
         </div>
 
@@ -921,8 +946,29 @@ section[id]{ scroll-margin-top:76px }
     <h2 class="font-serif font-black text-[26px] sm:text-[32px] mt-3 mb-3 tracking-[.06em]">作品案例 · 效果示範</h2>
     <p class="text-[14px] text-[#8F8674] mb-8">實際做過的案子與燙印效果特寫。想看更多或同類型的參考，用 LINE 跟我們說品項，我們再挑給您看。</p>
     <div id="worksGrid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    <p class="text-[12px] text-[#6E6558] mt-4">※ 有「2 張／3 張」標記的可以左右滑看更多角度；點照片或影片可以放大看細節。</p>
   </div>
 </section>
+
+<!-- 作品放大檢視（lightbox）；內容由 lbOpen() 填，關掉時清空順便把影片停掉 -->
+<div id="lbox" class="hidden fixed inset-0 z-[95]" role="dialog" aria-modal="true" aria-label="作品放大檢視">
+  <div class="absolute inset-0 bg-black/92" data-lb-close></div>
+  <div class="relative h-full flex flex-col">
+    <div class="flex items-center justify-between gap-3 px-4 sm:px-6 py-3">
+      <span id="lbTitle" class="text-[14px] sm:text-[15px] font-bold text-gold-light truncate"></span>
+      <button type="button" data-lb-close
+              class="shrink-0 text-[13px] text-[#C9BFA8] border border-ink-3 rounded-full px-3 py-1 hover:text-gold-light">✕ 關閉</button>
+    </div>
+    <div class="relative flex-1 min-h-0">
+      <div id="lbTrack" class="wk-track"></div>
+      <button type="button" id="lbPrev" class="wk-nav" style="left:10px" data-lb-go="-1" aria-label="上一張">&#8249;</button>
+      <button type="button" id="lbNext" class="wk-nav" style="right:10px" data-lb-go="1" aria-label="下一張">&#8250;</button>
+    </div>
+    <div class="px-4 sm:px-6 py-3 text-center text-[12.5px] text-[#8F8674]">
+      <span id="lbSpec"></span><span id="lbCount" class="ml-2 text-[#6E6558]"></span>
+    </div>
+  </div>
+</div>
 
 <!-- ══════════ 下單流程 ══════════ -->
 <section id="flow" class="border-t border-ink-3 bg-ink-2/40">
@@ -1522,17 +1568,24 @@ var PRICE = {
    還沒放的位置顯示成虛線空位，不會破版、也不會出現破圖。
    要增減欄位就加減這個陣列；title／spec 留空會顯示成「作品 N」。
    ══════════════════════════════════════════════════════════════════════ */
+/* 作品案例：一件作品一張卡；media 陣列可以放多張照片或影片，卡片就會變成可滑的輪播。
+   t:'img' 或 'video'（影片建議再給 poster＝同名 .jpg 當封面）。
+   檔案放 img/works/，命名對照寫在 img/works/照片怎麼放.txt。 */
 var WORKS = [
-  /* 2026-12-07 老闆給的實拍，照片在 img/works/。想換圖就換同名檔案，不用動程式。 */
-  { file:'w1.jpg', title:'現成紅包袋・雙面燙金',        spec:'仿絨材質｜雙面燙亮金（正面 Logo、背面公司資訊）' },
-  { file:'w2.jpg', title:'現成紅包袋・正面燙金',        spec:'仿絨材質｜正面燙亮金' },
-  { file:'w3.jpg', title:'客製橫式紅包袋・滿版燙金',    spec:'橫式（西式）｜滿版燙亮金' },
-  { file:'w4.jpg', title:'客製直式紅包袋・滿版燙金',    spec:'圓口直式｜袋身滿版燙亮金' },
-  { file:'w5.jpg', title:'客製直式紅包袋・蓋頭燙金',    spec:'同一款的蓋頭，另外再燙一次亮金' },
-  { file:'w6.jpg', title:'客製紅包袋・霧金＋燙紅＋打凸', spec:'滿版燙霧金，套準燙紅，再加打凸' },
-  { file:'w7.jpg', title:'客製紅包袋・滿版燙紅＋套準燙金', spec:'滿版燙紅、套準燙亮金，蓋頭同樣燙紅' },
-  { file:'w8.jpg', title:'客製斗方春聯・燙霧金＋燙黑',  spec:'新百代南瓜橘｜燙霧金、燙黑兩色套準' },
-  { file:'w9.jpg', title:'客製斗方春聯・燙銀＋燙藍',    spec:'新百代珊瑚紅｜燙銀、燙藍兩色套準' }
+  { title:'現成紅包袋・雙面燙金', spec:'仿絨材質｜雙面燙亮金（正面 Logo、背面公司資訊）',
+    media:[ {t:'img', f:'w1-1.jpg'} ] },
+  { title:'現成紅包袋・正面燙金', spec:'仿絨材質｜正面燙亮金',
+    media:[ {t:'img', f:'w2-1.jpg'}, {t:'img', f:'w2-2.jpg'} ] },
+  { title:'客製橫式紅包袋・滿版燙金', spec:'橫式（西式）｜滿版燙亮金',
+    media:[ {t:'img', f:'w3-1.jpg'} ] },
+  { title:'客製直式紅包袋・滿版燙金＋蓋頭燙金', spec:'圓口直式｜袋身滿版燙亮金，蓋頭另外再燙一次',
+    media:[ {t:'img', f:'w4-1.jpg'}, {t:'img', f:'w4-2.jpg'} ] },
+  { title:'客製紅包袋・霧金＋燙紅＋打凸', spec:'滿版燙霧金，套準燙紅，再加打凸',
+    media:[ {t:'img', f:'w5-1.jpg'} ] },
+  { title:'客製紅包袋・滿版燙紅＋套準燙金', spec:'滿版燙紅、套準燙亮金，蓋頭同樣燙紅',
+    media:[ {t:'video', f:'w6-1.mp4', poster:'w6-1.jpg'} ] },
+  { title:'客製斗方春聯・雙色燙箔', spec:'新百代南瓜橘（燙霧金＋燙黑）、珊瑚紅（燙銀＋燙藍）兩種配色',
+    media:[ {t:'img', f:'w7-1.jpg'}, {t:'img', f:'w7-2.jpg'} ] }
 ];
 
 /* 老闆 2026-10-12：「數位印刷就只需列出全彩色印刷」——
@@ -2306,36 +2359,129 @@ function applyDieBox(){
     (f.die ? '這個蓋型用我們現成的刀模，<span class="text-gold-light">不收刀模費</span>。'
            : '這個蓋型我們沒有現成刀模，要新開一支（下面明細會列出來）。') +
     '<br><span class="text-[#6E6558]">※ 右邊預覽的紙色是中性示意色，實際顏色以您挑的美術紙為準。</span>';
+  var dl = $('dieDl');
+  if(dl){
+    dl.setAttribute('href', west ? 'files/hongbao-die-west.ai' : 'files/hongbao-die-round.ai');
+    dl.setAttribute('download', west ? '喜成紅包袋刀模-西式橫式.ai' : '喜成紅包袋刀模-圓口直式.ai');
+    $('dieDlName').textContent = west ? '西式橫式 .ai' : '圓口直式 .ai';
+  }
 }
 
-/* 照片欄位：檔案在就顯示照片，不在就留虛線空位（img 自己 onerror 移除）。
-   這樣老闆把照片丟進資料夾就會出現，不用改任何程式。 */
-function photoSlot(src, alt, hint){
-  return '<div class="ph relative overflow-hidden bg-ink">' +
-           '<img src="' + src + '" alt="' + esc(alt) + '" loading="lazy" decoding="async" ' +
-             'class="absolute inset-0 w-full h-full object-cover" ' +
-             'onload="this.closest(\'.ph\').classList.add(\'has-photo\')" ' +
-             'onerror="this.remove()">' +
-           '<div class="ph-empty absolute inset-0 grid place-items-center text-center px-3">' +
-             '<span class="text-[11.5px] text-[#6E6558] leading-5">' + hint + '</span>' +
-           '</div>' +
-         '</div>';
+/* ── 作品案例輪播 ＋ 放大檢視 ─────────────────────────────────
+   卡片裡的多張媒體用「捲動容器＋scroll-snap」排成一排：手機滑手指、
+   電腦按左右箭頭都行，不用自己寫拖曳。點下去開全螢幕放大（lightbox）。
+   ⚠️ 判斷「點擊」還是「滑動」靠 pointer 移動距離，別改成只聽 click。 */
+function wkMedia(m, big, alt){
+  var src = 'img/works/' + m.f;
+  var fit = big ? 'object-contain' : 'object-cover';
+  if(m.t === 'video'){
+    return '<video class="absolute inset-0 w-full h-full ' + fit + '" src="' + src + '"' +
+           (m.poster ? ' poster="img/works/' + m.poster + '"' : '') +
+           ' muted loop playsinline autoplay preload="metadata"' + (big ? ' controls' : '') + '></video>';
+  }
+  return '<img src="' + src + '" alt="' + esc(alt) + '" loading="lazy" decoding="async" ' +
+           'class="absolute inset-0 w-full h-full ' + fit + '" onerror="this.remove()">';
+}
+function wkSlides(w, big){
+  return w.media.map(function(m){
+    return '<div class="wk-slide">' + wkMedia(m, big, w.title) + '</div>';
+  }).join('');
+}
+function wkIndex(track){ return Math.round(track.scrollLeft / Math.max(1, track.clientWidth)) }
+function wkGoto(track, i){
+  var n = track.children.length;
+  i = Math.max(0, Math.min(n - 1, i));
+  track.scrollTo({ left: i * track.clientWidth, behavior:'smooth' });
 }
 function buildWorks(){
-  $('worksGrid').innerHTML = WORKS.map(function(w, i){
-    var name = w.title || '作品 ' + (i + 1);
+  $('worksGrid').innerHTML = WORKS.map(function(w, wi){
+    var n = w.media.length, many = n > 1;
+    var badge = w.media[0].t === 'video' ? '影片' : (many ? n + ' 張' : '');
     return '<figure class="rounded-2xl border border-ink-3 bg-ink-2 overflow-hidden">' +
-             '<div style="aspect-ratio:4/3">' +
-               photoSlot('img/works/' + w.file, name,
-                 '照片欄位<br><span class="text-[#8F8674]">img/works/' + w.file + '</span>') +
+             '<div class="wk-wrap relative bg-ink" data-wk="' + wi + '" style="aspect-ratio:4/3">' +
+               '<div class="wk-track">' + wkSlides(w, false) + '</div>' +
+               (many ?
+                 '<button type="button" class="wk-nav" style="left:8px" data-wk-go="-1" aria-label="上一張">&#8249;</button>' +
+                 '<button type="button" class="wk-nav" style="right:8px" data-wk-go="1" aria-label="下一張">&#8250;</button>' +
+                 '<div class="wk-dots">' + w.media.map(function(_, mi){
+                     return '<i class="wk-dot' + (mi ? '' : ' on') + '"></i>' }).join('') + '</div>' : '') +
+               (badge ? '<span class="wk-tag">' + badge + '</span>' : '') +
+               '<span class="wk-zoom">點圖放大</span>' +
              '</div>' +
              '<figcaption class="px-4 py-3">' +
-               '<span class="block text-[14px] font-bold text-gold-light">' + esc(name) + '</span>' +
-               '<span class="block text-[12px] text-[#8F8674] mt-1 leading-5">' +
-                 (w.spec ? esc(w.spec) : '（材質／箔色／工序說明）') + '</span>' +
+               '<span class="block text-[14px] font-bold text-gold-light">' + esc(w.title) + '</span>' +
+               '<span class="block text-[12px] text-[#8F8674] mt-1 leading-5">' + esc(w.spec) + '</span>' +
              '</figcaption>' +
            '</figure>';
   }).join('');
+  bindWorks();
+}
+function bindWorks(){
+  var grid = $('worksGrid'), dx = 0, dy = 0, moved = false;
+  grid.addEventListener('pointerdown', function(e){ dx = e.clientX; dy = e.clientY; moved = false });
+  grid.addEventListener('pointermove', function(e){
+    if(Math.abs(e.clientX - dx) > 6 || Math.abs(e.clientY - dy) > 6) moved = true;
+  });
+  grid.addEventListener('click', function(e){
+    var wrap = e.target.closest('.wk-wrap'); if(!wrap) return;
+    var track = wrap.querySelector('.wk-track');
+    var nav = e.target.closest('[data-wk-go]');
+    if(nav){ wkGoto(track, wkIndex(track) + (+nav.getAttribute('data-wk-go'))); return }
+    if(moved) return;                      /* 剛剛是滑照片，不是點擊 */
+    lbOpen(+wrap.getAttribute('data-wk'), wkIndex(track));
+  });
+  [].forEach.call(grid.querySelectorAll('.wk-wrap'), function(wrap){
+    var track = wrap.querySelector('.wk-track');
+    var dots = wrap.querySelectorAll('.wk-dot');
+    if(!dots.length) return;
+    /* 直接更新就好，別用 requestAnimationFrame 節流 —— 頁面沒在繪製時 rAF 不會跑，小圓點就卡住 */
+    track.addEventListener('scroll', function(){
+      var i = wkIndex(track);
+      for(var k = 0; k < dots.length; k++) dots[k].classList.toggle('on', k === i);
+    });
+  });
+}
+/* 放大檢視 */
+var LBW = -1;
+function lbOpen(wi, mi){
+  var w = WORKS[wi]; if(!w) return;
+  LBW = wi;
+  $('lbTitle').textContent = w.title;
+  $('lbSpec').textContent = w.spec;
+  $('lbTrack').innerHTML = wkSlides(w, true);
+  $('lbox').classList.remove('hidden');
+  document.body.style.overflow = 'hidden';
+  [].forEach.call($('worksGrid').querySelectorAll('video'), function(v){ v.pause() });
+  /* ⚠️ 要等 lbox 顯示出來才量得到寬度，所以定位放在 remove('hidden') 之後 */
+  $('lbTrack').scrollLeft = mi * $('lbTrack').clientWidth;
+  lbSync();
+}
+function lbSync(){
+  var w = WORKS[LBW]; if(!w) return;
+  var n = w.media.length;
+  $('lbCount').textContent = n > 1 ? (wkIndex($('lbTrack')) + 1) + ' / ' + n : '';
+  $('lbPrev').classList.toggle('hidden', n < 2);
+  $('lbNext').classList.toggle('hidden', n < 2);
+}
+function lbClose(){
+  $('lbox').classList.add('hidden');
+  $('lbTrack').innerHTML = '';          /* 影片一起停掉 */
+  document.body.style.overflow = '';
+  LBW = -1;
+}
+function bindLightbox(){
+  $('lbox').addEventListener('click', function(e){
+    if(e.target.closest('[data-lb-close]')){ lbClose(); return }
+    var go = e.target.closest('[data-lb-go]');
+    if(go) wkGoto($('lbTrack'), wkIndex($('lbTrack')) + (+go.getAttribute('data-lb-go')));
+  });
+  $('lbTrack').addEventListener('scroll', lbSync);
+  document.addEventListener('keydown', function(e){
+    if($('lbox').classList.contains('hidden')) return;
+    if(e.key === 'Escape') lbClose();
+    else if(e.key === 'ArrowLeft')  wkGoto($('lbTrack'), wkIndex($('lbTrack')) - 1);
+    else if(e.key === 'ArrowRight') wkGoto($('lbTrack'), wkIndex($('lbTrack')) + 1);
+  });
 }
 
 function buildFaq(){
@@ -4679,6 +4825,7 @@ applyModeUI();           // 公版／全客製要先定，底下才知道哪些�
 applyCraftUI();          // 內含 buildFoils()、buildQty() 與 applyFlapUI()
 buildMaterialSelect();
 buildWorks();
+bindLightbox();
 // 2026-11-17 老闆：「燙金箔色與紙材」整區刪掉 → 樣品牆的 builder 一併移除
 buildFaq();
 syncTextFields();
