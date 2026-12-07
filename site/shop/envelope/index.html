@@ -170,7 +170,7 @@ body{ background:#12100C; color:#EDE4D3 }
   radial-gradient(circle at 84% 88%,rgba(255,225,140,.4) 0 1px,transparent 1.5px),
   linear-gradient(150deg,#B52222,#8E0F0F 55%,#A41A1A); background-size:34px 34px,46px 46px,52px 52px,38px 38px,100% 100% }
 /* 全客製挑美術紙時的預覽紙色（2026-11-18）。
-   美術紙有 293 款、顏色千百種，沒辦法每款畫一個底圖 → 統一用「中性紙感」的米白紙，
+   美術紙有 463 款、顏色千百種，沒辦法每款畫一個底圖 → 統一用「中性紙感」的米白紙，
    預覽旁邊會寫明紙色以實際紙材為準。帶一點纖維紋，看起來才像美術紙不像印刷紙。 */
 /* 底色由 JS 設三個變數（客人選的紙色 → colorHex()），沒設就用預設米白 */
 .m-art{ background:
@@ -533,7 +533,7 @@ section[id]{ scroll-margin-top:76px }
           <!-- 公版：挑款式（一款＝紙材＋蓋型＋尺寸綁好），所以同一個位置換成款式選單 -->
           <select id="stockSel" class="fld hidden"></select>
           <!-- 全客製紅包袋：美術紙選單（老闆 2026-11-18「直接用我們現有放在名片上的紙材選單」）。
-               293 款太多，所以上面給搜尋框、選單按紙類分組；選完紙再選克數。 -->
+               463 款太多，所以上面給搜尋框、選單按廠商分組；選完紙再選克數。 -->
           <div id="artBox" class="hidden space-y-2">
             <input id="artSearch" class="fld" type="search" autocomplete="off"
                    placeholder="搜尋紙名（例：雅子、剛古、萊妮、黑卡）">
@@ -713,6 +713,19 @@ section[id]{ scroll-margin-top:76px }
                 <span id="oppNote" class="block text-[12px] text-[#8F8674] mt-1 leading-5"></span>
               </span>
             </label>
+            <!-- 袋子數量讓客人自己填（老闆 2026-12-07）。預設就是照訂購數量自動算的張數，
+                 想多配幾個備用、或只要一部分都可以；按「照數量自動算」或清空就回到自動。 -->
+            <div id="oppQtyWrap" class="hidden mt-3 pt-3 border-t border-ink-3">
+              <div class="flex items-center gap-2.5 flex-wrap">
+                <span class="text-[13.5px] text-[#EDE4D3]">要幾個袋</span>
+                <input id="oppQty" type="number" min="0" step="1" inputmode="numeric"
+                  class="w-24 rounded-lg bg-ink-2 border border-ink-3 px-3 py-1.5 text-[14px] text-[#EDE4D3] outline-none focus:border-gold-dim">
+                <span class="text-[12.5px] text-[#8F8674]">個</span>
+                <button type="button" id="oppQtyAuto"
+                  class="text-[12px] text-gold-light border border-ink-4 hover:border-gold-dim rounded-full px-3 py-1">照數量自動算</button>
+              </div>
+              <p id="oppQtyNote" class="text-[12px] text-[#8F8674] mt-2 leading-5"></p>
+            </div>
             <label id="oppPackWrap" class="hidden mt-3 pt-3 border-t border-ink-3 flex items-start gap-2.5 cursor-pointer">
               <input type="checkbox" id="oppPackChk" class="w-4 h-4 accent-[#D4AF37] mt-0.5">
               <span>
@@ -1704,6 +1717,9 @@ var S = {
   debossPlates:[ { w:6, h:15, area:90, full:false } ],
   /* OPP 透明袋（老闆 2026-11-18）：加購才算；代裝服務要先加購袋子才有意義 */
   opp:false, oppPack:false,
+  /* 袋子要幾個，由客人自己填（老闆 2026-12-07：「袋子數量讓客人自行輸入數量」）。
+     null ＝ 還沒動過，照訂購數量自動算（⌈數量 ÷ 每袋 10 個⌉）；填了數字就以客人填的為準。 */
+  oppQty:null,
   /* 預覽上可拖曳的圖文（老闆 2026-11-18：「示範圖 增加可以隨意滑動擺放位置，
      可以增加 新年快樂／恭禧發財／happy new year 的文字 讓客人自行擺放」）。
      x,y ＝ 在那一面上的相對位置（0～1），跟預覽縮放無關，直接寫進訂單明細給我們排版用。 */
@@ -1825,7 +1841,7 @@ function fontCss(){
 function fontName(){ return { cal:'開運書法體', kai:'標楷體', sans:'現代黑體', serif:'經典宋體' }[S.font] }
 /* ── 全客製紅包袋的美術紙（老闆 2026-11-18）────────────────────────────
    artMode() 為真時，「紙材」不再是本頁 materials 那六款公版紙，
-   而是 papers.js 那份名片用的美術紙選單（五家紙廠、293 款）。
+   而是 papers.js 那份名片用的美術紙選單（七家紙廠、463 款）。
    artMat() 刻意回傳跟 materials 同樣形狀的物件（name／unit／f／css／desc），
    這樣後面的計價、預覽、摘要、LINE 文字全都不用改就能吃到。
      unit ＝ 每個紙錢 ＝ 大紙牌價 ÷ 這張大紙軋得出幾個紅包袋
@@ -1985,6 +2001,13 @@ function oppKind(){
   var fl = S.product === 'hongbao' ? flapCfg() : null;
   if(!fl) return 'long';
   return PRICE.opp.short.flaps.indexOf(isStock() ? stockCfg().flap : S.hbFlap) >= 0 ? 'short' : 'long';
+}
+/* 袋數。auto ＝ 照訂購數量裝得完要幾個；實際算錢的是 oppBagsN()，
+   客人自己填了就聽他的（老闆 2026-12-07：「袋子數量讓客人自行輸入數量」）。 */
+function oppAuto(){ return Math.ceil(orderQty() / PRICE.opp.per) }
+function oppBagsN(){
+  var v = parseInt(S.oppQty, 10);
+  return (isFinite(v) && v > 0) ? v : oppAuto();
 }
 /* 自備袋（老闆 2026-11-18）：袋子是客人的，我們沒有紙材成本。
    unit 不設數字、改由 calc() 直接把紙材單價歸零（unit:0 會被 `mat.unit ||` 當成沒給價，
@@ -2253,9 +2276,12 @@ function buildMaterialSelect(){
   applyMedia();
 }
 /* ── 美術紙選單（全客製紅包袋）────────────────────────────────────────
-   293 款紙，所以：上面搜尋框篩選、選單按紙類分組（optgroup）、選完紙再選克數。
+   463 款紙，所以：上面搜尋框篩選、選單按廠商分組（optgroup）、選完紙再選克數。
    option 的 value ＝ ART_PAPERS 的索引，跟名片工具一樣的做法。 */
-function artGroupOf(p){ return p.grp || '精選美術紙' }
+/* 下拉分組＝**依廠商**（老闆：方便客人選擇）。
+   2026-12-07 從名片報價工具同步過來的紙單，每一筆都帶 v（廠商）；
+   早年那批精選紙沒有 v，就退回原本的紙類分組（grp）。 */
+function artGroupOf(p){ return p.v || p.grp || '精選美術紙' }
 function buildArtSelect(){
   var qy = (S.artQuery || '').trim();
   /* ★ 老闆 2026-11-23：大紙不夠大的紙「不給選就好了」→ 先把排不出落數的整款濾掉，
@@ -2264,7 +2290,9 @@ function buildArtSelect(){
   ART_PAPERS.forEach(function(p, i){
     if(!paperUsable(p)){ hidden++; return }
     usable.push(i);
-    if(!qy || p.name.indexOf(qy) >= 0) hits.push(i);
+    // 搜尋比對 紙名＋廠商＋紙類（跟名片工具一致，2026-12-07）
+    var hay = p.name + ' ' + (p.v || '') + ' ' + (p.grp || '');
+    if(!qy || hay.indexOf(qy) >= 0) hits.push(i);
   });
   // 真的一款都不合（理論上不該發生）→ 寧可全列出來，也不要給客人一個空選單
   if(!usable.length){ hidden = 0; ART_PAPERS.forEach(function(p, i){ usable.push(i) }) }
@@ -2280,7 +2308,8 @@ function buildArtSelect(){
     byGrp[g].push(i);
   });
   $('artSel').innerHTML = groups.map(function(g){
-    return '<optgroup label="' + esc(g) + '">' + byGrp[g].map(function(i){
+    // 組名後面附款數（名片工具 2026-12-04 的做法），客人一眼看得出哪一家紙多
+    return '<optgroup label="' + esc(g) + '（' + byGrp[g].length + ' 款）">' + byGrp[g].map(function(i){
       return '<option value="' + i + '"' + (i === S.artPaper ? ' selected' : '') + '>' +
              esc(ART_PAPERS[i].name) + '</option>';
     }).join('') + '</optgroup>';
@@ -2320,7 +2349,7 @@ function buildArtSelect(){
     }).join('');
     $('artColorChip').style.background = colorHex(cs[S.artColor].n);
   }
-  // 款數要報「這個尺寸能用的」款數，不是全部 293 款（老闆 2026-11-23 起會濾掉裝不下的）
+  // 款數要報「這個尺寸能用的」款數，不是全部 463 款（老闆 2026-11-23 起會濾掉裝不下的）
   $('artSearch').placeholder = '搜尋紙名（共 ' + usable.length + ' 款）';
 }
 
@@ -2834,6 +2863,79 @@ function backArt(w, h, matCss, inner){
            '<div class="absolute inset-0 pv-face" data-face="back">' + (inner || '') + '</div>' +
          '</div>';
 }
+/* ★ 西式（橫式）的攤平圖 —— 老闆 2026-12-07：「示意圖的橫式紅包袋 不符合比例」。
+   西式不是「正面一片、背面一片」並排（那是中式刀模的樣子），整個袋子是**一張紙**：
+     上 蓋頭 3.5 ／ 中 正面 17 × 9 ／ 下 背片 8（摺上來就是背面），左右各一條 1.8 的糊翼。
+   展開外框 20.6 × 20.5 ＝ 幾乎正方形，照這個比例畫，才跟旁邊那張刀模圖對得起來。
+   W ＝ 正面那 17 公分在預覽上佔幾 px；其餘全部由 W 換算，之後改尺寸不用動這裡。 */
+function westArt(W, matCss, frontInner, backInner){
+  var D = PRICE.hongbao.custom.west;
+  var u = W / D.dieFront.w;                         // 每公分幾 px
+  var wing = D.glueEdgeCm * u, flapH = D.flapCm * u;
+  var frontH = D.dieFront.h * u, backH = D.backCm * u;
+  var TW = W + wing * 2, TH = flapH + frontH + backH;
+  var L = wing, R = wing + W, y1 = flapH, y2 = flapH + frontH;
+  var t = W * 0.022;                                // 蓋頭／背片兩端的內縮（刀模上是微微的梯形）
+  var s = frontH * 0.045;                           // 糊翼上下角的斜切
+  function n(v){ return (+v).toFixed(1) }
+  var p = 'M' + n(L + t) + ',0 H' + n(R - t) +
+          ' L' + n(R) + ',' + n(y1) +
+          ' L' + n(R + wing) + ',' + n(y1 + s) +
+          ' V' + n(y2 - s) +
+          ' L' + n(R) + ',' + n(y2) +
+          ' L' + n(R - t) + ',' + n(TH) +
+          ' H' + n(L + t) +
+          ' L' + n(L) + ',' + n(y2) +
+          ' L' + n(L - wing) + ',' + n(y2 - s) +
+          ' V' + n(y1 + s) +
+          ' L' + n(L) + ',' + n(y1) + ' Z';
+  // 糊翼：灰色蓋一層＋直書標字（刀模圖上也是灰的，客人一看就知道這兩條不能做加工）
+  function wingPart(left){
+    var xi = left ? L : R, xo = left ? 0 : R + wing;
+    var poly = [[xi, y1], [xo, y1 + s], [xo, y2 - s], [xi, y2]].map(function(q){
+      return n(q[0]) + 'px ' + n(q[1]) + 'px' }).join(',');
+    return '<div class="absolute inset-0 pointer-events-none" style="clip-path:polygon(' + poly + ');' +
+             'background:rgba(104,96,84,.46)"></div>' +
+           '<div class="absolute pointer-events-none grid place-items-center" style="left:' +
+             n(left ? 0 : R) + 'px;top:' + n(y1) + 'px;width:' + n(wing) + 'px;height:' + n(frontH) + 'px">' +
+             '<span style="writing-mode:vertical-rl;font-size:10.5px;letter-spacing:.22em;' +
+               'color:rgba(255,245,230,.46)">糊翼 不可燙</span></div>';
+  }
+  // 摺線（刀模圖上的青線）
+  function crease(y){
+    return '<div class="absolute pointer-events-none" style="left:' + n(L) + 'px;top:' + n(y) +
+             'px;width:' + n(W) + 'px;height:1px;background:rgba(0,0,0,.26);' +
+             'box-shadow:0 1px 0 rgba(255,255,255,.1)"></div>';
+  }
+  function tag(y, h, txt){
+    return '<div class="absolute pointer-events-none text-center" style="left:' + n(L) + 'px;top:' + n(y) +
+             'px;width:' + n(W) + 'px;height:' + n(h) + 'px;line-height:' + n(h) + 'px;font-size:11px;' +
+             'letter-spacing:.18em;color:rgba(240,220,168,.40)">' + txt + '</div>';
+  }
+  var ins = Math.max(6, Math.round(flapH * 0.14));
+  return '<div class="' + foilCss() + ' relative" style="width:' + n(TW) + 'px;height:' + n(TH) + 'px">' +
+           '<div class="absolute inset-0 ' + matCss + ' glare" style="clip-path:path(\'' + p + '\');' +
+             'filter:drop-shadow(0 16px 26px rgba(0,0,0,.5))"></div>' +
+           '<svg class="absolute inset-0 pointer-events-none" width="' + n(TW) + '" height="' + n(TH) +
+             '" viewBox="0 0 ' + n(TW) + ' ' + n(TH) + '">' +
+             '<path d="' + p + '" fill="none" stroke="rgba(255,235,205,.26)" stroke-width="1.4"/></svg>' +
+           wingPart(true) + wingPart(false) + crease(y1) + crease(y2) +
+           // 蓋頭：整片都能燙，畫一圈虛線框出來；蓋頭上的圖要倒著排，摺下來才是正的
+           (flapOn()
+             ? '<div class="absolute pointer-events-none" style="left:' + n(L + ins) + 'px;top:' + n(ins) +
+                 'px;width:' + n(W - ins * 2) + 'px;height:' + n(flapH - ins * 1.6) + 'px;' +
+                 'border:1.2px dashed rgba(240,220,168,.42);border-radius:4px"></div>' +
+               tag(ins, flapH - ins * 1.6, '蓋頭 ' + D.flapCm + ' cm・可加工')
+             : tag(0, flapH, '蓋頭 ' + D.flapCm + ' cm')) +
+           '<div class="absolute pv-face" data-face="front" style="left:' + n(L) + 'px;top:' + n(y1) +
+             'px;width:' + n(W) + 'px;height:' + n(frontH) + 'px">' + (frontInner || '') + '</div>' +
+           '<div class="absolute pv-face" data-face="back" style="left:' + n(L) + 'px;top:' + n(y2) +
+             'px;width:' + n(W) + 'px;height:' + n(backH) + 'px">' + (backInner || '') + '</div>' +
+           '<div class="absolute pointer-events-none text-center" style="left:' + n(L) + 'px;top:' +
+             n(TH - 22) + 'px;width:' + n(W) + 'px;font-size:11px;letter-spacing:.14em;color:#7E7565">' +
+             '背片 ' + D.backCm + ' cm（摺上來就是背面）</div>' +
+         '</div>';
+}
 function flapCfg(){ return PRICE.hongbao.flaps[S.hbFlap] }
 function flapOn(){ return S.product === 'hongbao' && S.flapPrint && flapCfg().canPrint }
 
@@ -2887,6 +2989,23 @@ function renderPreview(){
        → 圖文不再掛在某一面底下，改成一層蓋在整張示意圖上的 #pvLayer，
          客人要拖到正面、背面、蓋頭上都行，拖到哪就是哪。
          哪一面是我們自己依落點判出來的（見 faceOfItem），不用客人選。 */
+    /* ★ 西式（橫式）走自己的攤平圖：整個袋子是一張紙，不是兩片並排（見 westArt）。
+       背片只有 8 公分（比正面的 9 矮），虛線框要照背片重新算，不能沿用正面那個。 */
+    if(isWestDie()){
+      var WD = PRICE.hongbao.custom.west, uu = W / WD.dieFront.w;
+      var backH = WD.backCm * uu, TWw = W + WD.glueEdgeCm * uu * 2;
+      var bh2 = Math.min(bh, Math.round(backH - 26));
+      var backFlat = area(bx, Math.round((backH - bh2) / 2), bw, bh2, noItems ? '背面也可燙金' : '');
+      html = '<div id="pvBoard" class="relative mx-auto" style="width:' + TWw.toFixed(1) + 'px">' +
+               westArt(W, mat.css, bodyInner, backFlat) +
+               '<div id="pvLayer" class="absolute inset-0">' + S.items.map(itemHtml).join('') + '</div>' +
+             '</div>' +
+             '<p class="text-center text-[11px] text-[#7E7565] mt-3 tracking-[.14em]">' +
+               '攤平示意・照我們現成的西式刀模（展開 ' + WD.dieOuter.w + ' × ' + WD.dieOuter.h +
+               '，成品 ' + WD.dieFront.w + ' × ' + WD.dieFront.h + '，不含蓋頭）' +
+               '　糊翼以外都能燙金／打凸</p>';
+    } else {
+
     html = '<div id="pvBoard" class="relative">' +
              '<div class="flex items-start justify-center gap-5 sm:gap-7">' +
                '<div style="width:' + W + 'px">' + envelopeArt(W, flapH, H, mat.css, '', bodyInner) + '</div>' +
@@ -2905,6 +3024,7 @@ function renderPreview(){
            (oneSide ? '　公版只燙正面，範圍固定置中 ' + PRICE.hongbao.stockFoil.label : '') +
            (flapOn() ? '　蓋面虛線內亦可加工' : '') +
            (isFormed() ? '' : '　糊邊以外都能燙金／打凸') + '</p>';
+    }
 
   } else {
     // 春聯：紙張本體＋可加工範圍，圖案同樣由完稿檔決定
@@ -3302,15 +3422,17 @@ function calc(){
   /* ⑦ OPP 透明袋（老闆 2026-11-18）：加購才算。
      袋型跟著蓋型自動判定（平頭蓋→短袋 1 元、花頭蓋／圓頭蓋→長袋 1.25 元），
      一個袋子最多裝 10 個 → 袋數＝⌈數量 ÷ 10⌉（2026-12-01 老闆改，原 5 個）。代裝服務每袋 3 元。 */
+  /* 2026-12-07 起袋數以客人自己填的為準（oppBagsN），沒填才照數量自動算。 */
   var oppBags = 0, oppKindKey = oppKind();
   if(S.opp && S.product === 'hongbao'){
     var O = PRICE.opp, kind = O[oppKindKey];
-    oppBags = Math.ceil(qty / O.per);
+    oppBags = oppBagsN();
     plateRows.push({
       name:'OPP 透明袋（' + kind.name + '）', sort:80,
       // 小字不寫單價（老闆 2026-11-19）
       note: oppBags.toLocaleString('en-US') + ' 個袋（每袋最多裝 ' + O.per + ' 個，' +
-            flapCfg().name + '配' + kind.name + '）',
+            flapCfg().name + '配' + kind.name + '）' +
+            (S.oppQty ? '　您指定的數量' : ''),
       v: oppBags * kind.price
     });
     if(S.oppPack){
@@ -3356,13 +3478,24 @@ function applyOppUI(){
   }
   var O = PRICE.opp, kind = O[oppKind()];
   var qty = orderQty();
-  var bags = Math.ceil(qty / O.per);
+  var auto = oppAuto(), bags = oppBagsN();
   $('oppNote').innerHTML =
     '紅包袋專用的透明袋，整批送人或轉送時比較挺、也不怕壓到。<br>' +
     '您這個蓋型（' + flapCfg().name + '）配<span class="text-gold-light">' + kind.name + '</span>，' +
-    '每個 ' + kind.price.toFixed(2) + ' 元，一個袋子最多裝 ' + O.per + ' 個紅包袋；' +
-    qty.toLocaleString('en-US') + ' 個要 <span class="text-gold-light">' +
-    bags.toLocaleString('en-US') + ' 個袋＝' + money(bags * kind.price) + '</span>。';
+    '每個 ' + kind.price.toFixed(2) + ' 元，一個袋子最多裝 ' + O.per + ' 個紅包袋。';
+  /* 袋數的輸入框（老闆 2026-12-07）。正在打字時不要覆寫他輸入的值，不然游標會跳掉。 */
+  $('oppQtyWrap').classList.toggle('hidden', !S.opp);
+  var qi = $('oppQty');
+  if(document.activeElement !== qi) qi.value = bags;
+  $('oppQtyNote').innerHTML =
+    (S.oppQty ? '您自己填的數量。' : '預設照訂購數量自動算。') +
+    ' ' + qty.toLocaleString('en-US') + ' 個紅包袋裝得完要 ' + auto.toLocaleString('en-US') + ' 個袋；' +
+    '目前算 <span class="text-gold-light">' + bags.toLocaleString('en-US') + ' 個袋＝' +
+    money(bags * kind.price) + '</span>。' +
+    (S.oppQty && S.oppQty < auto
+      ? '<br><span class="text-[#E6A6A6]">比裝得完的數量少，會有 ' +
+        ((qty - S.oppQty * O.per)).toLocaleString('en-US') + ' 個紅包袋沒有袋子，確定的話沒問題。</span>'
+      : '');
   $('oppPackWrap').classList.toggle('hidden', !S.opp);
   $('oppChk').checked = !!S.opp;
 }
@@ -4241,6 +4374,17 @@ $('oppPackChk').addEventListener('change', function(){
   S.oppPack = this.checked;
   renderPrice();
 });
+/* 袋數自己填（老闆 2026-12-07）。清空或填 0 就回到「照數量自動算」。 */
+$('oppQty').addEventListener('input', function(){
+  var v = parseInt(this.value, 10);
+  S.oppQty = (isFinite(v) && v > 0) ? v : null;
+  renderPrice();
+});
+$('oppQtyAuto').addEventListener('click', function(){
+  S.oppQty = null;
+  $('oppQty').blur();          // 先失焦，applyOppUI 才會把自動算的數字寫回框裡
+  renderPrice();
+});
 // 燙印版列表（動態產生，用委派）
 $('plateList').addEventListener('change', function(e){
   var c = e.target.closest('[data-pcolor]');
@@ -4603,9 +4747,9 @@ function orderText(no){
   }
   if(S.opp && S.product === 'hongbao'){
     var oK = PRICE.opp[oppKind()];
-    var oQ = orderQty();
-    L.push('‧OPP 透明袋：' + oK.name + ' × ' + Math.ceil(oQ / PRICE.opp.per) +
-           ' 個（每袋裝 ' + PRICE.opp.per + ' 個）' +
+    L.push('‧OPP 透明袋：' + oK.name + ' × ' + oppBagsN() +
+           ' 個（每袋裝 ' + PRICE.opp.per + ' 個' +
+           (S.oppQty ? '；客人自己指定的袋數，自動算是 ' + oppAuto() + ' 個' : '') + '）' +
            (S.oppPack ? '＋代裝服務' : '（不代裝，分開寄）'));
   }
   if(hasProc('foil')){

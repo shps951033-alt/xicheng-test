@@ -1,1181 +1,1417 @@
 /* ══════════════════════════════════════════════════════════════════════
    美術紙選單（紅包袋全客製用）
    建立 2026-11-18｜老闆：「紙材直接用我們現有放在名片上的紙材選單套用進來」
+   ★ 2026-12-07 重新同步（老闆：「紙材的選擇 有更新過 改一下」）：
+     名片工具 12-04 併入鑫天力紙業 76 款，每筆也多了 v（廠商）／t（說明）／d／f 欄位。
+     387 款 → 463 款（七家紙廠）。下拉改成**依廠商分組**，跟名片工具一致。
+     ⚠️ 名片工具第一筆「自備紙張」（紙料 0 元）**沒有**搬過來 —— 紅包袋自備是另一個模式
+        （byoMode，連蓋型尺寸都不問），混進紙單會變成「紙錢 0 元照算工資」。再同步時一樣要濾掉。
 
    ★ 這份是從名片報價工具整包搬過來的，**不要在這裡改數字**。
      正本＝營運部\喜成名片報價工具-原始碼-20260624.html 的 ART_PAPERS
-     （那份又是從 營運部\紙張牌價-*.md 五家紙廠牌價生成，2026-11-12 全抓官網價）
+     （那份又是從 營運部\紙張牌價-*.md 七家紙廠牌價生成）
      牌價有更新 → 先更新名片工具，再把那段整段複製回這裡，兩邊才不會各走各的。
+     同步腳本寫法見 紅包袋春聯\說明.txt（2026-12-07 那段）。
 
-   欄位：name 紙名／grp 下拉選單分組／grades[] 各克數
+   欄位：name 紙名／v 廠商（下拉分組用）／grp 紙類／grades[] 各克數
          g      克數
          price  整張大紙牌價（未稅，取該克數最高色號價）
          perBig 每張大紙可落幾張**名片**（＝ ⌊長÷96mm⌋ × ⌊寬÷60mm⌋）
                 ⚠️ 紅包袋不是用這個數字算，見下面 SHEET_BY_PERBIG。
    ══════════════════════════════════════════════════════════════════════ */
 var ART_PAPERS = [
-  { name:"德國馬諦斯", grades:[     // 聯美 Gmund Colors Matt，70×100cm→110落版；2026-11-12 改官網價（舊 300g 155）
+  { v:"聯美紙業", name:"德國馬諦斯", t:"德國 Gmund 色紙，紙漿染色、霧面細緻，色彩飽滿", d:1, f:"", grades:[     // 聯美 Gmund Colors Matt，70×100cm→110落版；2026-11-12 改官網價（舊 300g 155）
     {g:"100g",price:35,perBig:110},{g:"120g",price:45,perBig:110},{g:"200g",price:70,perBig:110},{g:"240g",price:90,perBig:110},{g:"300g",price:105,perBig:110}
   ]},
-  { name:"日本普立紙", grades:[     // 峻揚，43"×31"→143落版
+  { v:"峻揚紙業", name:"日本普立紙", t:"日本進口細緻美術紙，紙感柔和", d:1, f:"", grades:[     // 峻揚，43"×31"→143落版
     {g:"233g",price:250,perBig:143},{g:"349g",price:360,perBig:143}
   ]},
-  { name:"法國爵士紙", grades:[     // 峻揚，70×100cm→110落版（規範公式⌊長÷96⌋×⌊寬÷60⌋）
+  { v:"峻揚紙業", name:"法國爵士紙", t:"法國爵士紙，表面有細密的直條壓紋", d:2, f:"", grades:[     // 峻揚，70×100cm→110落版（規範公式⌊長÷96⌋×⌊寬÷60⌋）
     {g:"130g",price:80,perBig:110},{g:"170g",price:115,perBig:110},{g:"260g",price:170,perBig:110}
   ]},
-  { name:"森紋紙亮面", grades:[     // 峻揚，43"×31"→143落版
+  { v:"峻揚紙業", name:"森紋紙亮面", t:"森紋紙亮面，帶珠光亮澤與細紋", d:2, f:"M", grades:[     // 峻揚，43"×31"→143落版
     {g:"110g",price:55,perBig:143},{g:"280g",price:155,perBig:143}
   ]},
-  { name:"森紋紙霧面", grades:[     // 峻揚，43"×31"→143落版
+  { v:"峻揚紙業", name:"森紋紙霧面", t:"森紋紙霧面，霧面細紋、低調質感", d:2, f:"", grades:[     // 峻揚，43"×31"→143落版
     {g:"110g",price:55,perBig:143},{g:"280g",price:140,perBig:143}
   ]},
-  { name:"晶漾紙", grades:[     // 峻揚，31"×43"→143落版（取雙面欄）
+  { v:"峻揚紙業", name:"晶漾紙", t:"雙面珠光，帶細緻光澤", d:0, f:"M", grades:[     // 峻揚，31"×43"→143落版（取雙面欄）
     {g:"120g",price:50,perBig:143},{g:"160g",price:60,perBig:143},{g:"200g",price:70,perBig:143},{g:"240g",price:80,perBig:143},{g:"285g",price:100,perBig:143}
   ]},
-  { name:"奇幻紙", grades:[     // 峻揚，31"×43"→143落版
+  { v:"峻揚紙業", name:"奇幻紙", t:"奇幻紙，珠光變色效果", d:1, f:"M", grades:[     // 峻揚，31"×43"→143落版
     {g:"100g",price:46,perBig:143},{g:"120g",price:62,perBig:143},{g:"170g",price:68,perBig:143},{g:"280g",price:100,perBig:143}
   ]},
-  { name:"日本再生源綠能卡（灰）", grades:[     // 峻揚，雙面灰，64×94cm→90落版
+  { v:"峻揚紙業", name:"日本再生源綠能卡（灰）", t:"日本再生灰卡，紙板質樸、硬挺", d:1, f:"", grades:[     // 峻揚，雙面灰，64×94cm→90落版
     {g:"310g",price:28,perBig:90},{g:"350g",price:31,perBig:90},{g:"400g",price:36,perBig:90},{g:"450g",price:40,perBig:90},{g:"500g",price:45,perBig:90},{g:"550g",price:50,perBig:90}
   ]},
-  { name:"黑武士", grades:[     // 長盈，31"×43"→143落版；2026-11-12 改官網價（舊 40/60/70/100）
+  { v:"長瑩國際", name:"黑武士", t:"黑色紙漿染色的純黑紙，表面平滑", d:0, f:"", grades:[     // 長盈，31"×43"→143落版；2026-11-12 改官網價（舊 40/60/70/100）
     {g:"120g",price:20,perBig:143},{g:"200g",price:35,perBig:143},{g:"240g",price:40,perBig:143},{g:"360g",price:60,perBig:143}
   ]},
-  { name:"美國皮革紙", grades:[  // 長盈 NEENAH Jeans Label，303.4g；27"×39"→112落版、31"×43"→143落版
+  { v:"長瑩國際", name:"美國皮革紙", t:"仿牛仔布/皮革標籤紙，壓紋明顯、耐磨", d:3, f:"", grades:[  // 長盈 NEENAH Jeans Label，303.4g；27"×39"→112落版、31"×43"→143落版
     {g:"303.4g（27×39）",price:185,perBig:112},{g:"303.4g（31×43）",price:220,perBig:143}
   ]},
-  { name:"日本雅子", grades:[       // 長盈，43"×31"→143落版
+  { v:"長瑩國際", name:"日本雅子", t:"日本雅子，柔和象牙色、細緻手感", d:1, f:"", grades:[       // 長盈，43"×31"→143落版
     {g:"105g",price:58,perBig:143},{g:"140g",price:76,perBig:143},{g:"244g",price:148,perBig:143}
   ]},
-  { name:"英國史密斯", grades:[  // 長盈，25"×38"→96落版
+  { v:"長瑩國際", name:"英國史密斯", t:"英國 G.F Smith 色紙，霧面平滑、色彩飽和", d:1, f:"", grades:[  // 長盈，25"×38"→96落版
     {g:"135g",price:50,perBig:96},{g:"270g",price:95,perBig:96},{g:"350g",price:130,perBig:96}
   ]},
-  { name:"英國新百代", grades:[     // 長盈，27"×39"→112落版
+  { v:"長瑩國際", name:"英國新百代", t:"英國新百代，經典條紋（直紋）或細布紋質感", d:2, f:"", grades:[     // 長盈，27"×39"→112落版
     {g:"120g",price:55,perBig:112},{g:"250g",price:120,perBig:112},{g:"300g",price:140,perBig:112},{g:"450g",price:210,perBig:112}
   ]},
-  { name:"日本啤酒紙", grades:[     // 峻揚，64×90cm→90落版（白款）
+  { v:"峻揚紙業", name:"日本啤酒紙", t:"日本啤酒紙，吸水性佳、表面有纖維毛感", d:2, f:"", grades:[     // 峻揚，64×90cm→90落版（白款）
     {g:"120g",price:30,perBig:90},{g:"190g",price:48,perBig:90},{g:"285g",price:72,perBig:90},{g:"480g",price:120,perBig:90},{g:"570g",price:140,perBig:90}
   ]},
-  { name:"晶鑽紙", grades:[     // 峻揚，43"×31"→143落版
+  { v:"峻揚紙業", name:"晶鑽紙", t:"晶鑽紙，閃亮珠光面", d:0, f:"M", grades:[     // 峻揚，43"×31"→143落版
     {g:"120g",price:40,perBig:143},{g:"160g",price:60,perBig:143},{g:"240g",price:90,perBig:143}
   ]},
-  { name:"一般象牙卡", grades:[     // 濬宇象牙大師，31"×43"→143落版
+  { v:"濬宇紙業", name:"一般象牙卡", t:"象牙卡，白淨平滑、最常用的基本款", d:0, f:"", grades:[     // 濬宇象牙大師，31"×43"→143落版
     {g:"120g",price:16,perBig:143},{g:"150g",price:20,perBig:143},{g:"180g",price:24,perBig:143},{g:"210g",price:27,perBig:143},{g:"250g",price:36,perBig:143},{g:"300g",price:43,perBig:143},{g:"350g",price:50,perBig:143},{g:"400g",price:56,perBig:143},{g:"450g",price:62,perBig:143}
   ]},
-  { name:"一般黑卡", grades:[       // 濬宇永續環保黑卡，31"×43"→143落版
+  { v:"濬宇紙業", name:"一般黑卡", t:"黑卡，全黑平滑", d:0, f:"", grades:[       // 濬宇永續環保黑卡，31"×43"→143落版
     {g:"110g",price:16,perBig:143},{g:"180g",price:26,perBig:143},{g:"250g",price:36,perBig:143},{g:"350g",price:50,perBig:143},{g:"400g",price:57,perBig:143},{g:"500g",price:70,perBig:143}
   ]},
   // ===== 紙廠官網牌價（2026-11-12 全抓：恆成／長瑩／大亞／聯美＋峻揚（官網無價，取 Vault 紙樣冊牌價）；每克數取最高色號價、令價÷500、含稅÷1.05、自動選每張名片最省大紙）=====
   // 正本：營運部/紙張牌價-恆成紙業.md、紙張牌價-長盈紙業.md、紙張牌價-大亞紙業.md、紙張牌價-聯美紙業.md、紙張牌價-峻揚紙業.md；grp＝下拉選單分組
-  { grp:"美術紙", name:"黎石紙", grades:[ // 恆成
+  { v:"恆成紙業", grp:"美術紙", name:"黎石紙", t:"自然纖維肌理、溫潤厚實，大地色系", d:1, f:"", grades:[ // 恆成
     {g:"120g",price:25,perBig:120},{g:"180g",price:37,perBig:120},{g:"250g",price:50,perBig:120}
   ]},
-  { grp:"美術紙", name:"羅紗紙", grades:[ // 恆成
+  { v:"恆成紙業", grp:"美術紙", name:"羅紗紙", t:"羊毛般柔細觸感，含棉，色彩飽和", d:1, f:"", grades:[ // 恆成
     {g:"81g",price:33,perBig:143},{g:"116g",price:47,perBig:143},{g:"151g",price:62,perBig:143},{g:"198g",price:81,perBig:143},{g:"244g",price:100,perBig:143},{g:"320g",price:131,perBig:143}
   ]},
-  { grp:"美術紙", name:"蒝織超白", grades:[ // 恆成
+  { v:"恆成紙業", grp:"美術紙", name:"蒝織超白", t:"日式土壁壓紋，單面輕塗、印刷色彩清楚", d:2, f:"C", grades:[ // 恆成
     {g:"116g",price:42,perBig:143},{g:"151g",price:54,perBig:143},{g:"198g",price:70,perBig:143},{g:"244g",price:86,perBig:143},{g:"291g",price:102,perBig:143}
   ]},
-  { grp:"美術紙", name:"蒝織色紙", grades:[ // 恆成
+  { v:"恆成紙業", grp:"美術紙", name:"蒝織色紙", t:"日式土壁壓紋，日本傳統色、無塗佈", d:2, f:"", grades:[ // 恆成
     {g:"116g",price:60,perBig:143},{g:"198g",price:100,perBig:143}
   ]},
-  { grp:"美術紙", name:"格蒙德裱紙", grades:[ // 恆成
+  { v:"恆成紙業", grp:"美術紙", name:"格蒙德裱紙", t:"單面壓紋（萊妮/畫布/髮絲紋），裱貼用薄紙", d:2, f:"", grades:[ // 恆成
     {g:"120g",price:70,perBig:143},{g:"130g",price:100,perBig:143}
   ]},
-  { grp:"美術紙", name:"晨紙", grades:[ // 恆成
+  { v:"恆成紙業", grp:"美術紙", name:"晨紙", t:"細微粗糙手感，紙漿染色、低調優雅", d:1, f:"", grades:[ // 恆成
     {g:"90g",price:21,perBig:143},{g:"115g",price:29,perBig:143},{g:"225g",price:56,perBig:143},{g:"350g",price:86,perBig:143},{g:"425g",price:100,perBig:143}
   ]},
-  { grp:"美術紙", name:"麗革紙", grades:[ // 恆成
+  { v:"恆成紙業", grp:"美術紙", name:"麗革紙", t:"不規則皮革壓紋，柔韌耐折", d:3, f:"", grades:[ // 恆成
     {g:"116g",price:50,perBig:143}
   ]},
-  { grp:"美術紙", name:"勒斯緹", grades:[ // 恆成
+  { v:"恆成紙業", grp:"美術紙", name:"勒斯緹", t:"自然水彩毯紋，古典人文風", d:3, f:"", grades:[ // 恆成
     {g:"140g",price:28,perBig:143},{g:"200g",price:40,perBig:143},{g:"240g",price:48,perBig:143},{g:"280g",price:56,perBig:143}
   ]},
-  { grp:"美術紙", name:"水彩紙 Cottage", grades:[ // 恆成
+  { v:"恆成紙業", grp:"美術紙", name:"水彩紙 Cottage", t:"水彩紙，粗糙水彩紋理", d:3, f:"", grades:[ // 恆成
     {g:"160g",price:39,perBig:143},{g:"220g",price:54,perBig:143},{g:"320g",price:80,perBig:143}
   ]},
-  { grp:"美術紙", name:"絲紋白紙", grades:[ // 恆成
+  { v:"恆成紙業", grp:"美術紙", name:"絲紋白紙", t:"義大利絲紋紙，絲質條紋壓紋（白）", d:2, f:"", grades:[ // 恆成
     {g:"120g",price:24,perBig:143},{g:"160g",price:31,perBig:143},{g:"240g",price:52,perBig:120},{g:"300g",price:62,perBig:120},{g:"350g",price:75,perBig:120}
   ]},
-  { grp:"美術紙", name:"絲紋色紙", grades:[ // 恆成
+  { v:"恆成紙業", grp:"美術紙", name:"絲紋色紙", t:"義大利絲紋紙，絲質條紋壓紋（色）", d:2, f:"", grades:[ // 恆成
     {g:"90g",price:28,perBig:143},{g:"100g",price:31,perBig:143},{g:"160g",price:40,perBig:143},{g:"215g",price:45,perBig:120},{g:"280g",price:76,perBig:120}
   ]},
-  { grp:"美術紙", name:"慕里洛", grades:[ // 恆成
+  { v:"恆成紙業", grp:"美術紙", name:"慕里洛", t:"慕里洛，粗獷毛氈紋、厚實", d:2, f:"", grades:[ // 恆成
     {g:"190g",price:58,perBig:110},{g:"260g",price:79,perBig:110},{g:"360g",price:85,perBig:110}
   ]},
-  { grp:"美術紙", name:"新歐林紙", grades:[ // 長瑩
+  { v:"長瑩國際", grp:"美術紙", name:"新歐林紙", t:"細緻毛面美術紙，柔和手感", d:1, f:"", grades:[ // 長瑩
     {g:"120g",price:27,perBig:120},{g:"150g",price:34,perBig:120},{g:"300g",price:86,perBig:120}
   ]},
-  { grp:"美術紙", name:"煉金紙", grades:[ // 長瑩
+  { v:"長瑩國際", grp:"美術紙", name:"煉金紙", t:"煉金紙，金屬光澤面", d:1, f:"M", grades:[ // 長瑩
     {g:"120g",price:90,perBig:110},{g:"300g",price:215,perBig:110}
   ]},
-  { grp:"美術紙", name:"沐蘭紙", grades:[ // 長瑩
+  { v:"長瑩國際", grp:"美術紙", name:"沐蘭紙", t:"沐蘭紙，細緻柔滑的霧面", d:1, f:"", grades:[ // 長瑩
     {g:"80g",price:160,perBig:110},{g:"100g",price:65,perBig:110},{g:"120g",price:100,perBig:110},{g:"135g",price:85,perBig:110},{g:"200g",price:125,perBig:110},{g:"300g",price:255,perBig:110},{g:"350g",price:320,perBig:110}
   ]},
-  { grp:"美術紙", name:"WILD", grades:[ // 長瑩
+  { v:"長瑩國際", grp:"美術紙", name:"WILD", t:"WILD，粗獷自然纖維、表面凹凸明顯", d:3, f:"", grades:[ // 長瑩
     {g:"150g",price:75,perBig:120},{g:"300g",price:150,perBig:120},{g:"450g",price:225,perBig:120},{g:"850g",price:425,perBig:120}
   ]},
-  { grp:"美術紙", name:"天鵝絨紙", grades:[ // 長瑩
+  { v:"長瑩國際", grp:"美術紙", name:"天鵝絨紙", t:"天鵝絨紙，絨面柔細觸感", d:0, f:"", grades:[ // 長瑩
     {g:"120g",price:80,perBig:120},{g:"250g",price:165,perBig:120},{g:"360g",price:235,perBig:120}
   ]},
-  { grp:"美術紙", name:"冰雪紙", grades:[ // 長瑩
+  { v:"長瑩國際", grp:"美術紙", name:"冰雪紙", t:"冰雪紙，霧白細緻質感", d:1, f:"", grades:[ // 長瑩
     {g:"115g",price:80,perBig:110},{g:"235g",price:160,perBig:110}
   ]},
-  { grp:"美術紙", name:"妮芙紙", grades:[ // 長瑩
+  { v:"長瑩國際", grp:"美術紙", name:"妮芙紙", t:"妮芙紙，柔細滑順手感", d:1, f:"", grades:[ // 長瑩
     {g:"90g",price:40,perBig:110},{g:"230g",price:100,perBig:110}
   ]},
-  { grp:"美術紙", name:"卡芙紙（牛皮）", grades:[ // 長瑩
+  { v:"長瑩國際", grp:"美術紙", name:"卡芙紙（牛皮）", t:"牛皮色紙，自然纖維質感", d:1, f:"", grades:[ // 長瑩
     {g:"100g",price:50,perBig:180}
   ]},
-  { grp:"美術紙", name:"魁特紙", grades:[ // 長瑩
+  { v:"長瑩國際", grp:"美術紙", name:"魁特紙", t:"魁特紙，細緻毛面", d:1, f:"", grades:[ // 長瑩
     {g:"188g",price:95,perBig:143},{g:"227g",price:115,perBig:143}
   ]},
-  { grp:"美術紙", name:"炫光紙", grades:[ // 長瑩
+  { v:"長瑩國際", grp:"美術紙", name:"炫光紙", t:"炫光紙，金屬珠光面", d:1, f:"M", grades:[ // 長瑩
     {g:"120g",price:100,perBig:143},{g:"250g",price:200,perBig:143},{g:"300g",price:130,perBig:90}
   ]},
-  { grp:"美術紙", name:"閃蝶紙", grades:[ // 長瑩
+  { v:"長瑩國際", grp:"美術紙", name:"閃蝶紙", t:"閃蝶紙，雙色珠光變色", d:1, f:"M", grades:[ // 長瑩
     {g:"120g",price:60,perBig:110},{g:"240g",price:105,perBig:110},{g:"250g",price:105,perBig:90}
   ]},
-  { grp:"美術紙", name:"儷影彩描紙", grades:[ // 長瑩
+  { v:"長瑩國際", grp:"美術紙", name:"儷影彩描紙", t:"彩色描圖紙，半透明", d:0, f:"T", grades:[ // 長瑩
     {g:"200g",price:145,perBig:110}
   ]},
-  { grp:"美術紙", name:"皮草紙", grades:[ // 長瑩
+  { v:"長瑩國際", grp:"美術紙", name:"皮草紙", t:"皮草紙，仿毛皮壓紋、紋路深", d:3, f:"", grades:[ // 長瑩
     {g:"120g",price:115,perBig:110},{g:"300g",price:290,perBig:110}
   ]},
-  { grp:"美術紙", name:"SKIN", grades:[ // 長瑩
+  { v:"長瑩國際", grp:"美術紙", name:"SKIN", t:"SKIN，仿肌膚/皮紋壓紋", d:2, f:"", grades:[ // 長瑩
     {g:"135g",price:120,perBig:110},{g:"270g",price:240,perBig:110},{g:"380g",price:270,perBig:110}
   ]},
-  { grp:"美術紙", name:"COSMIC", grades:[ // 長瑩
+  { v:"長瑩國際", grp:"美術紙", name:"COSMIC", t:"COSMIC，星點閃光效果", d:1, f:"M", grades:[ // 長瑩
     {g:"360g",price:270,perBig:110}
   ]},
-  { grp:"美術紙", name:"MATTER", grades:[ // 長瑩
+  { v:"長瑩國際", grp:"美術紙", name:"MATTER", t:"MATTER，礦物顆粒感霧面", d:1, f:"", grades:[ // 長瑩
     {g:"125g",price:65,perBig:110},{g:"135g",price:70,perBig:110},{g:"270g",price:135,perBig:110},{g:"380g",price:190,perBig:110}
   ]},
-  { grp:"美術紙", name:"麗斯毯紋紙", grades:[ // 長瑩
+  { v:"長瑩國際", grp:"美術紙", name:"麗斯毯紋紙", t:"毯紋壓紋（毛氈紋）", d:3, f:"", grades:[ // 長瑩
     {g:"100g",price:32,perBig:110},{g:"120g",price:38,perBig:110},{g:"170g",price:58,perBig:110},{g:"250g",price:85,perBig:110},{g:"320g",price:110,perBig:110}
   ]},
-  { grp:"美術紙", name:"麗斯格紋紙", grades:[ // 長瑩
+  { v:"長瑩國際", grp:"美術紙", name:"麗斯格紋紙", t:"格紋壓紋", d:2, f:"", grades:[ // 長瑩
     {g:"120g",price:45,perBig:110},{g:"170g",price:70,perBig:110},{g:"250g",price:125,perBig:143},{g:"350g",price:140,perBig:110}
   ]},
-  { grp:"美術紙", name:"新波光紙", grades:[ // 長瑩
+  { v:"長瑩國際", grp:"美術紙", name:"新波光紙", t:"新波光紙，珠光波光效果", d:1, f:"M", grades:[ // 長瑩
     {g:"130g",price:65,perBig:110},{g:"260g",price:130,perBig:110}
   ]},
-  { grp:"美術紙", name:"圓融紙", grades:[ // 長瑩
+  { v:"長瑩國際", grp:"美術紙", name:"圓融紙", t:"圓融紙，細緻滑順", d:1, f:"", grades:[ // 長瑩
     {g:"120g",price:31,perBig:110},{g:"170g",price:44,perBig:110}
   ]},
-  { grp:"美術紙", name:"人文紙", grades:[ // 長瑩
+  { v:"長瑩國際", grp:"美術紙", name:"人文紙", t:"人文紙，自然手感", d:1, f:"", grades:[ // 長瑩
     {g:"170g",price:44,perBig:110},{g:"250g",price:65,perBig:110}
   ]},
-  { grp:"美術紙", name:"心光紙", grades:[ // 長瑩
+  { v:"長瑩國際", grp:"美術紙", name:"心光紙", t:"心光紙，柔和珠光", d:1, f:"M", grades:[ // 長瑩
     {g:"120g",price:31,perBig:110},{g:"170g",price:44,perBig:110},{g:"250g",price:65,perBig:110},{g:"350g",price:91,perBig:110}
   ]},
-  { grp:"美術紙", name:"雲斯紙", grades:[ // 長瑩
+  { v:"長瑩國際", grp:"美術紙", name:"雲斯紙", t:"雲斯紙，細緻纖維紋理", d:1, f:"", grades:[ // 長瑩
     {g:"120g",price:30,perBig:110},{g:"170g",price:43,perBig:110},{g:"270g",price:70,perBig:110}
   ]},
-  { grp:"美術紙", name:"條紋剛古紙", grades:[ // 長瑩
+  { v:"長瑩國際", grp:"美術紙", name:"條紋剛古紙", t:"條紋剛古紙，經典直條紋", d:2, f:"", grades:[ // 長瑩
     {g:"90g",price:15,perBig:42},{g:"100g",price:16,perBig:42},{g:"120g",price:50,perBig:110},{g:"160g",price:68,perBig:110},{g:"220g",price:95,perBig:110},{g:"300g",price:130,perBig:110}
   ]},
-  { grp:"美術紙", name:"純棉剛古紙", grades:[ // 長瑩
+  { v:"長瑩國際", grp:"美術紙", name:"純棉剛古紙", t:"純棉剛古紙，棉質柔細手感", d:1, f:"", grades:[ // 長瑩
     {g:"160g",price:65,perBig:110},{g:"300g",price:130,perBig:110}
   ]},
-  { grp:"美術紙", name:"滑面剛古紙", grades:[ // 長瑩
+  { v:"長瑩國際", grp:"美術紙", name:"滑面剛古紙", t:"滑面剛古紙，平滑細緻", d:0, f:"", grades:[ // 長瑩
     {g:"90g",price:15,perBig:42},{g:"100g",price:17,perBig:42},{g:"160g",price:72,perBig:110},{g:"220g",price:105,perBig:110},{g:"300g",price:140,perBig:110},{g:"400g",price:185,perBig:110}
   ]},
-  { grp:"美術紙", name:"超滑面剛古紙", grades:[ // 長瑩
+  { v:"長瑩國際", grp:"美術紙", name:"超滑面剛古紙", t:"超滑面剛古紙，非常平滑", d:0, f:"", grades:[ // 長瑩
     {g:"100g",price:18,perBig:42},{g:"120g",price:55,perBig:110},{g:"160g",price:75,perBig:110},{g:"250g",price:120,perBig:110},{g:"320g",price:155,perBig:110}
   ]},
-  { grp:"美術紙", name:"影舞剛古紙", grades:[ // 長瑩
+  { v:"長瑩國際", grp:"美術紙", name:"影舞剛古紙", t:"影舞剛古紙，珠光細紋", d:1, f:"M", grades:[ // 長瑩
     {g:"120g",price:90,perBig:110},{g:"250g",price:190,perBig:110}
   ]},
-  { grp:"美術紙", name:"黑太子", grades:[ // 長瑩
+  { v:"長瑩國際", grp:"美術紙", name:"黑太子", t:"黑太子，深黑平滑", d:0, f:"", grades:[ // 長瑩
     {g:"100g",price:90,perBig:110}
   ]},
-  { grp:"美術紙", name:"德國純棉卡", grades:[ // 峻揚
+  { v:"峻揚紙業", grp:"美術紙", name:"德國純棉卡", t:"德國純棉卡，100% 棉、厚實鬆軟、表面有棉絨感", d:2, f:"", grades:[ // 峻揚
     {g:"110g",price:130,perBig:110},{g:"300g",price:350,perBig:110},{g:"310g",price:400,perBig:110},{g:"450g",price:500,perBig:110},{g:"600g",price:700,perBig:110},{g:"610g",price:800,perBig:110},{g:"900g",price:1000,perBig:110}
   ]},
-  { grp:"美術紙", name:"義大利紗蘿紙", grades:[ // 峻揚
+  { v:"峻揚紙業", grp:"美術紙", name:"義大利紗蘿紙", t:"義大利紗蘿紙，細布紋壓紋", d:2, f:"", grades:[ // 峻揚
     {g:"100g",price:48,perBig:110},{g:"140g",price:85,perBig:110},{g:"200g",price:96,perBig:110},{g:"240g",price:115,perBig:110},{g:"250g",price:100,perBig:110},{g:"300g",price:145,perBig:110}
   ]},
-  { grp:"美術紙", name:"日本水蜜桃紙", grades:[ // 峻揚
+  { v:"峻揚紙業", grp:"美術紙", name:"日本水蜜桃紙", t:"日本水蜜桃紙，桃皮絨般柔細觸感", d:1, f:"", grades:[ // 峻揚
     {g:"99g",price:70,perBig:143},{g:"100g",price:80,perBig:143},{g:"122g",price:100,perBig:143},{g:"157g",price:95,perBig:143},{g:"204g",price:110,perBig:143},{g:"250g",price:135,perBig:143}
   ]},
-  { grp:"美術紙", name:"麻纖紙", grades:[ // 峻揚
+  { v:"峻揚紙業", grp:"美術紙", name:"麻纖紙", t:"麻纖紙，可見麻纖維紋理", d:2, f:"", grades:[ // 峻揚
     {g:"112g",price:55,perBig:143},{g:"253g",price:125,perBig:143}
   ]},
-  { grp:"美術紙", name:"麻烙紙", grades:[ // 峻揚
+  { v:"峻揚紙業", grp:"美術紙", name:"麻烙紙", t:"麻烙紙，麻紋壓紋", d:2, f:"", grades:[ // 峻揚
     {g:"112g",price:55,perBig:143},{g:"192g",price:95,perBig:143}
   ]},
-  { grp:"美術紙", name:"雪烙紙", grades:[ // 峻揚
+  { v:"峻揚紙業", grp:"美術紙", name:"雪烙紙", t:"雪烙紙，壓紋美術紙", d:2, f:"", grades:[ // 峻揚
     {g:"90g",price:80,perBig:143},{g:"120g",price:120,perBig:143},{g:"150g",price:165,perBig:143}
   ]},
-  { grp:"美術紙", name:"素紙", grades:[ // 峻揚
+  { v:"峻揚紙業", grp:"美術紙", name:"素紙", t:"素紙，素雅細緻、自然手感", d:1, f:"", grades:[ // 峻揚
     {g:"100g",price:45,perBig:143},{g:"220g",price:99,perBig:143}
   ]},
-  { grp:"美術紙", name:"Super晶旋紙", grades:[ // 峻揚
+  { v:"峻揚紙業", grp:"美術紙", name:"Super晶旋紙", t:"Super 晶旋紙，閃亮珠光", d:1, f:"M", grades:[ // 峻揚
     {g:"100g",price:34,perBig:143},{g:"150g",price:50,perBig:143},{g:"220g",price:70,perBig:143},{g:"260g",price:88,perBig:143}
   ]},
-  { grp:"美術紙", name:"雲絲紙", grades:[ // 峻揚
+  { v:"峻揚紙業", grp:"美術紙", name:"雲絲紙", t:"雲絲紙，可見纖維絲紋", d:2, f:"", grades:[ // 峻揚
     {g:"135g",price:75,perBig:143},{g:"220g",price:120,perBig:143}
   ]},
-  { grp:"美術紙", name:"森巴紙", grades:[ // 峻揚
+  { v:"峻揚紙業", grp:"美術紙", name:"森巴紙", t:"森巴紙，壓紋美術紙", d:2, f:"", grades:[ // 峻揚
     {g:"120g",price:100,perBig:143}
   ]},
-  { grp:"美術紙", name:"森波紙", grades:[ // 峻揚
+  { v:"峻揚紙業", grp:"美術紙", name:"森波紙", t:"森波紙，波紋壓紋", d:2, f:"", grades:[ // 峻揚
     {g:"120g",price:60,perBig:143}
   ]},
-  { grp:"美術紙", name:"棉緊紙", grades:[ // 峻揚
+  { v:"峻揚紙業", grp:"美術紙", name:"棉緊紙", t:"棉緊紙，含棉、細緻緊實", d:1, f:"", grades:[ // 峻揚
     {g:"100g",price:32,perBig:143},{g:"105g",price:45,perBig:143},{g:"150g",price:48,perBig:143},{g:"200g",price:64,perBig:143},{g:"300g",price:96,perBig:143}
   ]},
-  { grp:"美術紙", name:"日本古月紙", grades:[ // 峻揚
+  { v:"峻揚紙業", grp:"美術紙", name:"日本古月紙", t:"日本古月紙，仿手工紙纖維紋", d:2, f:"", grades:[ // 峻揚
     {g:"105g",price:65,perBig:143}
   ]},
-  { grp:"美術紙", name:"毯紋紙", grades:[ // 峻揚
+  { v:"峻揚紙業", grp:"美術紙", name:"毯紋紙", t:"毯紋紙，毛氈毯紋、紋路深", d:3, f:"", grades:[ // 峻揚
     {g:"100g",price:80,perBig:110}
   ]},
-  { grp:"美術紙", name:"美國雅通紙", grades:[ // 峻揚
+  { v:"峻揚紙業", grp:"美術紙", name:"美國雅通紙", t:"美國雅通紙，細緻霧面", d:1, f:"", grades:[ // 峻揚
     {g:"270g",price:50,perBig:143}
   ]},
-  { grp:"美術紙", name:"綢紋紙", grades:[ // 峻揚
+  { v:"峻揚紙業", grp:"美術紙", name:"綢紋紙", t:"綢紋紙，綢緞般細條紋", d:2, f:"", grades:[ // 峻揚
     {g:"120g",price:70,perBig:143}
   ]},
-  { grp:"美術紙", name:"日本再生金莎紙", grades:[ // 峻揚
+  { v:"峻揚紙業", grp:"美術紙", name:"日本再生金莎紙", t:"日本再生金莎紙，金屬光澤", d:1, f:"M", grades:[ // 峻揚
     {g:"93g",price:100,perBig:143},{g:"128g",price:130,perBig:143}
   ]},
-  { grp:"美術紙", name:"星幻紙", grades:[ // 峻揚
+  { v:"峻揚紙業", grp:"美術紙", name:"星幻紙", t:"星幻紙，星光珠光", d:1, f:"M", grades:[ // 峻揚
     {g:"120g",price:40,perBig:143},{g:"180g",price:60,perBig:143}
   ]},
-  { grp:"美術紙", name:"炫采紙", grades:[ // 峻揚
+  { v:"峻揚紙業", grp:"美術紙", name:"炫采紙", t:"炫采紙，珠光炫彩", d:1, f:"M", grades:[ // 峻揚
     {g:"225g",price:73,perBig:143},{g:"250g",price:83,perBig:143}
   ]},
-  { grp:"美術紙", name:"義大利絲紋紙", grades:[ // 峻揚
+  { v:"峻揚紙業", grp:"美術紙", name:"義大利絲紋紙", t:"義大利絲紋紙，絲質條紋壓紋", d:2, f:"", grades:[ // 峻揚
     {g:"90g",price:45,perBig:143},{g:"100g",price:45,perBig:143},{g:"160g",price:68,perBig:143},{g:"200g",price:90,perBig:143},{g:"215g",price:100,perBig:143},{g:"240g",price:66,perBig:120},{g:"280g",price:110,perBig:120},{g:"300g",price:110,perBig:143},{g:"350g",price:110,perBig:120}
   ]},
-  { grp:"美術紙", name:"隕石黑卡", grades:[ // 峻揚
+  { v:"峻揚紙業", grp:"美術紙", name:"隕石黑卡", t:"隕石黑卡，黑色帶隕石斑紋", d:2, f:"", grades:[ // 峻揚
     {g:"120g",price:30,perBig:143},{g:"240g",price:60,perBig:143},{g:"345g",price:86,perBig:143}
   ]},
-  { grp:"美術紙", name:"CP色萊妮", grades:[ // 峻揚
+  { v:"峻揚紙業", grp:"美術紙", name:"CP色萊妮", t:"萊妮紋（十字布紋）色紙", d:2, f:"", grades:[ // 峻揚
     {g:"90g",price:20,perBig:143},{g:"120g",price:30,perBig:143},{g:"180g",price:40,perBig:143},{g:"240g",price:60,perBig:143}
   ]},
-  { grp:"美術紙", name:"牛津紙", grades:[ // 峻揚
+  { v:"峻揚紙業", grp:"美術紙", name:"牛津紙", t:"牛津紙，布紋質感", d:2, f:"", grades:[ // 峻揚
     {g:"120g",price:60,perBig:143}
   ]},
-  { grp:"美術紙", name:"錦紋紙", grades:[ // 峻揚
+  { v:"峻揚紙業", grp:"美術紙", name:"錦紋紙", t:"錦紋紙，細布紋壓紋", d:2, f:"", grades:[ // 峻揚
     {g:"140g",price:90,perBig:143}
   ]},
-  { grp:"美術紙", name:"日本丹迪紙", grades:[ // 峻揚
+  { v:"峻揚紙業", grp:"美術紙", name:"日本丹迪紙", t:"日本丹迪紙，細緻手感", d:1, f:"", grades:[ // 峻揚
     {g:"116g",price:50,perBig:143}
   ]},
-  { grp:"美術紙", name:"優雅美闊", grades:[ // 峻揚
+  { v:"峻揚紙業", grp:"美術紙", name:"優雅美闊", t:"優雅美闊，細緻霧面", d:1, f:"", grades:[ // 峻揚
     {g:"70g",price:55,perBig:143}
   ]},
-  { grp:"美術紙", name:"日本風雲紙（平面）", grades:[ // 峻揚
+  { v:"峻揚紙業", grp:"美術紙", name:"日本風雲紙（平面）", t:"日本風雲紙平面款，纖維雲紋", d:1, f:"", grades:[ // 峻揚
     {g:"128g",price:35,perBig:143},{g:"157g",price:40,perBig:143},{g:"203g",price:50,perBig:143},{g:"250g",price:60,perBig:143},{g:"307g",price:90,perBig:143},{g:"352g",price:100,perBig:143}
   ]},
-  { grp:"美術紙", name:"日本風雲紙（條紋／波紋）", grades:[ // 峻揚
+  { v:"峻揚紙業", grp:"美術紙", name:"日本風雲紙（條紋／波紋）", t:"日本風雲紙條紋/波紋款，壓紋明顯", d:3, f:"", grades:[ // 峻揚
     {g:"128g",price:47,perBig:143},{g:"157g",price:58,perBig:143},{g:"203g",price:75,perBig:143},{g:"250g",price:92,perBig:143},{g:"307g",price:113,perBig:143},{g:"352g",price:130,perBig:143}
   ]},
-  { grp:"美術紙", name:"義大利永采紙", grades:[ // 峻揚
+  { v:"峻揚紙業", grp:"美術紙", name:"義大利永采紙", t:"義大利永采紙，色彩飽和霧面", d:1, f:"", grades:[ // 峻揚
     {g:"120g",price:38,perBig:143},{g:"160g",price:50,perBig:143},{g:"200g",price:64,perBig:143},{g:"240g",price:77,perBig:143}
   ]},
-  { grp:"美術紙", name:"極光彩紙", grades:[ // 峻揚
+  { v:"峻揚紙業", grp:"美術紙", name:"極光彩紙", t:"極光彩紙，金屬亮面", d:0, f:"M", grades:[ // 峻揚
     {g:"300g",price:45,perBig:72},{g:"410g",price:60,perBig:72},{g:"550g",price:80,perBig:72}
   ]},
-  { grp:"美術紙", name:"紅吱吱", grades:[ // 峻揚
+  { v:"峻揚紙業", grp:"美術紙", name:"紅吱吱", t:"紅吱吱，鮮紅平滑色紙", d:0, f:"", grades:[ // 峻揚
     {g:"120g",price:24,perBig:143},{g:"190g",price:30,perBig:143},{g:"240g",price:38,perBig:143},{g:"300g",price:48,perBig:143},{g:"350g",price:60,perBig:143}
   ]},
-  { grp:"美術紙", name:"瀟爛紙", grades:[ // 峻揚
+  { v:"峻揚紙業", grp:"美術紙", name:"瀟爛紙", t:"瀟爛紙，纖維紋理", d:2, f:"", grades:[ // 峻揚
     {g:"100g",price:45,perBig:143},{g:"200g",price:90,perBig:143}
   ]},
-  { grp:"美術紙", name:"醇萃紙 #02香草拿鐵・#03", grades:[ // 峻揚
+  { v:"峻揚紙業", grp:"美術紙", name:"醇萃紙 #02香草拿鐵・#03", t:"醇萃紙，自然柔和色調、細緻手感", d:1, f:"", grades:[ // 峻揚
     {g:"100g",price:35,perBig:143},{g:"200g",price:70,perBig:143},{g:"300g",price:105,perBig:143}
   ]},
-  { grp:"美術紙", name:"醇萃紙 #04～#11", grades:[ // 峻揚
+  { v:"峻揚紙業", grp:"美術紙", name:"醇萃紙 #04～#11", t:"醇萃紙，自然柔和色調、細緻手感", d:1, f:"", grades:[ // 峻揚
     {g:"100g",price:45,perBig:143},{g:"200g",price:90,perBig:143},{g:"300g",price:135,perBig:143}
   ]},
-  { grp:"美術紙", name:"凝石紙", grades:[ // 峻揚
+  { v:"峻揚紙業", grp:"美術紙", name:"凝石紙", t:"凝石紙，石紋顆粒質感", d:2, f:"", grades:[ // 峻揚
     {g:"133g",price:85,perBig:143}
   ]},
-  { grp:"美術紙", name:"尿布紙", grades:[ // 峻揚
+  { v:"峻揚紙業", grp:"美術紙", name:"尿布紙", t:"尿布紙，鬆軟吸水、表面有絨感", d:2, f:"", grades:[ // 峻揚
     {g:"120g",price:56,perBig:143},{g:"200g",price:95,perBig:143},{g:"300g",price:140,perBig:143}
   ]},
-  { grp:"美術紙", name:"珍珠紙 Metallic", grades:[ // 峻揚
+  { v:"峻揚紙業", grp:"美術紙", name:"珍珠紙 Metallic", t:"珍珠紙，珍珠金屬光澤", d:0, f:"M", grades:[ // 峻揚
     {g:"124g",price:35,perBig:143},{g:"186g",price:48,perBig:143},{g:"246g",price:62,perBig:143},{g:"316g",price:80,perBig:143},{g:"370g",price:95,perBig:143}
   ]},
-  { grp:"美術紙", name:"黑嚕嚕", grades:[ // 峻揚
+  { v:"峻揚紙業", grp:"美術紙", name:"黑嚕嚕", t:"黑嚕嚕，純黑平滑", d:0, f:"", grades:[ // 峻揚
     {g:"90g",price:19,perBig:143},{g:"120g",price:24,perBig:143},{g:"150g",price:30,perBig:143},{g:"200g",price:40,perBig:143},{g:"250g",price:50,perBig:143},{g:"300g",price:60,perBig:143},{g:"350g",price:70,perBig:143},{g:"400g",price:80,perBig:143},{g:"480g",price:90,perBig:143}
   ]},
-  { grp:"美術紙", name:"新隕石黑", grades:[ // 峻揚
+  { v:"峻揚紙業", grp:"美術紙", name:"新隕石黑", t:"新隕石黑，黑色帶斑紋", d:2, f:"", grades:[ // 峻揚
     {g:"240g",price:60,perBig:143},{g:"360g",price:80,perBig:143}
   ]},
-  { grp:"美術紙", name:"波恩斯", grades:[ // 大亞
+  { v:"大亞紙業", grp:"美術紙", name:"波恩斯", t:"波恩斯，細緻美術紙", d:1, f:"", grades:[ // 大亞
     {g:"105g",price:28,perBig:120},{g:"350g",price:85,perBig:120}
   ]},
-  { grp:"美術紙", name:"芙蓉紙", grades:[ // 大亞
+  { v:"大亞紙業", grp:"美術紙", name:"芙蓉紙", t:"芙蓉紙，柔細手感", d:1, f:"", grades:[ // 大亞
     {g:"128g",price:11,perBig:90},{g:"157g",price:18,perBig:143},{g:"209g",price:26,perBig:143},{g:"256g",price:22,perBig:90}
   ]},
-  { grp:"美術紙", name:"柔美紙", grades:[ // 大亞
+  { v:"大亞紙業", grp:"美術紙", name:"柔美紙", t:"柔美紙，柔滑霧面", d:1, f:"", grades:[ // 大亞
     {g:"128g",price:17,perBig:143},{g:"200g",price:25,perBig:143},{g:"232g",price:30,perBig:143}
   ]},
-  { grp:"美術紙", name:"光采紙", grades:[ // 大亞
+  { v:"大亞紙業", grp:"美術紙", name:"光采紙", t:"光采紙，珠光光澤", d:1, f:"M", grades:[ // 大亞
     {g:"200g",price:80,perBig:143},{g:"250g",price:100,perBig:143},{g:"300g",price:120,perBig:143}
   ]},
-  { grp:"美術紙", name:"羊毛紙(25%羊毛)", grades:[ // 大亞
+  { v:"大亞紙業", grp:"美術紙", name:"羊毛紙(25%羊毛)", t:"羊毛紙，含 25% 羊毛、柔軟手感", d:1, f:"", grades:[ // 大亞
     {g:"128g",price:88,perBig:143}
   ]},
-  { grp:"美術紙", name:"奇光紙", grades:[ // 大亞
+  { v:"大亞紙業", grp:"美術紙", name:"奇光紙", t:"奇光紙，珠光效果", d:1, f:"M", grades:[ // 大亞
     {g:"145g",price:200,perBig:143}
   ]},
-  { grp:"美術紙", name:"晶綺紙", grades:[ // 大亞
+  { v:"大亞紙業", grp:"美術紙", name:"晶綺紙", t:"晶綺紙，閃亮珠光", d:1, f:"M", grades:[ // 大亞
     {g:"120g",price:50,perBig:143},{g:"200g",price:80,perBig:143},{g:"270g",price:120,perBig:143}
   ]},
-  { grp:"美術紙", name:"日本書籍紙", grades:[ // 大亞
+  { v:"大亞紙業", grp:"美術紙", name:"日本書籍紙", t:"日本書籍紙，輕盈蓬鬆", d:1, f:"", grades:[ // 大亞
     {g:"55g",price:5.6,perBig:143},{g:"70g",price:7.1,perBig:143},{g:"95g",price:9.8,perBig:143}
   ]},
-  { grp:"美術紙", name:"手感紙I", grades:[ // 大亞
+  { v:"大亞紙業", grp:"美術紙", name:"手感紙I", t:"手感紙，表面有手作質感紋理", d:2, f:"", grades:[ // 大亞
     {g:"0g",price:80,perBig:143}
   ]},
-  { grp:"美術紙", name:"手感紙II", grades:[ // 大亞
+  { v:"大亞紙業", grp:"美術紙", name:"手感紙II", t:"手感紙，表面有手作質感紋理", d:2, f:"", grades:[ // 大亞
     {g:"0g",price:118,perBig:143}
   ]},
-  { grp:"美術紙", name:"手感紙III", grades:[ // 大亞
+  { v:"大亞紙業", grp:"美術紙", name:"手感紙III", t:"手感紙，表面有手作質感紋理", d:2, f:"", grades:[ // 大亞
     {g:"0g",price:128,perBig:143}
   ]},
-  { grp:"美術紙", name:"手感紙IV", grades:[ // 大亞
+  { v:"大亞紙業", grp:"美術紙", name:"手感紙IV", t:"手感紙，表面有手作質感紋理", d:2, f:"", grades:[ // 大亞
     {g:"0g",price:70,perBig:143}
   ]},
-  { grp:"美術紙", name:"手感紙Ⅴ", grades:[ // 大亞
+  { v:"大亞紙業", grp:"美術紙", name:"手感紙Ⅴ", t:"手感紙，表面有手作質感紋理", d:2, f:"", grades:[ // 大亞
     {g:"0g",price:195,perBig:143}
   ]},
-  { grp:"美術紙", name:"手感紙(復古色系)", grades:[ // 大亞
+  { v:"大亞紙業", grp:"美術紙", name:"手感紙(復古色系)", t:"手感紙復古色系，手作質感紋理", d:2, f:"", grades:[ // 大亞
     {g:"0g",price:50,perBig:143}
   ]},
-  { grp:"美術紙", name:"風之戀", grades:[ // 大亞
+  { v:"大亞紙業", grp:"美術紙", name:"風之戀", t:"風之戀，壓紋美術紙", d:2, f:"", grades:[ // 大亞
     {g:"81.4g",price:40,perBig:143}
   ]},
-  { grp:"美術紙", name:"寶格麗", grades:[ // 大亞
+  { v:"大亞紙業", grp:"美術紙", name:"寶格麗", t:"寶格麗，壓紋美術紙", d:2, f:"", grades:[ // 大亞
     {g:"105g",price:95,perBig:143},{g:"157g",price:145,perBig:143}
   ]},
-  { grp:"美術紙", name:"藝術紙", grades:[ // 大亞
+  { v:"大亞紙業", grp:"美術紙", name:"藝術紙", t:"藝術紙，壓紋美術紙", d:2, f:"", grades:[ // 大亞
     {g:"80g",price:7,perBig:143},{g:"90g",price:8,perBig:143},{g:"110g",price:9.8,perBig:143}
   ]},
-  { grp:"美術紙", name:"慕尼黑", grades:[ // 大亞
+  { v:"大亞紙業", grp:"美術紙", name:"慕尼黑", t:"慕尼黑，壓紋美術紙", d:2, f:"", grades:[ // 大亞
     {g:"245g",price:120,perBig:143},{g:"290g",price:140,perBig:143},{g:"335g",price:165,perBig:143}
   ]},
-  { grp:"美術紙", name:"水紋紙", grades:[ // 大亞
+  { v:"大亞紙業", grp:"美術紙", name:"水紋紙", t:"水紋紙，水波紋壓紋", d:2, f:"", grades:[ // 大亞
     {g:"90g",price:18,perBig:143},{g:"216g",price:43,perBig:143}
   ]},
-  { grp:"美術紙", name:"萊妮紙", grades:[ // 大亞
+  { v:"大亞紙業", grp:"美術紙", name:"萊妮紙", t:"萊妮紙，十字布紋", d:2, f:"", grades:[ // 大亞
     {g:"85g",price:14,perBig:143},{g:"90g",price:18,perBig:143},{g:"176g",price:36,perBig:143},{g:"216g",price:43,perBig:143}
   ]},
-  { grp:"美術紙", name:"夏綠蒂", grades:[ // 大亞
+  { v:"大亞紙業", grp:"美術紙", name:"夏綠蒂", t:"夏綠蒂，壓紋美術紙", d:2, f:"", grades:[ // 大亞
     {g:"120g",price:22,perBig:90},{g:"160g",price:30,perBig:90},{g:"220g",price:60,perBig:143},{g:"320g",price:60,perBig:90}
   ]},
-  { grp:"美術紙", name:"皇家美術", grades:[ // 大亞
+  { v:"大亞紙業", grp:"美術紙", name:"皇家美術", t:"皇家美術，壓紋美術紙", d:2, f:"", grades:[ // 大亞
     {g:"186g",price:20,perBig:143},{g:"232g",price:25,perBig:143},{g:"256g",price:28,perBig:143}
   ]},
-  { grp:"美術紙", name:"鬱金香", grades:[ // 大亞
+  { v:"大亞紙業", grp:"美術紙", name:"鬱金香", t:"鬱金香，壓紋美術紙", d:2, f:"", grades:[ // 大亞
     {g:"90g",price:15,perBig:143},{g:"100g",price:17,perBig:143},{g:"130g",price:20,perBig:143},{g:"160g",price:24,perBig:143},{g:"190g",price:20,perBig:90},{g:"210g",price:22,perBig:90},{g:"240g",price:38,perBig:143}
   ]},
-  { grp:"美術紙", name:"日本美術紙 (60色）", grades:[ // 大亞
+  { v:"大亞紙業", grp:"美術紙", name:"日本美術紙 (60色）", t:"日本美術紙 60 色，平滑色紙", d:0, f:"", grades:[ // 大亞
     {g:"122g",price:45,perBig:143}
   ]},
-  { grp:"美術紙", name:"京都元素-116g", grades:[ // 大亞
+  { v:"大亞紙業", grp:"美術紙", name:"京都元素-116g", t:"京都元素，和風纖維紋", d:2, f:"", grades:[ // 大亞
     {g:"116g",price:56,perBig:143}
   ]},
-  { grp:"美術紙", name:"京都元素", grades:[ // 大亞
+  { v:"大亞紙業", grp:"美術紙", name:"京都元素", t:"京都元素，和風纖維紋", d:2, f:"", grades:[ // 大亞
     {g:"151g",price:75,perBig:143},{g:"244g",price:110,perBig:143}
   ]},
-  { grp:"美術紙", name:"京都美學-116g", grades:[ // 大亞
+  { v:"大亞紙業", grp:"美術紙", name:"京都美學-116g", t:"京都美學，和風纖維紋", d:2, f:"", grades:[ // 大亞
     {g:"116g",price:75,perBig:143}
   ]},
-  { grp:"美術紙", name:"京都美學", grades:[ // 大亞
+  { v:"大亞紙業", grp:"美術紙", name:"京都美學", t:"京都美學，和風纖維紋", d:2, f:"", grades:[ // 大亞
     {g:"151g",price:75,perBig:143},{g:"198g",price:90,perBig:143},{g:"244g",price:110,perBig:143}
   ]},
-  { grp:"美術紙", name:"彩虹色紙-60g", grades:[ // 大亞
+  { v:"大亞紙業", grp:"美術紙", name:"彩虹色紙-60g", t:"彩虹色紙，平滑色紙（薄）", d:0, f:"", grades:[ // 大亞
     {g:"60g",price:7,perBig:90}
   ]},
-  { grp:"美術紙", name:"彩虹色紙-90g", grades:[ // 大亞
+  { v:"大亞紙業", grp:"美術紙", name:"彩虹色紙-90g", t:"彩虹色紙，平滑色紙", d:0, f:"", grades:[ // 大亞
     {g:"90g",price:9,perBig:90}
   ]},
-  { grp:"美術紙", name:"彩虹色紙-125g", grades:[ // 大亞
+  { v:"大亞紙業", grp:"美術紙", name:"彩虹色紙-125g", t:"彩虹色紙，平滑色紙", d:0, f:"", grades:[ // 大亞
     {g:"125g",price:12,perBig:90}
   ]},
-  { grp:"美術紙", name:"彩虹色紙-155g", grades:[ // 大亞
+  { v:"大亞紙業", grp:"美術紙", name:"彩虹色紙-155g", t:"彩虹色紙，平滑色紙", d:0, f:"", grades:[ // 大亞
     {g:"155g",price:15,perBig:90}
   ]},
-  { grp:"美術紙", name:"彩虹色紙-205g", grades:[ // 大亞
+  { v:"大亞紙業", grp:"美術紙", name:"彩虹色紙-205g", t:"彩虹色紙，平滑色紙", d:0, f:"", grades:[ // 大亞
     {g:"205g",price:20,perBig:90}
   ]},
-  { grp:"美術紙", name:"螢火蟲-76g", grades:[ // 大亞
+  { v:"大亞紙業", grp:"美術紙", name:"螢火蟲-76g", t:"螢火蟲，珠光色紙（薄）", d:1, f:"M", grades:[ // 大亞
     {g:"76g",price:20,perBig:143}
   ]},
-  { grp:"美術紙", name:"爵士紙", grades:[ // 大亞
+  { v:"大亞紙業", grp:"美術紙", name:"爵士紙", t:"爵士紙，細密直條紋", d:2, f:"", grades:[ // 大亞
     {g:"83g",price:6,perBig:90},{g:"92g",price:11,perBig:143},{g:"100g",price:12,perBig:143},{g:"115g",price:14,perBig:143}
   ]},
-  { grp:"美術紙", name:"螢火蟲-90g", grades:[ // 大亞
+  { v:"大亞紙業", grp:"美術紙", name:"螢火蟲-90g", t:"螢火蟲，珠光色紙", d:1, f:"M", grades:[ // 大亞
     {g:"90g",price:24,perBig:143}
   ]},
-  { grp:"美術紙", name:"螢火蟲-125g", grades:[ // 大亞
+  { v:"大亞紙業", grp:"美術紙", name:"螢火蟲-125g", t:"螢火蟲，珠光色紙", d:1, f:"M", grades:[ // 大亞
     {g:"125g",price:32,perBig:143}
   ]},
-  { grp:"美術紙", name:"柏拉圖", grades:[ // 大亞
+  { v:"大亞紙業", grp:"美術紙", name:"柏拉圖", t:"柏拉圖，細緻美術紙", d:1, f:"", grades:[ // 大亞
     {g:"55g",price:5.6,perBig:143},{g:"65g",price:4.4,perBig:90},{g:"70g",price:7.1,perBig:143},{g:"80g",price:8.2,perBig:143}
   ]},
-  { grp:"美術紙", name:"天堂鳥", grades:[ // 大亞
+  { v:"大亞紙業", grp:"美術紙", name:"天堂鳥", t:"天堂鳥，壓紋美術紙", d:2, f:"", grades:[ // 大亞
     {g:"65g",price:4.4,perBig:90},{g:"75g",price:7.76,perBig:143},{g:"85g",price:8.8,perBig:143},{g:"95g",price:9.8,perBig:143},{g:"105g",price:7.4,perBig:90},{g:"130g",price:13.9,perBig:143}
   ]},
-  { grp:"美術紙", name:"淺草紙", grades:[ // 大亞
+  { v:"大亞紙業", grp:"美術紙", name:"淺草紙", t:"淺草紙，和風纖維紋", d:2, f:"", grades:[ // 大亞
     {g:"105g",price:55,perBig:143},{g:"125g",price:65,perBig:143}
   ]},
-  { grp:"美術紙", name:"棉花糖", grades:[ // 大亞
+  { v:"大亞紙業", grp:"美術紙", name:"棉花糖", t:"棉花糖，蓬鬆柔軟手感", d:1, f:"", grades:[ // 大亞
     {g:"120g",price:21,perBig:110}
   ]},
-  { grp:"美術紙", name:"瑹工紙", grades:[ // 大亞
+  { v:"大亞紙業", grp:"美術紙", name:"瑹工紙", t:"瑹工紙，手工紙紋理", d:2, f:"", grades:[ // 大亞
     {g:"83g",price:10,perBig:143},{g:"92g",price:11,perBig:143},{g:"100g",price:12,perBig:143},{g:"115g",price:14,perBig:143},{g:"140g",price:17,perBig:143}
   ]},
-  { grp:"美術紙", name:"凡賽斯", grades:[ // 大亞
+  { v:"大亞紙業", grp:"美術紙", name:"凡賽斯", t:"凡賽斯，壓紋美術紙", d:2, f:"", grades:[ // 大亞
     {g:"150g",price:30,perBig:120},{g:"320g",price:65,perBig:120}
   ]},
-  { grp:"美術紙", name:"經典聖經", grades:[ // 大亞
+  { v:"大亞紙業", grp:"美術紙", name:"經典聖經", t:"經典聖經，薄而不透", d:1, f:"", grades:[ // 大亞
     {g:"60g",price:8,perBig:90}
   ]},
-  { grp:"美術紙", name:"貢多拉 (紅絲絨/羅曼灰)", grades:[ // 大亞
+  { v:"大亞紙業", grp:"美術紙", name:"貢多拉 (紅絲絨/羅曼灰)", t:"貢多拉，絲絨般觸感", d:1, f:"", grades:[ // 大亞
     {g:"100g",price:85,perBig:110}
   ]},
-  { grp:"美術紙", name:"皮革紙", grades:[ // 大亞
+  { v:"大亞紙業", grp:"美術紙", name:"皮革紙", t:"皮革紙，皮革壓紋、紋路深", d:3, f:"", grades:[ // 大亞
     {g:"116g",price:55,perBig:143}
   ]},
-  { grp:"美術紙", name:"德國包皓斯紙", grades:[ // 聯美
+  { v:"聯美紙業", grp:"美術紙", name:"德國包皓斯紙", t:"德國包皓斯紙，壓紋美術紙", d:2, f:"", grades:[ // 聯美
     {g:"120g",price:40,perBig:120},{g:"130g",price:70,perBig:90},{g:"250g",price:79,perBig:120},{g:"300g",price:96,perBig:120},{g:"310g",price:130,perBig:90}
   ]},
-  { grp:"美術紙", name:"德國高級皮紋紙", grades:[ // 聯美
+  { v:"聯美紙業", grp:"美術紙", name:"德國高級皮紋紙", t:"德國高級皮紋紙，皮紋壓紋深", d:3, f:"", grades:[ // 聯美
     {g:"100g",price:65,perBig:110},{g:"110g",price:86,perBig:110},{g:"120g",price:64,perBig:110},{g:"130g",price:110,perBig:110},{g:"300g",price:162,perBig:110},{g:"310g",price:285,perBig:110}
   ]},
-  { grp:"美術紙", name:"日本巴川紙", grades:[ // 聯美
+  { v:"聯美紙業", grp:"美術紙", name:"日本巴川紙", t:"日本巴川紙，細緻和風美術紙", d:1, f:"", grades:[ // 聯美
     {g:"52g",price:14,perBig:143},{g:"68g",price:18,perBig:143}
   ]},
-  { grp:"美術紙", name:"德國彩艷紙", grades:[ // 聯美
+  { v:"聯美紙業", grp:"美術紙", name:"德國彩艷紙", t:"德國彩艷紙，平滑鮮豔色紙", d:0, f:"", grades:[ // 聯美
     {g:"100g",price:14,perBig:143},{g:"135g",price:19,perBig:143},{g:"150g",price:21,perBig:143},{g:"170g",price:15,perBig:90}
   ]},
-  { grp:"美術紙", name:"德國源彤紙", grades:[ // 聯美
+  { v:"聯美紙業", grp:"美術紙", name:"德國源彤紙", t:"德國源彤紙，細緻霧面", d:1, f:"", grades:[ // 聯美
     {g:"115g",price:12,perBig:90},{g:"135g",price:20,perBig:143},{g:"150g",price:22,perBig:143},{g:"170g",price:26,perBig:143},{g:"200g",price:31,perBig:143},{g:"250g",price:39,perBig:143},{g:"300g",price:47,perBig:143}
   ]},
-  { grp:"美術紙", name:"韓國星艷紙", grades:[ // 聯美
+  { v:"聯美紙業", grp:"美術紙", name:"韓國星艷紙", t:"韓國星艷紙，珠光閃亮", d:1, f:"M", grades:[ // 聯美
     {g:"100g",price:16,perBig:143},{g:"130g",price:19,perBig:143},{g:"160g",price:23,perBig:143},{g:"190g",price:28,perBig:143},{g:"210g",price:31,perBig:143},{g:"230g",price:35,perBig:143},{g:"260g",price:41,perBig:143}
   ]},
-  { grp:"美術紙", name:"韓國奇艷紙象牙紋", grades:[ // 聯美
+  { v:"聯美紙業", grp:"美術紙", name:"韓國奇艷紙象牙紋", t:"韓國奇艷紙象牙紋，象牙壓紋", d:2, f:"", grades:[ // 聯美
     {g:"90g",price:15,perBig:143},{g:"100g",price:17,perBig:143},{g:"130g",price:20,perBig:143},{g:"160g",price:24,perBig:143},{g:"190g",price:29,perBig:143},{g:"210g",price:32,perBig:143},{g:"240g",price:38,perBig:143},{g:"270g",price:43,perBig:143}
   ]},
-  { grp:"美術紙", name:"美國高級橡木紙", grades:[ // 聯美
+  { v:"聯美紙業", grp:"美術紙", name:"美國高級橡木紙", t:"美國高級橡木紙，木紋壓紋", d:3, f:"", grades:[ // 聯美
     {g:"118g",price:28,perBig:100},{g:"270g",price:94,perBig:110}
   ]},
-  { grp:"美術紙", name:"美國高級皇冠純棉紙", grades:[ // 聯美
+  { v:"聯美紙業", grp:"美術紙", name:"美國高級皇冠純棉紙", t:"美國高級皇冠純棉紙，100% 棉、厚實柔軟", d:1, f:"", grades:[ // 聯美
     {g:"120g",price:90,perBig:100},{g:"297g",price:280,perBig:110},{g:"595g",price:280,perBig:48}
   ]},
-  { grp:"美術紙", name:"美國高級酒標紙", grades:[ // 聯美
+  { v:"聯美紙業", grp:"美術紙", name:"美國高級酒標紙", t:"美國高級酒標紙，紋理質感", d:2, f:"", grades:[ // 聯美
     {g:"89g",price:40,perBig:20}
   ]},
-  { grp:"美術紙", name:"美國啤酒紙", grades:[ // 聯美
+  { v:"聯美紙業", grp:"美術紙", name:"美國啤酒紙", t:"美國啤酒紙，纖維毛感、吸水", d:2, f:"", grades:[ // 聯美
     {g:"189g",price:72,perBig:143},{g:"270g",price:90,perBig:110},{g:"427g",price:156,perBig:110}
   ]},
-  { grp:"美術紙", name:"美國高級絲絨紙", grades:[ // 聯美
+  { v:"聯美紙業", grp:"美術紙", name:"美國高級絲絨紙", t:"美國高級絲絨紙，絲絨觸感", d:0, f:"", grades:[ // 聯美
     {g:"300g",price:256,perBig:110}
   ]},
-  { grp:"美術紙", name:"美國高級馬卡龍", grades:[ // 聯美
+  { v:"聯美紙業", grp:"美術紙", name:"美國高級馬卡龍", t:"美國高級馬卡龍，平滑粉彩色", d:0, f:"", grades:[ // 聯美
     {g:"89g",price:24,perBig:81},{g:"176g",price:39,perBig:81}
   ]},
-  { grp:"美術紙", name:"美國高級晶圓紙", grades:[ // 聯美
+  { v:"聯美紙業", grp:"美術紙", name:"美國高級晶圓紙", t:"美國高級晶圓紙，金屬亮面", d:0, f:"M", grades:[ // 聯美
     {g:"118g",price:31,perBig:100},{g:"216g",price:64,perBig:110},{g:"270g",price:104,perBig:110},{g:"352g",price:116,perBig:110}
   ]},
-  { grp:"美術紙", name:"德國清凝/杉形紙", grades:[ // 聯美
+  { v:"聯美紙業", grp:"美術紙", name:"德國清凝/杉形紙", t:"德國清凝/杉形紙，壓紋美術紙", d:2, f:"", grades:[ // 聯美
     {g:"110g",price:150,perBig:110},{g:"130g",price:130,perBig:110},{g:"250g",price:220,perBig:110},{g:"310g",price:275,perBig:110}
   ]},
-  { grp:"美術紙", name:"德國大地之母", grades:[ // 聯美
+  { v:"聯美紙業", grp:"美術紙", name:"德國大地之母", t:"德國大地之母，自然環保纖維", d:1, f:"", grades:[ // 聯美
     {g:"350g",price:200,perBig:110}
   ]},
-  { grp:"文化／印書用紙", name:"維納斯象牙", grades:[ // 恆成
+  { v:"恆成紙業", grp:"文化／印書用紙", name:"維納斯象牙", t:"維納斯象牙，白色平滑道林", d:0, f:"", grades:[ // 恆成
     {g:"100g",price:12,perBig:143},{g:"120g",price:16,perBig:143},{g:"150g",price:20,perBig:143},{g:"180g",price:24,perBig:143},{g:"220g",price:30,perBig:143},{g:"270g",price:40,perBig:143}
   ]},
-  { grp:"文化／印書用紙", name:"維納斯淺米象牙", grades:[ // 恆成
+  { v:"恆成紙業", grp:"文化／印書用紙", name:"維納斯淺米象牙", t:"維納斯淺米象牙，米色平滑", d:0, f:"", grades:[ // 恆成
     {g:"100g",price:14,perBig:143},{g:"120g",price:18,perBig:143},{g:"150g",price:22,perBig:143},{g:"180g",price:27,perBig:143},{g:"220g",price:33,perBig:143}
   ]},
-  { grp:"文化／印書用紙", name:"維納斯萊妮紙", grades:[ // 恆成
+  { v:"恆成紙業", grp:"文化／印書用紙", name:"維納斯萊妮紙", t:"維納斯萊妮紙，十字布紋", d:2, f:"", grades:[ // 恆成
     {g:"100g",price:17,perBig:143},{g:"120g",price:22,perBig:143},{g:"150g",price:27,perBig:143},{g:"180g",price:31,perBig:143},{g:"220g",price:40,perBig:143},{g:"270g",price:48,perBig:143}
   ]},
-  { grp:"文化／印書用紙", name:"維納斯細紋紙", grades:[ // 恆成
+  { v:"恆成紙業", grp:"文化／印書用紙", name:"維納斯細紋紙", t:"維納斯細紋紙，細緻紋路", d:1, f:"", grades:[ // 恆成
     {g:"100g",price:17,perBig:143},{g:"120g",price:22,perBig:143},{g:"150g",price:27,perBig:143},{g:"180g",price:31,perBig:143},{g:"220g",price:40,perBig:143}
   ]},
-  { grp:"文化／印書用紙", name:"維納斯麗綺紙", grades:[ // 恆成
+  { v:"恆成紙業", grp:"文化／印書用紙", name:"維納斯麗綺紙", t:"維納斯麗綺紙，壓紋", d:2, f:"", grades:[ // 恆成
     {g:"120g",price:20,perBig:143},{g:"220g",price:36,perBig:143},{g:"270g",price:48,perBig:143}
   ]},
-  { grp:"文化／印書用紙", name:"維納斯安格紙", grades:[ // 恆成
+  { v:"恆成紙業", grp:"文化／印書用紙", name:"維納斯安格紙", t:"維納斯安格紙，直條紋（安格紋）", d:2, f:"", grades:[ // 恆成
     {g:"120g",price:20,perBig:143},{g:"220g",price:36,perBig:143},{g:"270g",price:48,perBig:143}
   ]},
-  { grp:"文化／印書用紙", name:"維納斯錦紋紙", grades:[ // 恆成
+  { v:"恆成紙業", grp:"文化／印書用紙", name:"維納斯錦紋紙", t:"維納斯錦紋紙，布紋", d:2, f:"", grades:[ // 恆成
     {g:"100g",price:15,perBig:143},{g:"150g",price:24,perBig:143},{g:"220g",price:36,perBig:143}
   ]},
-  { grp:"文化／印書用紙", name:"維納斯沐光紙", grades:[ // 恆成
+  { v:"恆成紙業", grp:"文化／印書用紙", name:"維納斯沐光紙", t:"維納斯沐光紙，柔和光澤", d:1, f:"M", grades:[ // 恆成
     {g:"120g",price:16,perBig:143},{g:"150g",price:20,perBig:143},{g:"200g",price:27,perBig:143},{g:"240g",price:33,perBig:143}
   ]},
-  { grp:"文化／印書用紙", name:"凝雪映畫", grades:[ // 恆成
+  { v:"恆成紙業", grp:"文化／印書用紙", name:"凝雪映畫", t:"凝雪映畫，輕塗紙、印刷清楚", d:0, f:"C", grades:[ // 恆成
     {g:"100g",price:13.6,perBig:143},{g:"120g",price:16.3,perBig:143},{g:"140g",price:19,perBig:143},{g:"170g",price:23,perBig:143},{g:"200g",price:27,perBig:143},{g:"240g",price:33,perBig:143},{g:"290g",price:41,perBig:143}
   ]},
-  { grp:"文化／印書用紙", name:"米色映畫", grades:[ // 恆成
+  { v:"恆成紙業", grp:"文化／印書用紙", name:"米色映畫", t:"米色映畫，輕塗紙", d:0, f:"C", grades:[ // 恆成
     {g:"120g",price:17.2,perBig:143},{g:"140g",price:20,perBig:143},{g:"200g",price:29,perBig:143},{g:"240g",price:35,perBig:143}
   ]},
-  { grp:"文化／印書用紙", name:"凝雪歐采", grades:[ // 恆成
+  { v:"恆成紙業", grp:"文化／印書用紙", name:"凝雪歐采", t:"凝雪歐采，輕塗紙", d:0, f:"C", grades:[ // 恆成
     {g:"100g",price:13.6,perBig:143}
   ]},
-  { grp:"文化／印書用紙", name:"雪韻", grades:[ // 恆成
+  { v:"恆成紙業", grp:"文化／印書用紙", name:"雪韻", t:"雪韻，輕塗紙", d:0, f:"C", grades:[ // 恆成
     {g:"120g",price:19,perBig:143},{g:"150g",price:23,perBig:143},{g:"180g",price:27,perBig:143},{g:"210g",price:31,perBig:143},{g:"250g",price:37,perBig:143}
   ]},
-  { grp:"文化／印書用紙", name:"雪莎", grades:[ // 恆成
+  { v:"恆成紙業", grp:"文化／印書用紙", name:"雪莎", t:"雪莎，輕塗紙", d:0, f:"C", grades:[ // 恆成
     {g:"100g",price:14.3,perBig:143},{g:"140g",price:20,perBig:143},{g:"200g",price:29,perBig:143},{g:"240g",price:35,perBig:143}
   ]},
-  { grp:"文化／印書用紙", name:"安格映畫", grades:[ // 恆成
+  { v:"恆成紙業", grp:"文化／印書用紙", name:"安格映畫", t:"安格映畫，直條紋輕塗紙", d:2, f:"C", grades:[ // 恆成
     {g:"120g",price:21,perBig:143},{g:"140g",price:24,perBig:143},{g:"170g",price:29,perBig:143},{g:"200g",price:34,perBig:143},{g:"240g",price:42,perBig:143}
   ]},
-  { grp:"文化／印書用紙", name:"六玉映畫", grades:[ // 恆成
+  { v:"恆成紙業", grp:"文化／印書用紙", name:"六玉映畫", t:"六玉映畫，壓紋輕塗紙", d:2, f:"C", grades:[ // 恆成
     {g:"140g",price:24,perBig:143},{g:"200g",price:34,perBig:143},{g:"240g",price:42,perBig:143}
   ]},
-  { grp:"文化／印書用紙", name:"萊妮映畫", grades:[ // 恆成
+  { v:"恆成紙業", grp:"文化／印書用紙", name:"萊妮映畫", t:"萊妮映畫，十字布紋輕塗紙", d:2, f:"C", grades:[ // 恆成
     {g:"120g",price:21,perBig:143},{g:"140g",price:24,perBig:143},{g:"170g",price:29,perBig:143},{g:"200g",price:34,perBig:143},{g:"240g",price:42,perBig:143}
   ]},
-  { grp:"文化／印書用紙", name:"細紋映畫", grades:[ // 恆成
+  { v:"恆成紙業", grp:"文化／印書用紙", name:"細紋映畫", t:"細紋映畫，細紋輕塗紙", d:1, f:"C", grades:[ // 恆成
     {g:"120g",price:21,perBig:143},{g:"140g",price:24,perBig:143},{g:"170g",price:29,perBig:143},{g:"200g",price:34,perBig:143},{g:"240g",price:42,perBig:143}
   ]},
-  { grp:"文化／印書用紙", name:"雅紋映畫", grades:[ // 恆成
+  { v:"恆成紙業", grp:"文化／印書用紙", name:"雅紋映畫", t:"雅紋映畫，壓紋輕塗紙", d:2, f:"C", grades:[ // 恆成
     {g:"120g",price:21,perBig:143},{g:"140g",price:24,perBig:143},{g:"170g",price:29,perBig:143},{g:"200g",price:34,perBig:143},{g:"240g",price:42,perBig:143}
   ]},
-  { grp:"文化／印書用紙", name:"麗奇映畫", grades:[ // 恆成
+  { v:"恆成紙業", grp:"文化／印書用紙", name:"麗奇映畫", t:"麗奇映畫，壓紋輕塗紙", d:2, f:"C", grades:[ // 恆成
     {g:"120g",price:21,perBig:143},{g:"140g",price:24,perBig:143},{g:"170g",price:29,perBig:143},{g:"200g",price:34,perBig:143},{g:"240g",price:42,perBig:143}
   ]},
-  { grp:"文化／印書用紙", name:"ProLUX 春日雪", grades:[ // 恆成
+  { v:"恆成紙業", grp:"文化／印書用紙", name:"ProLUX 春日雪", t:"ProLUX 春日雪，高白平滑", d:0, f:"", grades:[ // 恆成
     {g:"84g",price:11,perBig:143},{g:"98g",price:13,perBig:143},{g:"125g",price:18,perBig:143},{g:"160g",price:23,perBig:143},{g:"185g",price:27,perBig:143},{g:"230g",price:33,perBig:143},{g:"275g",price:40,perBig:143}
   ]},
-  { grp:"文化／印書用紙", name:"ProLUX 秋月吟", grades:[ // 恆成
+  { v:"恆成紙業", grp:"文化／印書用紙", name:"ProLUX 秋月吟", t:"ProLUX 秋月吟，米色平滑", d:0, f:"", grades:[ // 恆成
     {g:"84g",price:11,perBig:143},{g:"98g",price:13,perBig:143},{g:"125g",price:18,perBig:143},{g:"160g",price:23,perBig:143},{g:"185g",price:27,perBig:143},{g:"230g",price:33,perBig:143},{g:"275g",price:40,perBig:143}
   ]},
-  { grp:"文化／印書用紙", name:"新浪潮V系列", grades:[ // 恆成
+  { v:"恆成紙業", grp:"文化／印書用紙", name:"新浪潮V系列", t:"新浪潮，高鬆厚、粗糙手感", d:1, f:"", grades:[ // 恆成
     {g:"122g",price:36,perBig:143},{g:"151g",price:46,perBig:143},{g:"175g",price:55,perBig:143},{g:"227g",price:73,perBig:143},{g:"273g",price:85,perBig:143},{g:"320g",price:105,perBig:143}
   ]},
-  { grp:"文化／印書用紙", name:"新浪潮G系列", grades:[ // 恆成
+  { v:"恆成紙業", grp:"文化／印書用紙", name:"新浪潮G系列", t:"新浪潮，高鬆厚、粗糙手感", d:1, f:"", grades:[ // 恆成
     {g:"151g",price:44,perBig:143},{g:"175g",price:52,perBig:143},{g:"227g",price:70,perBig:143}
   ]},
-  { grp:"文化／印書用紙", name:"新浪潮F系列", grades:[ // 恆成
+  { v:"恆成紙業", grp:"文化／印書用紙", name:"新浪潮F系列", t:"新浪潮，高鬆厚、粗糙手感", d:1, f:"", grades:[ // 恆成
     {g:"105g",price:34,perBig:143},{g:"128g",price:42,perBig:143},{g:"157g",price:51,perBig:143},{g:"209g",price:69,perBig:143}
   ]},
-  { grp:"文化／印書用紙", name:"艾若薇", grades:[ // 恆成
+  { v:"恆成紙業", grp:"文化／印書用紙", name:"艾若薇", t:"艾若薇，自然粗糙手感", d:1, f:"", grades:[ // 恆成
     {g:"105g",price:29,perBig:143},{g:"128g",price:35,perBig:143},{g:"151g",price:42,perBig:143},{g:"186g",price:51,perBig:143},{g:"233g",price:64,perBig:143}
   ]},
-  { grp:"文化／印書用紙", name:"日標 B7", grades:[ // 恆成
+  { v:"恆成紙業", grp:"文化／印書用紙", name:"日標 B7", t:"日標 B7，平滑道林", d:0, f:"", grades:[ // 恆成
     {g:"92g",price:14,perBig:143},{g:"100g",price:15.5,perBig:143}
   ]},
-  { grp:"文化／印書用紙", name:"日標 HUWA HUWA", grades:[ // 恆成
+  { v:"恆成紙業", grp:"文化／印書用紙", name:"日標 HUWA HUWA", t:"日標 HUWA HUWA，蓬鬆柔軟", d:1, f:"", grades:[ // 恆成
     {g:"75g",price:12,perBig:143},{g:"80g",price:13,perBig:143},{g:"85g",price:13.9,perBig:143},{g:"105g",price:18,perBig:143}
   ]},
-  { grp:"文化／印書用紙", name:"日本王子美樂紙", grades:[ // 恆成
+  { v:"恆成紙業", grp:"文化／印書用紙", name:"日本王子美樂紙", t:"日本王子美樂紙，柔軟高白", d:1, f:"", grades:[ // 恆成
     {g:"105g",price:21,perBig:143},{g:"128g",price:26,perBig:143},{g:"157g",price:32,perBig:143},{g:"209g",price:42,perBig:143},{g:"233g",price:49,perBig:143},{g:"262g",price:56,perBig:143}
   ]},
-  { grp:"文化／印書用紙", name:"彩畫紙", grades:[ // 恆成
+  { v:"恆成紙業", grp:"文化／印書用紙", name:"彩畫紙", t:"彩畫紙，石膏粗糙紋理", d:2, f:"", grades:[ // 恆成
     {g:"120g",price:20,perBig:120},{g:"160g",price:33,perBig:143},{g:"220g",price:45,perBig:143},{g:"320g",price:56,perBig:120}
   ]},
-  { grp:"文化／印書用紙", name:"日本AP中性紙", grades:[ // 恆成
+  { v:"恆成紙業", grp:"文化／印書用紙", name:"日本AP中性紙", t:"日本 AP 中性紙，平滑", d:0, f:"", grades:[ // 恆成
     {g:"80g",price:16,perBig:143},{g:"120g",price:24,perBig:143},{g:"157g",price:31,perBig:143},{g:"186g",price:38,perBig:143}
   ]},
-  { grp:"文化／印書用紙", name:"肯特紙", grades:[ // 恆成
+  { v:"恆成紙業", grp:"文化／印書用紙", name:"肯特紙", t:"肯特紙，非常平滑、適合精細線條", d:0, f:"", grades:[ // 恆成
     {g:"115g",price:18,perBig:143},{g:"200g",price:30,perBig:143},{g:"250g",price:38,perBig:143},{g:"300g",price:48,perBig:143},{g:"350g",price:58,perBig:143},{g:"400g",price:62,perBig:110}
   ]},
-  { grp:"文化／印書用紙", name:"中性手感象牙紙", grades:[ // 長瑩
+  { v:"長瑩國際", grp:"文化／印書用紙", name:"中性手感象牙紙", t:"中性手感象牙紙，柔和手感", d:1, f:"", grades:[ // 長瑩
     {g:"120g",price:15,perBig:143},{g:"180g",price:23,perBig:143},{g:"240g",price:30,perBig:143},{g:"300g",price:40,perBig:143},{g:"350g",price:47,perBig:143}
   ]},
-  { grp:"文化／印書用紙", name:"歐林紙", grades:[ // 長瑩
+  { v:"長瑩國際", grp:"文化／印書用紙", name:"歐林紙", t:"歐林紙，細緻毛面", d:1, f:"", grades:[ // 長瑩
     {g:"90g",price:17,perBig:120},{g:"120g",price:23,perBig:120}
   ]},
-  { grp:"文化／印書用紙", name:"阿里郎輕塗紙", grades:[ // 長瑩
+  { v:"長瑩國際", grp:"文化／印書用紙", name:"阿里郎輕塗紙", t:"阿里郎輕塗紙", d:0, f:"C", grades:[ // 長瑩
     {g:"129g",price:22,perBig:143},{g:"155g",price:26,perBig:143},{g:"179g",price:30,perBig:143},{g:"248g",price:45,perBig:143}
   ]},
-  { grp:"文化／印書用紙", name:"新超感輕塗紙", grades:[ // 長瑩
+  { v:"長瑩國際", grp:"文化／印書用紙", name:"新超感輕塗紙", t:"新超感輕塗紙", d:0, f:"C", grades:[ // 長瑩
     {g:"105g",price:14,perBig:143},{g:"128g",price:16,perBig:143},{g:"157g",price:20,perBig:143},{g:"186g",price:23,perBig:143},{g:"210g",price:26,perBig:143},{g:"256g",price:35,perBig:143},{g:"300g",price:41,perBig:143}
   ]},
-  { grp:"文化／印書用紙", name:"韓國壓紋輕塗紙", grades:[ // 長瑩
+  { v:"長瑩國際", grp:"文化／印書用紙", name:"韓國壓紋輕塗紙", t:"韓國壓紋輕塗紙", d:2, f:"C", grades:[ // 長瑩
     {g:"128g",price:21,perBig:143},{g:"256g",price:42,perBig:143}
   ]},
-  { grp:"文化／印書用紙", name:"中性柔彩紙", grades:[ // 峻揚
+  { v:"峻揚紙業", grp:"文化／印書用紙", name:"中性柔彩紙", t:"中性柔彩紙，平滑色紙", d:0, f:"", grades:[ // 峻揚
     {g:"120g",price:18,perBig:143},{g:"150g",price:22.5,perBig:143},{g:"180g",price:27,perBig:143},{g:"210g",price:31.5,perBig:143},{g:"250g",price:38,perBig:143}
   ]},
-  { grp:"文化／印書用紙", name:"中性高彩紙", grades:[ // 峻揚
+  { v:"峻揚紙業", grp:"文化／印書用紙", name:"中性高彩紙", t:"中性高彩紙，平滑色紙", d:0, f:"", grades:[ // 峻揚
     {g:"100g",price:14,perBig:143},{g:"120g",price:18,perBig:143},{g:"140g",price:20,perBig:143},{g:"170g",price:23,perBig:143},{g:"200g",price:29,perBig:143},{g:"240g",price:35,perBig:143},{g:"290g",price:41,perBig:143}
   ]},
-  { grp:"文化／印書用紙", name:"美彩壓紋系列", grades:[ // 峻揚
+  { v:"峻揚紙業", grp:"文化／印書用紙", name:"美彩壓紋系列", t:"美彩壓紋，壓紋色紙", d:2, f:"", grades:[ // 峻揚
     {g:"120g",price:21,perBig:143},{g:"140g",price:24,perBig:143},{g:"170g",price:29,perBig:143},{g:"200g",price:34,perBig:143},{g:"240g",price:42,perBig:143},{g:"290g",price:55,perBig:143}
   ]},
-  { grp:"文化／印書用紙", name:"超白棉彩紙", grades:[ // 峻揚
+  { v:"峻揚紙業", grp:"文化／印書用紙", name:"超白棉彩紙", t:"超白棉彩紙，含棉高白", d:1, f:"", grades:[ // 峻揚
     {g:"105g",price:14,perBig:143},{g:"128g",price:17.5,perBig:143},{g:"157g",price:21.5,perBig:143},{g:"186g",price:25.5,perBig:143},{g:"209g",price:28.5,perBig:143},{g:"256g",price:35,perBig:143}
   ]},
-  { grp:"文化／印書用紙", name:"日本滑面象牙紙", grades:[ // 峻揚
+  { v:"峻揚紙業", grp:"文化／印書用紙", name:"日本滑面象牙紙", t:"日本滑面象牙紙，平滑", d:0, f:"", grades:[ // 峻揚
     {g:"105g",price:27,perBig:143},{g:"128g",price:33,perBig:143},{g:"157g",price:40,perBig:143},{g:"186g",price:47,perBig:143},{g:"209g",price:53,perBig:143},{g:"233g",price:60,perBig:143},{g:"262g",price:67,perBig:143},{g:"290g",price:75,perBig:143}
   ]},
-  { grp:"文化／印書用紙", name:"CP象牙紙", grades:[ // 峻揚
+  { v:"峻揚紙業", grp:"文化／印書用紙", name:"CP象牙紙", t:"CP 象牙紙，平滑", d:0, f:"", grades:[ // 峻揚
     {g:"100g",price:14,perBig:143},{g:"120g",price:18,perBig:143},{g:"150g",price:22,perBig:143},{g:"180g",price:27,perBig:143},{g:"220g",price:33,perBig:143},{g:"270g",price:40,perBig:143}
   ]},
-  { grp:"文化／印書用紙", name:"CP萊妮紙", grades:[ // 峻揚
+  { v:"峻揚紙業", grp:"文化／印書用紙", name:"CP萊妮紙", t:"CP 萊妮紙，十字布紋", d:2, f:"", grades:[ // 峻揚
     {g:"100g",price:17,perBig:143},{g:"120g",price:22,perBig:143},{g:"150g",price:27,perBig:143},{g:"180g",price:31,perBig:143},{g:"220g",price:40,perBig:143},{g:"270g",price:48,perBig:143}
   ]},
-  { grp:"文化／印書用紙", name:"好印紙", grades:[ // 峻揚
+  { v:"峻揚紙業", grp:"文化／印書用紙", name:"好印紙", t:"好印紙，平滑道林", d:0, f:"", grades:[ // 峻揚
     {g:"100g",price:12,perBig:143},{g:"120g",price:16,perBig:143},{g:"150g",price:20,perBig:143},{g:"180g",price:24,perBig:143},{g:"210g",price:30,perBig:143}
   ]},
-  { grp:"文化／印書用紙", name:"美階晶彩", grades:[ // 峻揚
+  { v:"峻揚紙業", grp:"文化／印書用紙", name:"美階晶彩", t:"美階晶彩，塗佈", d:0, f:"C", grades:[ // 峻揚
     {g:"105g",price:14.4,perBig:143},{g:"120g",price:16.3,perBig:143},{g:"140g",price:19,perBig:143},{g:"170g",price:23,perBig:143},{g:"200g",price:27,perBig:143},{g:"240g",price:33,perBig:143},{g:"290g",price:41,perBig:143}
   ]},
-  { grp:"文化／印書用紙", name:"藍帶晶彩", grades:[ // 峻揚
+  { v:"峻揚紙業", grp:"文化／印書用紙", name:"藍帶晶彩", t:"藍帶晶彩，塗佈", d:0, f:"C", grades:[ // 峻揚
     {g:"90g",price:12.3,perBig:143},{g:"105g",price:14.4,perBig:143}
   ]},
-  { grp:"卡紙／厚卡", name:"單面壹級卡", grades:[ // 恆成
+  { v:"恆成紙業", grp:"卡紙／厚卡", name:"單面壹級卡", t:"單面壹級卡（Invercote），單面塗佈、挺度高", d:0, f:"C", grades:[ // 恆成
     {g:"220g",price:19.8,perBig:143},{g:"240g",price:21.6,perBig:143},{g:"280g",price:25.2,perBig:143},{g:"300g",price:27,perBig:143},{g:"330g",price:29.6,perBig:143},{g:"380g",price:34.6,perBig:143}
   ]},
-  { grp:"卡紙／厚卡", name:"雙面壹級卡", grades:[ // 恆成
+  { v:"恆成紙業", grp:"卡紙／厚卡", name:"雙面壹級卡", t:"雙面壹級卡，雙面塗佈、挺度高", d:0, f:"C", grades:[ // 恆成
     {g:"220g",price:20.8,perBig:143},{g:"240g",price:22.6,perBig:143},{g:"260g",price:24,perBig:143},{g:"300g",price:28,perBig:143},{g:"350g",price:34.2,perBig:143},{g:"400g",price:40.8,perBig:143}
   ]},
-  { grp:"卡紙／厚卡", name:"亮面頂級卡", grades:[ // 恆成
+  { v:"恆成紙業", grp:"卡紙／厚卡", name:"亮面頂級卡", t:"亮面頂級卡，亮面塗佈", d:0, f:"C", grades:[ // 恆成
     {g:"250g",price:23.8,perBig:143},{g:"350g",price:35,perBig:143}
   ]},
-  { grp:"卡紙／厚卡", name:"雙威卡", grades:[ // 恆成
+  { v:"恆成紙業", grp:"卡紙／厚卡", name:"雙威卡", t:"雙威卡，塗佈厚卡", d:0, f:"C", grades:[ // 恆成
     {g:"450g",price:53,perBig:143},{g:"610g",price:72,perBig:143},{g:"770g",price:92,perBig:143}
   ]},
-  { grp:"卡紙／厚卡", name:"林感卡", grades:[ // 恆成
+  { v:"恆成紙業", grp:"卡紙／厚卡", name:"林感卡", t:"林感卡，自然纖維感", d:1, f:"", grades:[ // 恆成
     {g:"330g",price:34,perBig:143}
   ]},
-  { grp:"卡紙／厚卡", name:"芬蘭安索白卡", grades:[ // 恆成
+  { v:"恆成紙業", grp:"卡紙／厚卡", name:"芬蘭安索白卡", t:"芬蘭安索白卡，塗佈白卡", d:0, f:"C", grades:[ // 恆成
     {g:"230g",price:15.5,perBig:143},{g:"300g",price:19.5,perBig:143},{g:"350g",price:22.5,perBig:143}
   ]},
-  { grp:"卡紙／厚卡", name:"西岩森活卡", grades:[ // 恆成
+  { v:"恆成紙業", grp:"卡紙／厚卡", name:"西岩森活卡", t:"西岩森活卡，塗佈卡", d:0, f:"C", grades:[ // 恆成
     {g:"244g",price:18,perBig:143},{g:"285g",price:21,perBig:143},{g:"301g",price:22.4,perBig:143}
   ]},
-  { grp:"卡紙／厚卡", name:"新浪厚卡", grades:[ // 恆成
+  { v:"恆成紙業", grp:"卡紙／厚卡", name:"新浪厚卡", t:"新浪厚卡，高鬆厚卡", d:1, f:"", grades:[ // 恆成
     {g:"180g",price:48,perBig:143},{g:"240g",price:64,perBig:143},{g:"280g",price:75,perBig:143},{g:"310g",price:83,perBig:143},{g:"350g",price:94,perBig:143}
   ]},
-  { grp:"卡紙／厚卡", name:"凝雪厚卡", grades:[ // 恆成
+  { v:"恆成紙業", grp:"卡紙／厚卡", name:"凝雪厚卡", t:"凝雪厚卡，輕塗厚卡", d:0, f:"C", grades:[ // 恆成
     {g:"330g",price:50,perBig:143},{g:"360g",price:56,perBig:143},{g:"390g",price:60,perBig:143},{g:"470g",price:78,perBig:143}
   ]},
-  { grp:"卡紙／厚卡", name:"韻久日本灰卡", grades:[ // 恆成
+  { v:"恆成紙業", grp:"卡紙／厚卡", name:"韻久日本灰卡", t:"韻久日本灰卡，灰紙板", d:0, f:"", grades:[ // 恆成
     {g:"350g",price:30,perBig:143},{g:"400g",price:34,perBig:143},{g:"450g",price:38,perBig:143}
   ]},
-  { grp:"卡紙／厚卡", name:"墨山日本灰卡", grades:[ // 恆成
+  { v:"恆成紙業", grp:"卡紙／厚卡", name:"墨山日本灰卡", t:"墨山日本灰卡，灰紙板、硬挺", d:0, f:"", grades:[ // 恆成
     {g:"350g",price:25,perBig:143},{g:"400g",price:28,perBig:143},{g:"450g",price:32,perBig:143},{g:"650g",price:46,perBig:143},{g:"750g",price:53,perBig:143},{g:"850g",price:60,perBig:143}
   ]},
-  { grp:"卡紙／厚卡", name:"德國環保棉卡", grades:[ // 長瑩
+  { v:"長瑩國際", grp:"卡紙／厚卡", name:"德國環保棉卡", t:"德國環保棉卡，含棉、厚實", d:1, f:"", grades:[ // 長瑩
     {g:"600g",price:360,perBig:110}
   ]},
-  { grp:"卡紙／厚卡", name:"伊東卡", grades:[ // 長瑩
+  { v:"長瑩國際", grp:"卡紙／厚卡", name:"伊東卡", t:"伊東卡，厚實美術卡", d:1, f:"", grades:[ // 長瑩
     {g:"310g",price:70,perBig:90},{g:"490g",price:110,perBig:90},{g:"600g",price:135,perBig:90}
   ]},
-  { grp:"卡紙／厚卡", name:"安藤卡", grades:[ // 長瑩
+  { v:"長瑩國際", grp:"卡紙／厚卡", name:"安藤卡", t:"安藤卡，厚實美術卡", d:1, f:"", grades:[ // 長瑩
     {g:"260g",price:65,perBig:143},{g:"310g",price:76,perBig:143},{g:"370g",price:90,perBig:143}
   ]},
-  { grp:"卡紙／厚卡", name:"酒墊卡", grades:[ // 長瑩
+  { v:"長瑩國際", grp:"卡紙／厚卡", name:"酒墊卡", t:"酒墊卡，吸水厚卡", d:1, f:"", grades:[ // 長瑩
     {g:"300g",price:55,perBig:88}
   ]},
-  { grp:"卡紙／厚卡", name:"日本和牛卡", grades:[ // 峻揚
+  { v:"峻揚紙業", grp:"卡紙／厚卡", name:"日本和牛卡", t:"日本和牛卡，厚實美術卡", d:1, f:"", grades:[ // 峻揚
     {g:"260g",price:70,perBig:143},{g:"310g",price:85,perBig:143},{g:"370g",price:100,perBig:143},{g:"465g",price:125,perBig:143}
   ]},
-  { grp:"卡紙／厚卡", name:"華儷卡", grades:[ // 峻揚
+  { v:"峻揚紙業", grp:"卡紙／厚卡", name:"華儷卡", t:"華儷卡，美術卡", d:1, f:"", grades:[ // 峻揚
     {g:"250g",price:27,perBig:143},{g:"310g",price:34,perBig:143},{g:"370g",price:42,perBig:143},{g:"430g",price:50,perBig:143},{g:"470g",price:53,perBig:143}
   ]},
-  { grp:"卡紙／厚卡", name:"原儷卡", grades:[ // 峻揚
+  { v:"峻揚紙業", grp:"卡紙／厚卡", name:"原儷卡", t:"原儷卡，美術卡", d:1, f:"", grades:[ // 峻揚
     {g:"105g",price:10.5,perBig:143},{g:"128g",price:13,perBig:143},{g:"157g",price:16,perBig:143},{g:"186g",price:20,perBig:143},{g:"225g",price:24,perBig:143},{g:"250g",price:27,perBig:143},{g:"310g",price:34,perBig:143},{g:"370g",price:42,perBig:143},{g:"430g",price:50,perBig:143},{g:"470g",price:53,perBig:143}
   ]},
-  { grp:"卡紙／厚卡", name:"美階雪紡", grades:[ // 峻揚
+  { v:"峻揚紙業", grp:"卡紙／厚卡", name:"美階雪紡", t:"美階雪紡，柔細美術卡", d:1, f:"", grades:[ // 峻揚
     {g:"260g",price:24,perBig:143},{g:"300g",price:29,perBig:143},{g:"370g",price:36,perBig:143},{g:"430g",price:42,perBig:143}
   ]},
-  { grp:"卡紙／厚卡", name:"雪紡琉麗", grades:[ // 峻揚
+  { v:"峻揚紙業", grp:"卡紙／厚卡", name:"雪紡琉麗", t:"雪紡琉麗，珠光美術卡", d:1, f:"M", grades:[ // 峻揚
     {g:"260g",price:31,perBig:143},{g:"300g",price:36,perBig:143},{g:"370g",price:45,perBig:143},{g:"430g",price:52,perBig:143}
   ]},
-  { grp:"卡紙／厚卡", name:"雪柔紙", grades:[ // 大亞
+  { v:"大亞紙業", grp:"卡紙／厚卡", name:"雪柔紙", t:"雪柔紙，柔細手感", d:1, f:"", grades:[ // 大亞
     {g:"90g",price:22,perBig:143},{g:"150g",price:38,perBig:143},{g:"200g",price:50,perBig:143},{g:"250g",price:40,perBig:110}
   ]},
-  { grp:"卡紙／厚卡", name:"奇儷紙", grades:[ // 大亞
+  { v:"大亞紙業", grp:"卡紙／厚卡", name:"奇儷紙", t:"奇儷紙，珠光", d:1, f:"M", grades:[ // 大亞
     {g:"100g",price:23,perBig:143},{g:"130g",price:30,perBig:143},{g:"190g",price:45,perBig:143},{g:"250g",price:58,perBig:143},{g:"300g",price:70,perBig:143},{g:"350g",price:85,perBig:143}
   ]},
-  { grp:"卡紙／厚卡", name:"香氛紙", grades:[ // 大亞
+  { v:"大亞紙業", grp:"卡紙／厚卡", name:"香氛紙", t:"香氛紙，帶香味美術紙", d:1, f:"", grades:[ // 大亞
     {g:"100g",price:23,perBig:143},{g:"130g",price:30,perBig:143},{g:"190g",price:45,perBig:143},{g:"250g",price:58,perBig:143},{g:"300g",price:70,perBig:143},{g:"350g",price:85,perBig:143}
   ]},
-  { grp:"卡紙／厚卡", name:"米蘭", grades:[ // 大亞
+  { v:"大亞紙業", grp:"卡紙／厚卡", name:"米蘭", t:"米蘭，壓紋美術卡", d:2, f:"", grades:[ // 大亞
     {g:"100g",price:30,perBig:110},{g:"200g",price:60,perBig:110},{g:"300g",price:90,perBig:110}
   ]},
-  { grp:"卡紙／厚卡", name:"法藍", grades:[ // 大亞
+  { v:"大亞紙業", grp:"卡紙／厚卡", name:"法藍", t:"法藍，壓紋美術卡", d:2, f:"", grades:[ // 大亞
     {g:"100g",price:30,perBig:110},{g:"200g",price:60,perBig:110},{g:"300g",price:90,perBig:110}
   ]},
-  { grp:"卡紙／厚卡", name:"威尼斯I", grades:[ // 大亞
+  { v:"大亞紙業", grp:"卡紙／厚卡", name:"威尼斯I", t:"威尼斯，壓紋美術卡", d:2, f:"", grades:[ // 大亞
     {g:"120g",price:45,perBig:120},{g:"180g",price:70,perBig:120},{g:"250g",price:95,perBig:120},{g:"360g",price:140,perBig:120}
   ]},
-  { grp:"卡紙／厚卡", name:"威尼斯II", grades:[ // 大亞
+  { v:"大亞紙業", grp:"卡紙／厚卡", name:"威尼斯II", t:"威尼斯，壓紋美術卡", d:2, f:"", grades:[ // 大亞
     {g:"120g",price:45,perBig:120},{g:"180g",price:70,perBig:120},{g:"250g",price:95,perBig:120},{g:"360g",price:140,perBig:120}
   ]},
-  { grp:"卡紙／厚卡", name:"威尼斯III", grades:[ // 大亞
+  { v:"大亞紙業", grp:"卡紙／厚卡", name:"威尼斯III", t:"威尼斯，壓紋美術卡", d:2, f:"", grades:[ // 大亞
     {g:"120g",price:45,perBig:120},{g:"180g",price:70,perBig:120},{g:"250g",price:95,perBig:120},{g:"360g",price:140,perBig:120}
   ]},
-  { grp:"卡紙／厚卡", name:"威尼斯IV", grades:[ // 大亞
+  { v:"大亞紙業", grp:"卡紙／厚卡", name:"威尼斯IV", t:"威尼斯，壓紋美術卡", d:2, f:"", grades:[ // 大亞
     {g:"120g",price:50,perBig:120},{g:"180g",price:80,perBig:120},{g:"250g",price:110,perBig:120},{g:"360g",price:160,perBig:120}
   ]},
-  { grp:"卡紙／厚卡", name:"威尼斯V", grades:[ // 大亞
+  { v:"大亞紙業", grp:"卡紙／厚卡", name:"威尼斯V", t:"威尼斯，壓紋美術卡", d:2, f:"", grades:[ // 大亞
     {g:"120g",price:45,perBig:120},{g:"180g",price:70,perBig:120},{g:"250g",price:95,perBig:120},{g:"360g",price:140,perBig:120}
   ]},
-  { grp:"卡紙／厚卡", name:"威尼斯VI", grades:[ // 大亞
+  { v:"大亞紙業", grp:"卡紙／厚卡", name:"威尼斯VI", t:"威尼斯，壓紋美術卡", d:2, f:"", grades:[ // 大亞
     {g:"120g",price:50,perBig:120},{g:"180g",price:80,perBig:120},{g:"250g",price:110,perBig:120},{g:"360g",price:160,perBig:120}
   ]},
-  { grp:"卡紙／厚卡", name:"威尼斯VII", grades:[ // 大亞
+  { v:"大亞紙業", grp:"卡紙／厚卡", name:"威尼斯VII", t:"威尼斯，壓紋美術卡", d:2, f:"", grades:[ // 大亞
     {g:"120g",price:45,perBig:120},{g:"180g",price:70,perBig:120},{g:"250g",price:95,perBig:120},{g:"360g",price:140,perBig:120}
   ]},
-  { grp:"卡紙／厚卡", name:"威尼斯VIII", grades:[ // 大亞
+  { v:"大亞紙業", grp:"卡紙／厚卡", name:"威尼斯VIII", t:"威尼斯，壓紋美術卡", d:2, f:"", grades:[ // 大亞
     {g:"120g",price:50,perBig:120},{g:"180g",price:80,perBig:120},{g:"250g",price:110,perBig:120},{g:"360g",price:160,perBig:120}
   ]},
-  { grp:"卡紙／厚卡", name:"皇家金貝", grades:[ // 大亞
+  { v:"大亞紙業", grp:"卡紙／厚卡", name:"皇家金貝", t:"皇家金貝，珠光美術卡", d:1, f:"M", grades:[ // 大亞
     {g:"100g",price:16,perBig:143},{g:"120g",price:20,perBig:143},{g:"140g",price:23,perBig:143},{g:"200g",price:32,perBig:143},{g:"250g",price:40,perBig:143},{g:"320g",price:55,perBig:143}
   ]},
-  { grp:"卡紙／厚卡", name:"皇家風采", grades:[ // 大亞
+  { v:"大亞紙業", grp:"卡紙／厚卡", name:"皇家風采", t:"皇家風采，珠光美術卡", d:1, f:"M", grades:[ // 大亞
     {g:"130g",price:10,perBig:143},{g:"170g",price:14,perBig:143},{g:"200g",price:16,perBig:143},{g:"250g",price:20,perBig:143},{g:"300g",price:24,perBig:143}
   ]},
-  { grp:"卡紙／厚卡", name:"皇家美學", grades:[ // 大亞
+  { v:"大亞紙業", grp:"卡紙／厚卡", name:"皇家美學", t:"皇家美學，珠光美術卡", d:1, f:"M", grades:[ // 大亞
     {g:"160g",price:30,perBig:110},{g:"330g",price:65,perBig:110},{g:"500g",price:95,perBig:110}
   ]},
-  { grp:"卡紙／厚卡", name:"香草紙", grades:[ // 大亞
+  { v:"大亞紙業", grp:"卡紙／厚卡", name:"香草紙", t:"香草紙，柔和米色、自然手感", d:1, f:"", grades:[ // 大亞
     {g:"200g",price:32,perBig:143},{g:"250g",price:40,perBig:143},{g:"300g",price:48,perBig:143}
   ]},
-  { grp:"卡紙／厚卡", name:"鄉村紙", grades:[ // 大亞
+  { v:"大亞紙業", grp:"卡紙／厚卡", name:"鄉村紙", t:"鄉村紙，自然纖維紋", d:2, f:"", grades:[ // 大亞
     {g:"100g",price:16,perBig:143},{g:"115g",price:18,perBig:143},{g:"130g",price:20,perBig:143},{g:"200g",price:32,perBig:143},{g:"250g",price:40,perBig:143},{g:"300g",price:48,perBig:143}
   ]},
-  { grp:"卡紙／厚卡", name:"儷絲紙", grades:[ // 大亞
+  { v:"大亞紙業", grp:"卡紙／厚卡", name:"儷絲紙", t:"儷絲紙，絲紋壓紋", d:2, f:"", grades:[ // 大亞
     {g:"290g",price:70,perBig:110}
   ]},
-  { grp:"卡紙／厚卡", name:"萊姆紙", grades:[ // 大亞
+  { v:"大亞紙業", grp:"卡紙／厚卡", name:"萊姆紙", t:"萊姆紙，細緻美術卡", d:1, f:"", grades:[ // 大亞
     {g:"170g",price:17,perBig:90},{g:"200g",price:30,perBig:143},{g:"300g",price:45,perBig:143}
   ]},
-  { grp:"卡紙／厚卡", name:"生態紙", grades:[ // 大亞
+  { v:"大亞紙業", grp:"卡紙／厚卡", name:"生態紙", t:"生態紙，可見纖維雜點", d:2, f:"", grades:[ // 大亞
     {g:"115g",price:11,perBig:90},{g:"150g",price:22,perBig:143},{g:"250g",price:37,perBig:143},{g:"300g",price:45,perBig:143}
   ]},
-  { grp:"卡紙／厚卡", name:"極光紙-銀河白", grades:[ // 大亞
+  { v:"大亞紙業", grp:"卡紙／厚卡", name:"極光紙-銀河白", t:"極光紙，金屬亮面", d:0, f:"M", grades:[ // 大亞
     {g:"110g",price:40,perBig:120},{g:"125g",price:45,perBig:120},{g:"230g",price:85,perBig:120},{g:"300g",price:110,perBig:120},{g:"350g",price:150,perBig:120},{g:"480g",price:200,perBig:110},{g:"700g",price:300,perBig:110}
   ]},
-  { grp:"卡紙／厚卡", name:"極光紙-帝王金", grades:[ // 大亞
+  { v:"大亞紙業", grp:"卡紙／厚卡", name:"極光紙-帝王金", t:"極光紙，金屬亮面", d:0, f:"M", grades:[ // 大亞
     {g:"110g",price:40,perBig:120},{g:"125g",price:45,perBig:120},{g:"230g",price:85,perBig:120},{g:"300g",price:110,perBig:120},{g:"350g",price:150,perBig:120},{g:"480g",price:200,perBig:110},{g:"700g",price:300,perBig:110}
   ]},
-  { grp:"卡紙／厚卡", name:"極光紙-星光銀", grades:[ // 大亞
+  { v:"大亞紙業", grp:"卡紙／厚卡", name:"極光紙-星光銀", t:"極光紙，金屬亮面", d:0, f:"M", grades:[ // 大亞
     {g:"110g",price:40,perBig:120},{g:"230g",price:85,perBig:120},{g:"300g",price:110,perBig:120},{g:"480g",price:200,perBig:110},{g:"700g",price:300,perBig:110}
   ]},
-  { grp:"卡紙／厚卡", name:"極光紙-珍珠銅", grades:[ // 大亞
+  { v:"大亞紙業", grp:"卡紙／厚卡", name:"極光紙-珍珠銅", t:"極光紙，金屬亮面", d:0, f:"M", grades:[ // 大亞
     {g:"110g",price:40,perBig:120},{g:"125g",price:45,perBig:120},{g:"230g",price:85,perBig:120},{g:"300g",price:110,perBig:120},{g:"350g",price:150,perBig:120}
   ]},
-  { grp:"卡紙／厚卡", name:"極光紙-鈦極黑", grades:[ // 大亞
+  { v:"大亞紙業", grp:"卡紙／厚卡", name:"極光紙-鈦極黑", t:"極光紙，金屬亮面", d:0, f:"M", grades:[ // 大亞
     {g:"110g",price:40,perBig:120},{g:"125g",price:45,perBig:120},{g:"300g",price:110,perBig:120},{g:"350g",price:150,perBig:120}
   ]},
-  { grp:"卡紙／厚卡", name:"極光紙-月光藍", grades:[ // 大亞
+  { v:"大亞紙業", grp:"卡紙／厚卡", name:"極光紙-月光藍", t:"極光紙，金屬亮面", d:0, f:"M", grades:[ // 大亞
     {g:"125g",price:45,perBig:120},{g:"230g",price:85,perBig:120},{g:"300g",price:110,perBig:120},{g:"350g",price:150,perBig:120}
   ]},
-  { grp:"卡紙／厚卡", name:"極光紙-星空紫", grades:[ // 大亞
+  { v:"大亞紙業", grp:"卡紙／厚卡", name:"極光紙-星空紫", t:"極光紙，金屬亮面", d:0, f:"M", grades:[ // 大亞
     {g:"125g",price:45,perBig:120},{g:"300g",price:110,perBig:120}
   ]},
-  { grp:"卡紙／厚卡", name:"極光紙-靓粉紅", grades:[ // 大亞
+  { v:"大亞紙業", grp:"卡紙／厚卡", name:"極光紙-靓粉紅", t:"極光紙，金屬亮面", d:0, f:"M", grades:[ // 大亞
     {g:"125g",price:45,perBig:120},{g:"300g",price:110,perBig:120}
   ]},
-  { grp:"卡紙／厚卡", name:"極光紙-貴族金", grades:[ // 大亞
+  { v:"大亞紙業", grp:"卡紙／厚卡", name:"極光紙-貴族金", t:"極光紙，金屬亮面", d:0, f:"M", grades:[ // 大亞
     {g:"125g",price:45,perBig:120},{g:"300g",price:110,perBig:120}
   ]},
-  { grp:"卡紙／厚卡", name:"極光紙-時尚白/經典黑", grades:[ // 大亞
+  { v:"大亞紙業", grp:"卡紙／厚卡", name:"極光紙-時尚白/經典黑", t:"極光紙，金屬亮面", d:0, f:"M", grades:[ // 大亞
     {g:"250g",price:80,perBig:110}
   ]},
-  { grp:"卡紙／厚卡", name:"極光紙-雙色面", grades:[ // 大亞
+  { v:"大亞紙業", grp:"卡紙／厚卡", name:"極光紙-雙色面", t:"極光紙雙色面，金屬亮面", d:0, f:"M", grades:[ // 大亞
     {g:"260g",price:120,perBig:120}
   ]},
-  { grp:"卡紙／厚卡", name:"環保紙", grades:[ // 大亞
+  { v:"大亞紙業", grp:"卡紙／厚卡", name:"環保紙", t:"環保紙，自然纖維感", d:1, f:"", grades:[ // 大亞
     {g:"90g",price:15,perBig:143},{g:"125g",price:20,perBig:143},{g:"155g",price:24,perBig:143},{g:"205g",price:32,perBig:143},{g:"270g",price:48,perBig:143},{g:"340g",price:60,perBig:143}
   ]},
-  { grp:"卡紙／厚卡", name:"尼采紙", grades:[ // 大亞
+  { v:"大亞紙業", grp:"卡紙／厚卡", name:"尼采紙", t:"尼采紙，細緻美術卡", d:1, f:"", grades:[ // 大亞
     {g:"95g",price:26,perBig:110},{g:"140g",price:35,perBig:143},{g:"250g",price:60,perBig:143},{g:"350g",price:98,perBig:110}
   ]},
-  { grp:"卡紙／厚卡", name:"艾美卡", grades:[ // 大亞
+  { v:"大亞紙業", grp:"卡紙／厚卡", name:"艾美卡", t:"艾美卡，塗佈卡", d:0, f:"C", grades:[ // 大亞
     {g:"245g",price:85,perBig:143},{g:"290g",price:100,perBig:143},{g:"335g",price:115,perBig:143}
   ]},
-  { grp:"卡紙／厚卡", name:"摩卡", grades:[ // 大亞
+  { v:"大亞紙業", grp:"卡紙／厚卡", name:"摩卡", t:"摩卡，咖啡色系美術卡", d:1, f:"", grades:[ // 大亞
     {g:"245g",price:105,perBig:143},{g:"290g",price:125,perBig:143},{g:"335g",price:145,perBig:143}
   ]},
-  { grp:"卡紙／厚卡", name:"水晶卡", grades:[ // 大亞
+  { v:"大亞紙業", grp:"卡紙／厚卡", name:"水晶卡", t:"水晶卡，亮面塗佈卡", d:0, f:"C", grades:[ // 大亞
     {g:"210g",price:16.7,perBig:143},{g:"260g",price:20.6,perBig:143},{g:"310g",price:24.5,perBig:143},{g:"360g",price:28.5,perBig:143},{g:"420g",price:33.2,perBig:143},{g:"465g",price:37,perBig:143}
   ]},
-  { grp:"卡紙／厚卡", name:"雅典", grades:[ // 大亞
+  { v:"大亞紙業", grp:"卡紙／厚卡", name:"雅典", t:"雅典，美術卡", d:1, f:"", grades:[ // 大亞
     {g:"100g",price:30,perBig:110},{g:"200g",price:60,perBig:110},{g:"300g",price:90,perBig:110}
   ]},
-  { grp:"卡紙／厚卡", name:"星空", grades:[ // 大亞
+  { v:"大亞紙業", grp:"卡紙／厚卡", name:"星空", t:"星空，閃亮珠光", d:1, f:"M", grades:[ // 大亞
     {g:"100g",price:30,perBig:110},{g:"200g",price:60,perBig:110},{g:"300g",price:90,perBig:110}
   ]},
-  { grp:"卡紙／厚卡", name:"歐洲之星", grades:[ // 大亞
+  { v:"大亞紙業", grp:"卡紙／厚卡", name:"歐洲之星", t:"歐洲之星，珠光", d:1, f:"M", grades:[ // 大亞
     {g:"115g",price:60,perBig:110},{g:"300g",price:160,perBig:110}
   ]},
-  { grp:"卡紙／厚卡", name:"奧斯卡", grades:[ // 大亞
+  { v:"大亞紙業", grp:"卡紙／厚卡", name:"奧斯卡", t:"奧斯卡，塗佈卡", d:0, f:"C", grades:[ // 大亞
     {g:"240g",price:21.6,perBig:143},{g:"270g",price:24.4,perBig:143},{g:"330g",price:29.6,perBig:143},{g:"360g",price:32.6,perBig:143}
   ]},
-  { grp:"卡紙／厚卡", name:"美白卡", grades:[ // 大亞
+  { v:"大亞紙業", grp:"卡紙／厚卡", name:"美白卡", t:"美白卡，高白塗佈卡", d:0, f:"C", grades:[ // 大亞
     {g:"230g",price:22,perBig:143},{g:"260g",price:24.6,perBig:143},{g:"310g",price:29.2,perBig:143}
   ]},
-  { grp:"卡紙／厚卡", name:"綠能卡", grades:[ // 大亞
+  { v:"大亞紙業", grp:"卡紙／厚卡", name:"綠能卡", t:"綠能卡，再生紙板", d:0, f:"", grades:[ // 大亞
     {g:"230g",price:22.2,perBig:143},{g:"260g",price:24.6,perBig:143},{g:"310g",price:29.2,perBig:143},{g:"350g",price:33,perBig:143},{g:"400g",price:37.8,perBig:143},{g:"450g",price:42.4,perBig:143}
   ]},
-  { grp:"卡紙／厚卡", name:"原生卡", grades:[ // 大亞
+  { v:"大亞紙業", grp:"卡紙／厚卡", name:"原生卡", t:"原生卡，原色紙板", d:1, f:"", grades:[ // 大亞
     {g:"360g",price:170,perBig:143},{g:"523g",price:250,perBig:143},{g:"1047g",price:500,perBig:143}
   ]},
-  { grp:"卡紙／厚卡", name:"環保卡", grades:[ // 大亞
+  { v:"大亞紙業", grp:"卡紙／厚卡", name:"環保卡", t:"環保卡，再生紙板", d:1, f:"", grades:[ // 大亞
     {g:"310g",price:40,perBig:143},{g:"350g",price:45,perBig:143},{g:"400g",price:50,perBig:143},{g:"450g",price:55,perBig:143}
   ]},
-  { grp:"卡紙／厚卡", name:"伯爵卡", grades:[ // 大亞
+  { v:"大亞紙業", grp:"卡紙／厚卡", name:"伯爵卡", t:"伯爵卡，美術卡", d:1, f:"", grades:[ // 大亞
     {g:"310g",price:40,perBig:143},{g:"350g",price:45,perBig:143},{g:"400g",price:50,perBig:143},{g:"450g",price:55,perBig:143}
   ]},
-  { grp:"卡紙／厚卡", name:"再生卡", grades:[ // 大亞
+  { v:"大亞紙業", grp:"卡紙／厚卡", name:"再生卡", t:"再生卡，再生紙板", d:1, f:"", grades:[ // 大亞
     {g:"310g",price:40,perBig:143},{g:"350g",price:45,perBig:143},{g:"400g",price:50,perBig:143},{g:"450g",price:55,perBig:143}
   ]},
-  { grp:"卡紙／厚卡", name:"時尚卡", grades:[ // 大亞
+  { v:"大亞紙業", grp:"卡紙／厚卡", name:"時尚卡", t:"時尚卡，厚實色卡", d:1, f:"", grades:[ // 大亞
     {g:"350g",price:50,perBig:143},{g:"400g",price:55,perBig:143},{g:"650g",price:100,perBig:143},{g:"850g",price:130,perBig:143},{g:"1300g",price:200,perBig:143}
   ]},
-  { grp:"卡紙／厚卡", name:"黑鑽卡", grades:[ // 大亞
+  { v:"大亞紙業", grp:"卡紙／厚卡", name:"黑鑽卡", t:"黑鑽卡，黑色閃亮", d:1, f:"M", grades:[ // 大亞
     {g:"310g",price:100,perBig:143},{g:"350g",price:120,perBig:143},{g:"400g",price:130,perBig:143},{g:"450g",price:150,perBig:143},{g:"600g",price:180,perBig:143},{g:"700g",price:220,perBig:143}
   ]},
-  { grp:"卡紙／厚卡", name:"象牙卡", grades:[ // 大亞
+  { v:"大亞紙業", grp:"卡紙／厚卡", name:"象牙卡", t:"象牙卡，白淨平滑", d:0, f:"", grades:[ // 大亞
     {g:"310g",price:45,perBig:143},{g:"350g",price:50,perBig:143},{g:"400g",price:60,perBig:143},{g:"450g",price:65,perBig:143},{g:"600g",price:90,perBig:143},{g:"700g",price:100,perBig:143}
   ]},
-  { grp:"卡紙／厚卡", name:"晶采紙", grades:[ // 大亞
+  { v:"大亞紙業", grp:"卡紙／厚卡", name:"晶采紙", t:"晶采紙，珠光", d:1, f:"M", grades:[ // 大亞
     {g:"200g",price:20,perBig:90},{g:"250g",price:25,perBig:90},{g:"300g",price:45,perBig:143}
   ]},
-  { grp:"卡紙／厚卡", name:"亮彩黑卡", grades:[ // 大亞
+  { v:"大亞紙業", grp:"卡紙／厚卡", name:"亮彩黑卡", t:"亮彩黑卡，黑色亮面", d:0, f:"M", grades:[ // 大亞
     {g:"270g",price:80,perBig:143}
   ]},
-  { grp:"卡紙／厚卡", name:"香氣紙", grades:[ // 大亞
+  { v:"大亞紙業", grp:"卡紙／厚卡", name:"香氣紙", t:"香氣紙，帶香味", d:1, f:"", grades:[ // 大亞
     {g:"120g",price:30,perBig:143},{g:"150g",price:38,perBig:143},{g:"210g",price:55,perBig:143},{g:"320g",price:85,perBig:143}
   ]},
-  { grp:"卡紙／厚卡", name:"德國新雅柔卡", grades:[ // 聯美
+  { v:"聯美紙業", grp:"卡紙／厚卡", name:"德國新雅柔卡", t:"德國新雅柔卡，柔細手感", d:1, f:"", grades:[ // 聯美
     {g:"270g",price:43,perBig:143},{g:"300g",price:49,perBig:143},{g:"350g",price:54,perBig:143},{g:"400g",price:64,perBig:143}
   ]},
-  { grp:"卡紙／厚卡", name:"美國可樂紙/厚卡紙", grades:[ // 聯美
+  { v:"聯美紙業", grp:"卡紙／厚卡", name:"美國可樂紙/厚卡紙", t:"美國可樂紙/厚卡，色彩飽和厚卡", d:1, f:"", grades:[ // 聯美
     {g:"90g",price:19,perBig:81},{g:"118g",price:40,perBig:100},{g:"148g",price:45,perBig:100},{g:"216g",price:70,perBig:110},{g:"270g",price:100,perBig:110},{g:"352g",price:133,perBig:110},{g:"446g",price:157,perBig:110}
   ]},
-  { grp:"環保／再生紙", name:"再生卓越50 Colorplan", grades:[ // 長瑩
+  { v:"長瑩國際", grp:"環保／再生紙", name:"再生卓越50 Colorplan", t:"Colorplan 再生 50%，霧面平滑色紙", d:0, f:"", grades:[ // 長瑩
     {g:"120g",price:55,perBig:120},{g:"310g",price:140,perBig:120}
   ]},
-  { grp:"環保／再生紙", name:"再生卓越100 Colorplan", grades:[ // 長瑩
+  { v:"長瑩國際", grp:"環保／再生紙", name:"再生卓越100 Colorplan", t:"Colorplan 再生 100%，霧面平滑色紙", d:0, f:"", grades:[ // 長瑩
     {g:"135g",price:55,perBig:100},{g:"270g",price:110,perBig:100}
   ]},
-  { grp:"環保／再生紙", name:"環保再生百代紙", grades:[ // 長瑩
+  { v:"長瑩國際", grp:"環保／再生紙", name:"環保再生百代紙", t:"環保再生百代紙，條紋/布紋", d:2, f:"", grades:[ // 長瑩
     {g:"300g",price:75,perBig:110},{g:"450g",price:115,perBig:110}
   ]},
-  { grp:"環保／再生紙", name:"環保再生質樸紙", grades:[ // 長瑩
+  { v:"長瑩國際", grp:"環保／再生紙", name:"環保再生質樸紙", t:"環保再生質樸紙，質樸纖維感", d:1, f:"", grades:[ // 長瑩
     {g:"120g",price:43,perBig:110},{g:"300g",price:103,perBig:110}
   ]},
-  { grp:"環保／再生紙", name:"海德堡紙", grades:[ // 長瑩
+  { v:"長瑩國際", grp:"環保／再生紙", name:"海德堡紙", t:"海德堡紙，厚實美術卡", d:1, f:"", grades:[ // 長瑩
     {g:"330g",price:185,perBig:110},{g:"530g",price:260,perBig:110}
   ]},
-  { grp:"環保／再生紙", name:"蔗素紙", grades:[ // 長瑩
+  { v:"長瑩國際", grp:"環保／再生紙", name:"蔗素紙", t:"蔗素紙，甘蔗渣環保紙", d:1, f:"", grades:[ // 長瑩
     {g:"70g",price:8.7,perBig:143},{g:"90g",price:10.86,perBig:143},{g:"150g",price:18.1,perBig:143},{g:"200g",price:24,perBig:143},{g:"263g",price:31.8,perBig:143},{g:"295g",price:35.6,perBig:143}
   ]},
-  { grp:"環保／再生紙", name:"日本再生源環保卡", grades:[ // 峻揚
+  { v:"峻揚紙業", grp:"環保／再生紙", name:"日本再生源環保卡", t:"日本再生源環保卡，再生紙板", d:0, f:"", grades:[ // 峻揚
     {g:"450g",price:54,perBig:143},{g:"500g",price:60,perBig:143},{g:"550g",price:66,perBig:143},{g:"600g",price:72,perBig:143},{g:"650g",price:78,perBig:143},{g:"750g",price:90,perBig:143},{g:"850g",price:110,perBig:143},{g:"950g",price:123,perBig:143}
   ]},
-  { grp:"環保／再生紙", name:"再生源綠能薄卡", grades:[ // 峻揚
+  { v:"峻揚紙業", grp:"環保／再生紙", name:"再生源綠能薄卡", t:"再生源綠能薄卡，再生紙板", d:0, f:"", grades:[ // 峻揚
     {g:"130g",price:21,perBig:143},{g:"160g",price:24,perBig:143},{g:"210g",price:32,perBig:143},{g:"260g",price:38,perBig:143}
   ]},
-  { grp:"環保／再生紙", name:"日本節能卡", grades:[ // 峻揚
+  { v:"峻揚紙業", grp:"環保／再生紙", name:"日本節能卡", t:"日本節能卡，再生紙板", d:0, f:"", grades:[ // 峻揚
     {g:"300g",price:25,perBig:143},{g:"350g",price:26,perBig:143},{g:"400g",price:30,perBig:143},{g:"450g",price:34,perBig:143},{g:"550g",price:42,perBig:143},{g:"650g",price:50,perBig:143},{g:"750g",price:58,perBig:143}
   ]},
-  { grp:"環保／再生紙", name:"日本再生源鋼西卡", grades:[ // 峻揚
+  { v:"峻揚紙業", grp:"環保／再生紙", name:"日本再生源鋼西卡", t:"日本再生源鋼西卡，塗佈白卡", d:0, f:"C", grades:[ // 峻揚
     {g:"210g",price:19,perBig:143},{g:"350g",price:30,perBig:143},{g:"400g",price:34.5,perBig:143},{g:"450g",price:39,perBig:143}
   ]},
-  { grp:"環保／再生紙", name:"奇萊紙", grades:[ // 大亞
+  { v:"大亞紙業", grp:"環保／再生紙", name:"奇萊紙", t:"奇萊紙，美術紙", d:1, f:"", grades:[ // 大亞
     {g:"120g",price:22,perBig:90},{g:"150g",price:38,perBig:143},{g:"210g",price:55,perBig:143}
   ]},
-  { grp:"環保／再生紙", name:"義大利描圖紙 B", grades:[ // 大亞
+  { v:"大亞紙業", grp:"環保／再生紙", name:"義大利描圖紙 B", t:"義大利描圖紙，半透明", d:0, f:"T", grades:[ // 大亞
     {g:"90g",price:50,perBig:143},{g:"110g",price:60,perBig:143},{g:"160g",price:70,perBig:110},{g:"230g",price:120,perBig:143}
   ]},
-  { grp:"環保／再生紙", name:"皇家描圖", grades:[ // 大亞
+  { v:"大亞紙業", grp:"環保／再生紙", name:"皇家描圖", t:"皇家描圖，半透明", d:0, f:"T", grades:[ // 大亞
     {g:"110g",price:40,perBig:143},{g:"240g",price:90,perBig:143}
   ]},
-  { grp:"環保／再生紙", name:"極光紙-絲綢金/銅/黑", grades:[ // 大亞
+  { v:"大亞紙業", grp:"環保／再生紙", name:"極光紙-絲綢金/銅/黑", t:"極光紙絲綢款，金屬面加絲紋", d:2, f:"M", grades:[ // 大亞
     {g:"110g",price:45,perBig:120}
   ]},
-  { grp:"環保／再生紙", name:"極光紙-鱷紋白/銅/黑", grades:[ // 大亞
+  { v:"大亞紙業", grp:"環保／再生紙", name:"極光紙-鱷紋白/銅/黑", t:"極光紙鱷紋款，金屬面加鱷魚皮紋", d:3, f:"M", grades:[ // 大亞
     {g:"110g",price:45,perBig:120}
   ]},
-  { grp:"環保／再生紙", name:"海洋之星I", grades:[ // 大亞
+  { v:"大亞紙業", grp:"環保／再生紙", name:"海洋之星I", t:"海洋之星，珠光", d:1, f:"M", grades:[ // 大亞
     {g:"115g",price:80,perBig:110},{g:"165g",price:120,perBig:110},{g:"235g",price:160,perBig:110}
   ]},
-  { grp:"環保／再生紙", name:"海洋之星II", grades:[ // 大亞
+  { v:"大亞紙業", grp:"環保／再生紙", name:"海洋之星II", t:"海洋之星，珠光", d:1, f:"M", grades:[ // 大亞
     {g:"115g",price:80,perBig:110},{g:"165g",price:120,perBig:110},{g:"235g",price:160,perBig:110}
   ]},
-  { grp:"環保／再生紙", name:"輕量環保紙", grades:[ // 大亞
+  { v:"大亞紙業", grp:"環保／再生紙", name:"輕量環保紙", t:"輕量環保紙，自然纖維感", d:1, f:"", grades:[ // 大亞
     {g:"88g",price:7.6,perBig:143}
   ]},
-  { grp:"環保／再生紙", name:"環保美術紙", grades:[ // 大亞
+  { v:"大亞紙業", grp:"環保／再生紙", name:"環保美術紙", t:"環保美術紙，自然纖維感", d:1, f:"", grades:[ // 大亞
     {g:"122g",price:45,perBig:143}
   ]},
-  { grp:"環保／再生紙", name:"再生色卡", grades:[ // 大亞
+  { v:"大亞紙業", grp:"環保／再生紙", name:"再生色卡", t:"再生色卡，再生纖維", d:1, f:"", grades:[ // 大亞
     {g:"90g",price:9,perBig:90},{g:"205g",price:20,perBig:90}
   ]},
-  { grp:"環保／再生紙", name:"美感紙", grades:[ // 大亞
+  { v:"大亞紙業", grp:"環保／再生紙", name:"美感紙", t:"美感紙，自然手感", d:1, f:"", grades:[ // 大亞
     {g:"116g",price:55,perBig:143},{g:"209g",price:98,perBig:143}
   ]},
-  { grp:"環保／再生紙", name:"再生紙", grades:[ // 大亞
+  { v:"大亞紙業", grp:"環保／再生紙", name:"再生紙", t:"再生紙，可見再生纖維", d:1, f:"", grades:[ // 大亞
     {g:"64g",price:5,perBig:90},{g:"81g",price:6,perBig:90},{g:"105g",price:8,perBig:90},{g:"128g",price:10,perBig:90},{g:"157g",price:18,perBig:143}
   ]},
-  { grp:"環保／再生紙", name:"德國環保再生蒙特科", grades:[ // 聯美
+  { v:"聯美紙業", grp:"環保／再生紙", name:"德國環保再生蒙特科", t:"德國蒙特科，再生纖維點、自然質感", d:1, f:"", grades:[ // 聯美
     {g:"320g",price:180,perBig:110}
   ]},
-  { grp:"環保／再生紙", name:"日本環保畫閣卡", grades:[ // 聯美
+  { v:"聯美紙業", grp:"環保／再生紙", name:"日本環保畫閣卡", t:"日本環保畫閣卡，美術卡", d:1, f:"", grades:[ // 聯美
     {g:"240g",price:50,perBig:143},{g:"288g",price:60,perBig:143}
   ]},
-  { grp:"環保／再生紙", name:"日本環保伊斯汀", grades:[ // 聯美
+  { v:"聯美紙業", grp:"環保／再生紙", name:"日本環保伊斯汀", t:"日本環保伊斯汀，細緻美術紙", d:1, f:"", grades:[ // 聯美
     {g:"104.7g",price:23,perBig:143},{g:"125g",price:27,perBig:143},{g:"149g",price:33,perBig:143},{g:"180g",price:39,perBig:143},{g:"209.3g",price:46,perBig:143}
   ]},
-  { grp:"環保／再生紙", name:"德國環保金碧紙", grades:[ // 聯美
+  { v:"聯美紙業", grp:"環保／再生紙", name:"德國環保金碧紙", t:"德國環保金碧紙，金屬光澤", d:1, f:"M", grades:[ // 聯美
     {g:"110g",price:160,perBig:110},{g:"250g",price:220,perBig:110},{g:"310g",price:275,perBig:110}
   ]},
-  { grp:"環保／再生紙", name:"義大利新環保粉面彩柔紙", grades:[ // 聯美
+  { v:"聯美紙業", grp:"環保／再生紙", name:"義大利新環保粉面彩柔紙", t:"義大利粉面彩柔紙，粉霧平滑面", d:0, f:"", grades:[ // 聯美
     {g:"120g",price:23,perBig:143},{g:"200g",price:39,perBig:143},{g:"250g",price:47,perBig:143},{g:"300g",price:56,perBig:143},{g:"360g",price:67,perBig:143},{g:"450g",price:101,perBig:143}
   ]},
-  { grp:"環保／再生紙", name:"環保芬蘭紙 (Strerna) Paptic Sterna", grades:[ // 聯美
+  { v:"聯美紙業", grp:"環保／再生紙", name:"環保芬蘭紙 (Strerna) Paptic Sterna", t:"Paptic Sterna，類布料柔韌材質（木纖維）", d:0, f:"", grades:[ // 聯美
     {g:"85g",price:46,perBig:143},{g:"100g",price:51,perBig:143}
   ]},
-  { grp:"環保／再生紙", name:"環保芬蘭紙 (Tringa) Paptic Tringa", grades:[ // 聯美
+  { v:"聯美紙業", grp:"環保／再生紙", name:"環保芬蘭紙 (Tringa) Paptic Tringa", t:"Paptic Tringa，類布料柔韌材質（木纖維）", d:0, f:"", grades:[ // 聯美
     {g:"60g",price:40,perBig:143},{g:"80g",price:52,perBig:143},{g:"110g",price:60,perBig:143},{g:"125g",price:76,perBig:143},{g:"140g",price:84,perBig:143},{g:"200g",price:132,perBig:143}
   ]},
-  { grp:"環保／再生紙", name:"德國環保新奇美", grades:[ // 聯美
+  { v:"聯美紙業", grp:"環保／再生紙", name:"德國環保新奇美", t:"德國環保新奇美，美術紙", d:1, f:"", grades:[ // 聯美
     {g:"120g",price:15,perBig:143},{g:"190g",price:25,perBig:143},{g:"250g",price:33,perBig:143}
   ]},
-  { grp:"環保／再生紙", name:"韓國環保卡", grades:[ // 聯美
+  { v:"聯美紙業", grp:"環保／再生紙", name:"韓國環保卡", t:"韓國環保卡，再生紙板", d:0, f:"", grades:[ // 聯美
     {g:"300g",price:51,perBig:143},{g:"350g",price:60,perBig:143},{g:"400g",price:68,perBig:143}
   ]},
-  { grp:"環保／再生紙", name:"韓國環保再生奇艷紙 100%", grades:[ // 聯美
+  { v:"聯美紙業", grp:"環保／再生紙", name:"韓國環保再生奇艷紙 100%", t:"韓國環保再生奇艷紙，再生纖維", d:1, f:"", grades:[ // 聯美
     {g:"112g",price:20,perBig:143},{g:"122g",price:22,perBig:143},{g:"145g",price:26,perBig:143},{g:"174g",price:31,perBig:143},{g:"203g",price:35,perBig:143},{g:"222g",price:39,perBig:143},{g:"251g",price:44,perBig:143}
   ]},
-  { grp:"環保／再生紙", name:"韓國環保再生奇艷紙 30%", grades:[ // 聯美
+  { v:"聯美紙業", grp:"環保／再生紙", name:"韓國環保再生奇艷紙 30%", t:"韓國環保再生奇艷紙，再生纖維", d:1, f:"", grades:[ // 聯美
     {g:"112g",price:19,perBig:143},{g:"122g",price:21,perBig:143},{g:"145g",price:25,perBig:143},{g:"174g",price:30,perBig:143},{g:"203g",price:34,perBig:143},{g:"222g",price:38,perBig:143},{g:"251g",price:43,perBig:143}
   ]},
-  { grp:"環保／再生紙", name:"奧地利鸚鵡螺再生環保紙", grades:[ // 聯美
+  { v:"聯美紙業", grp:"環保／再生紙", name:"奧地利鸚鵡螺再生環保紙", t:"奧地利鸚鵡螺再生紙，平滑再生紙", d:0, f:"", grades:[ // 聯美
     {g:"80g",price:16,perBig:143},{g:"90g",price:18,perBig:143},{g:"100g",price:20,perBig:143},{g:"120g",price:24,perBig:143},{g:"160g",price:32,perBig:143},{g:"200g",price:44,perBig:143},{g:"250g",price:56,perBig:143},{g:"300g",price:67,perBig:143},{g:"350g",price:78,perBig:143}
   ]},
-  { grp:"環保／再生紙", name:"日本環保稻紙", grades:[ // 聯美
+  { v:"聯美紙業", grp:"環保／再生紙", name:"日本環保稻紙", t:"日本環保稻紙，稻草纖維紋", d:2, f:"", grades:[ // 聯美
     {g:"105g",price:65,perBig:90},{g:"157g",price:65,perBig:90},{g:"245g",price:76,perBig:143},{g:"310g",price:96,perBig:143}
   ]},
-  { grp:"環保／再生紙", name:"日本再生雲灰卡", grades:[ // 聯美
+  { v:"聯美紙業", grp:"環保／再生紙", name:"日本再生雲灰卡", t:"日本再生雲灰卡，灰紙板", d:0, f:"", grades:[ // 聯美
     {g:"350g",price:65,perBig:143}
   ]},
-  { grp:"環保／再生紙", name:"美國環保水洗牛皮紙", grades:[ // 聯美
+  { v:"聯美紙業", grp:"環保／再生紙", name:"美國環保水洗牛皮紙", t:"美國環保水洗牛皮紙，類皮革皺紋、耐磨", d:2, f:"", grades:[ // 聯美
     {g:"303g",price:275,perBig:143}
   ]},
-  { grp:"環保／再生紙", name:"美國環保儷格紙", grades:[ // 聯美
+  { v:"聯美紙業", grp:"環保／再生紙", name:"美國環保儷格紙", t:"美國環保儷格紙，格紋", d:2, f:"", grades:[ // 聯美
     {g:"90g",price:17,perBig:81},{g:"118g",price:35,perBig:100},{g:"216g",price:59,perBig:81},{g:"324g",price:147,perBig:110}
   ]},
-  { grp:"環保／再生紙", name:"美國環保象牙紙", grades:[ // 聯美
+  { v:"聯美紙業", grp:"環保／再生紙", name:"美國環保象牙紙", t:"美國環保象牙紙，細緻", d:1, f:"", grades:[ // 聯美
     {g:"75g",price:15,perBig:80},{g:"90g",price:17,perBig:81},{g:"118g",price:38,perBig:100},{g:"176g",price:70,perBig:143},{g:"216g",price:83,perBig:143},{g:"270g",price:69,perBig:90},{g:"297g",price:89,perBig:110},{g:"352g",price:140,perBig:110},{g:"446g",price:178,perBig:110}
   ]},
-  { grp:"環保／再生紙", name:"美國環保儷紋紙", grades:[ // 聯美
+  { v:"聯美紙業", grp:"環保／再生紙", name:"美國環保儷紋紙", t:"美國環保儷紋紙，壓紋", d:2, f:"", grades:[ // 聯美
     {g:"90g",price:20,perBig:81},{g:"111g",price:30,perBig:90},{g:"176g",price:48,perBig:81},{g:"216g",price:69,perBig:110}
   ]},
-  { grp:"環保／再生紙", name:"美國環保萊妮紙/萊麗紙", grades:[ // 聯美
+  { v:"聯美紙業", grp:"環保／再生紙", name:"美國環保萊妮紙/萊麗紙", t:"美國環保萊妮紙，十字布紋", d:2, f:"", grades:[ // 聯美
     {g:"90g",price:32,perBig:143},{g:"118g",price:54,perBig:143},{g:"176g",price:75,perBig:143},{g:"216g",price:90,perBig:143},{g:"227g",price:109,perBig:110},{g:"311g",price:153,perBig:110},{g:"352g",price:106,perBig:100}
   ]},
-  { grp:"環保／再生紙", name:"美國環保可美紙", grades:[ // 聯美
+  { v:"聯美紙業", grp:"環保／再生紙", name:"美國環保可美紙", t:"美國環保可美紙，細緻", d:1, f:"", grades:[ // 聯美
     {g:"284g",price:98,perBig:110},{g:"338g",price:132,perBig:110},{g:"346g",price:125,perBig:110},{g:"406g",price:156,perBig:110},{g:"487g",price:194,perBig:110}
   ]},
-  { grp:"環保／再生紙", name:"美國環保紙", grades:[ // 聯美
+  { v:"聯美紙業", grp:"環保／再生紙", name:"美國環保紙", t:"美國環保紙，自然纖維", d:1, f:"", grades:[ // 聯美
     {g:"90g",price:16,perBig:81},{g:"118g",price:23,perBig:90},{g:"216g",price:60,perBig:143}
   ]},
-  { grp:"環保／再生紙", name:"義大利環保奇豔紙", grades:[ // 聯美
+  { v:"聯美紙業", grp:"環保／再生紙", name:"義大利環保奇豔紙", t:"義大利環保奇豔紙，色紙", d:1, f:"", grades:[ // 聯美
     {g:"140g",price:34,perBig:143},{g:"220g",price:54,perBig:143},{g:"270g",price:65,perBig:143}
   ]},
-  { grp:"環保／再生紙", name:"義大利環保奇豔紙/再生雅豔紙", grades:[ // 聯美
+  { v:"聯美紙業", grp:"環保／再生紙", name:"義大利環保奇豔紙/再生雅豔紙", t:"義大利環保奇豔/雅豔紙，色紙", d:1, f:"", grades:[ // 聯美
     {g:"120g",price:19,perBig:143},{g:"140g",price:44,perBig:120},{g:"250g",price:76,perBig:120},{g:"270g",price:38,perBig:143},{g:"320g",price:44,perBig:143}
   ]},
-  { grp:"環保／再生紙", name:"義大利環保奇麗紙", grades:[ // 聯美
+  { v:"聯美紙業", grp:"環保／再生紙", name:"義大利環保奇麗紙", t:"義大利環保奇麗紙，色紙", d:1, f:"", grades:[ // 聯美
     {g:"130g",price:44,perBig:120},{g:"260g",price:88,perBig:120}
   ]},
-  { grp:"環保／再生紙", name:"義大利環保奇幻/變色龍紙", grades:[ // 聯美
+  { v:"聯美紙業", grp:"環保／再生紙", name:"義大利環保奇幻/變色龍紙", t:"義大利奇幻/變色龍紙，珠光變色", d:1, f:"M", grades:[ // 聯美
     {g:"120g",price:52,perBig:120},{g:"130g",price:60,perBig:143},{g:"250g",price:50,perBig:110},{g:"290g",price:105,perBig:120}
   ]},
-  { grp:"環保／再生紙", name:"義大利環保絲棉紙", grades:[ // 聯美
+  { v:"聯美紙業", grp:"環保／再生紙", name:"義大利環保絲棉紙", t:"義大利環保絲棉紙，柔細", d:1, f:"", grades:[ // 聯美
     {g:"120g",price:200,perBig:110},{g:"300g",price:230,perBig:110}
   ]},
-  { grp:"環保／再生紙", name:"義大利環保波絲紙", grades:[ // 聯美
+  { v:"聯美紙業", grp:"環保／再生紙", name:"義大利環保波絲紙", t:"義大利環保波絲紙，波紋", d:2, f:"", grades:[ // 聯美
     {g:"120g",price:200,perBig:110},{g:"290g",price:230,perBig:110}
   ]},
-  { grp:"環保／再生紙", name:"義大利再生東京紙", grades:[ // 聯美
+  { v:"聯美紙業", grp:"環保／再生紙", name:"義大利再生東京紙", t:"義大利再生東京紙，和風質感", d:1, f:"", grades:[ // 聯美
     {g:"120g",price:65,perBig:120},{g:"350g",price:230,perBig:120}
   ]},
-  { grp:"環保／再生紙", name:"義大利環保水果紙", grades:[ // 聯美
+  { v:"聯美紙業", grp:"環保／再生紙", name:"義大利環保水果紙", t:"義大利環保水果紙，含水果渣纖維", d:1, f:"", grades:[ // 聯美
     {g:"120g",price:32,perBig:120},{g:"350g",price:90,perBig:120}
   ]},
-  { grp:"環保／再生紙", name:"義大利再生皮紋紙", grades:[ // 聯美
+  { v:"聯美紙業", grp:"環保／再生紙", name:"義大利再生皮紋紙", t:"義大利再生皮紋紙，皮紋壓紋", d:3, f:"", grades:[ // 聯美
     {g:"250g",price:73,perBig:110}
   ]},
-  { grp:"環保／再生紙", name:"義大利再生環保紙", grades:[ // 聯美
+  { v:"聯美紙業", grp:"環保／再生紙", name:"義大利再生環保紙", t:"義大利再生環保紙，再生纖維", d:1, f:"", grades:[ // 聯美
     {g:"80g",price:12,perBig:110},{g:"90g",price:13,perBig:110},{g:"120g",price:16,perBig:110},{g:"250g",price:33,perBig:110},{g:"300g",price:42,perBig:120},{g:"350g",price:64,perBig:120}
   ]},
-  { grp:"環保／再生紙", name:"義大利再生羊綿紙", grades:[ // 聯美
+  { v:"聯美紙業", grp:"環保／再生紙", name:"義大利再生羊綿紙", t:"義大利再生羊綿紙，含羊毛纖維、毛感", d:2, f:"", grades:[ // 聯美
     {g:"120g",price:38,perBig:120},{g:"360g",price:113,perBig:120}
   ]},
-  { grp:"環保／再生紙", name:"德國環保冰湖紙", grades:[ // 聯美
+  { v:"聯美紙業", grp:"環保／再生紙", name:"德國環保冰湖紙", t:"德國環保冰湖紙，細緻", d:1, f:"", grades:[ // 聯美
     {g:"90g",price:18,perBig:90},{g:"100g",price:20,perBig:90},{g:"115g",price:30,perBig:90},{g:"135g",price:35,perBig:90},{g:"160g",price:32,perBig:90},{g:"200g",price:68,perBig:90},{g:"250g",price:84,perBig:90},{g:"300g",price:102,perBig:90},{g:"350g",price:138,perBig:110}
   ]},
-  { grp:"環保／再生紙", name:"德國環保金綺紙", grades:[ // 聯美
+  { v:"聯美紙業", grp:"環保／再生紙", name:"德國環保金綺紙", t:"德國環保金綺紙，金屬光澤", d:1, f:"M", grades:[ // 聯美
     {g:"110g",price:150,perBig:110},{g:"310g",price:255,perBig:110},{g:"430g",price:470,perBig:110}
   ]},
-  { grp:"環保／再生紙", name:"德國環保無透紙", grades:[ // 聯美
+  { v:"聯美紙業", grp:"環保／再生紙", name:"德國環保無透紙", t:"德國環保無透紙，平滑", d:0, f:"", grades:[ // 聯美
     {g:"80g",price:25,perBig:110},{g:"100g",price:30,perBig:110},{g:"135g",price:40,perBig:110},{g:"270g",price:80,perBig:110}
   ]},
-  { grp:"環保／再生紙", name:"德國925環保銀貂紙", grades:[ // 聯美
+  { v:"聯美紙業", grp:"環保／再生紙", name:"德國925環保銀貂紙", t:"德國 925 銀貂紙，金屬光澤", d:1, f:"M", grades:[ // 聯美
     {g:"145g",price:230,perBig:110},{g:"210g",price:200,perBig:110},{g:"290g",price:275,perBig:110},{g:"310g",price:275,perBig:110}
   ]},
-  { grp:"環保／再生紙", name:"德國環保大麻紙", grades:[ // 聯美
+  { v:"聯美紙業", grp:"環保／再生紙", name:"德國環保大麻紙", t:"德國環保大麻紙，可見大麻纖維", d:2, f:"", grades:[ // 聯美
     {g:"120g",price:84,perBig:110},{g:"320g",price:210,perBig:110}
   ]},
-  { grp:"環保／再生紙", name:"德國環保無漂紙", grades:[ // 聯美
+  { v:"聯美紙業", grp:"環保／再生紙", name:"德國環保無漂紙", t:"德國環保無漂紙，原色纖維", d:1, f:"", grades:[ // 聯美
     {g:"120g",price:38,perBig:110},{g:"300g",price:84,perBig:110}
   ]},
-  { grp:"環保／再生紙", name:"德國環保金豔紙", grades:[ // 聯美
+  { v:"聯美紙業", grp:"環保／再生紙", name:"德國環保金豔紙", t:"德國環保金豔紙，金屬光澤", d:1, f:"M", grades:[ // 聯美
     {g:"310g",price:255,perBig:110}
   ]},
-  { grp:"環保／再生紙", name:"德國再生環保紙", grades:[ // 聯美
+  { v:"聯美紙業", grp:"環保／再生紙", name:"德國再生環保紙", t:"德國再生環保紙（Gmund Used），再生纖維點", d:1, f:"", grades:[ // 聯美
     {g:"120g",price:62,perBig:110},{g:"300g",price:165,perBig:110}
   ]},
-  { grp:"環保／再生紙", name:"德國環保啤酒花紙", grades:[ // 聯美
+  { v:"聯美紙業", grp:"環保／再生紙", name:"德國環保啤酒花紙", t:"德國環保啤酒花紙，含啤酒花渣纖維點", d:2, f:"", grades:[ // 聯美
     {g:"250g",price:125,perBig:110}
   ]},
-  { grp:"環保／再生紙", name:"德國生物循環紙", grades:[ // 聯美
+  { v:"聯美紙業", grp:"環保／再生紙", name:"德國生物循環紙", t:"德國生物循環紙，自然纖維", d:1, f:"", grades:[ // 聯美
     {g:"300g",price:75,perBig:110},{g:"600g",price:370,perBig:110}
   ]},
-  { grp:"環保／再生紙", name:"德國再生環保隕紋紙", grades:[ // 聯美
+  { v:"聯美紙業", grp:"環保／再生紙", name:"德國再生環保隕紋紙", t:"德國再生隕紋紙，斑點紋", d:2, f:"", grades:[ // 聯美
     {g:"130g",price:100,perBig:110},{g:"310g",price:190,perBig:110}
   ]},
-  { grp:"環保／再生紙", name:"德國環保砂岩紙", grades:[ // 聯美
+  { v:"聯美紙業", grp:"環保／再生紙", name:"德國環保砂岩紙", t:"德國環保砂岩紙，砂岩顆粒質感", d:2, f:"", grades:[ // 聯美
     {g:"100g",price:75,perBig:110},{g:"120g",price:85,perBig:110},{g:"300g",price:170,perBig:110}
   ]},
-  { grp:"環保／再生紙", name:"德國馬諦斯環保棉紙", grades:[ // 聯美
+  { v:"聯美紙業", grp:"環保／再生紙", name:"德國馬諦斯環保棉紙", t:"德國馬諦斯環保棉紙，棉質紋理", d:2, f:"", grades:[ // 聯美
     {g:"120g",price:70,perBig:90},{g:"350g",price:184,perBig:90}
   ]},
-  { grp:"環保／再生紙", name:"德國再生環保美紋紙", grades:[ // 聯美
+  { v:"聯美紙業", grp:"環保／再生紙", name:"德國再生環保美紋紙", t:"德國再生美紋紙，壓紋", d:2, f:"", grades:[ // 聯美
     {g:"310g",price:170,perBig:110}
   ]},
-  { grp:"環保／再生紙", name:"法國高級再生香榭紙", grades:[ // 聯美
+  { v:"聯美紙業", grp:"環保／再生紙", name:"法國高級再生香榭紙", t:"法國高級再生香榭紙，細緻", d:1, f:"", grades:[ // 聯美
     {g:"330g",price:130,perBig:110}
   ]},
-  { grp:"銅版紙", name:"日光雪銅紙", grades:[ // 長瑩
+  { v:"長瑩國際", grp:"銅版紙", name:"日光雪銅紙", t:"日光雪銅紙，霧面銅版", d:0, f:"C", grades:[ // 長瑩
     {g:"105g",price:7.2,perBig:143},{g:"128g",price:8.7,perBig:143},{g:"157g",price:10.66,perBig:143}
   ]},
-  { grp:"銅版紙", name:"日本王子A1雪銅", grades:[ // 長瑩
+  { v:"長瑩國際", grp:"銅版紙", name:"日本王子A1雪銅", t:"日本王子 A1 雪銅，霧面銅版", d:0, f:"C", grades:[ // 長瑩
     {g:"128g",price:5.72,perBig:90},{g:"157g",price:10.66,perBig:143},{g:"186g",price:12.62,perBig:143},{g:"210g",price:14.26,perBig:143}
   ]},
-  { grp:"銅版紙", name:"彩畫高白銅版紙", grades:[ // 長瑩
+  { v:"長瑩國際", grp:"銅版紙", name:"彩畫高白銅版紙", t:"彩畫高白銅版紙", d:0, f:"C", grades:[ // 長瑩
     {g:"120g",price:6.58,perBig:143},{g:"150g",price:8.22,perBig:143},{g:"180g",price:9.86,perBig:143},{g:"200g",price:11.34,perBig:143},{g:"250g",price:14.18,perBig:143},{g:"300g",price:17.02,perBig:143}
   ]},
-  { grp:"銅版紙", name:"美雪環保超雪銅", grades:[ // 長瑩
+  { v:"長瑩國際", grp:"銅版紙", name:"美雪環保超雪銅", t:"美雪環保超雪銅，霧面銅版", d:0, f:"C", grades:[ // 長瑩
     {g:"150g",price:11.2,perBig:143},{g:"170g",price:12.7,perBig:143},{g:"200g",price:15.4,perBig:143},{g:"250g",price:19.2,perBig:143},{g:"300g",price:23,perBig:143}
   ]},
-  { grp:"銅版紙", name:"美雪環保超特銅", grades:[ // 長瑩
+  { v:"長瑩國際", grp:"銅版紙", name:"美雪環保超特銅", t:"美雪環保超特銅，亮面銅版", d:0, f:"C", grades:[ // 長瑩
     {g:"300g",price:23,perBig:143}
   ]},
-  { grp:"銅版紙", name:"韓國哥倫布特銅／雪銅", grades:[ // 峻揚
+  { v:"峻揚紙業", grp:"銅版紙", name:"韓國哥倫布特銅／雪銅", t:"韓國哥倫布特銅/雪銅", d:0, f:"C", grades:[ // 峻揚
     {g:"120g",price:8,perBig:143},{g:"150g",price:10,perBig:143},{g:"180g",price:12,perBig:143},{g:"200g",price:13.2,perBig:143},{g:"250g",price:16.8,perBig:143},{g:"300g",price:20,perBig:143}
   ]},
-  { grp:"銅版紙", name:"日本雙面鏡銅", grades:[ // 峻揚
+  { v:"峻揚紙業", grp:"銅版紙", name:"日本雙面鏡銅", t:"日本雙面鏡銅，鏡面高光", d:0, f:"C", grades:[ // 峻揚
     {g:"192g",price:50,perBig:143}
   ]},
-  { grp:"銅版紙", name:"歐洲象牙超雪銅", grades:[ // 峻揚
+  { v:"峻揚紙業", grp:"銅版紙", name:"歐洲象牙超雪銅", t:"歐洲象牙超雪銅", d:0, f:"C", grades:[ // 峻揚
     {g:"135g",price:18.4,perBig:143},{g:"170g",price:23,perBig:143},{g:"250g",price:34,perBig:143},{g:"300g",price:32,perBig:110}
   ]},
-  { grp:"銅版紙", name:"IT皇家超特", grades:[ // 大亞
+  { v:"大亞紙業", grp:"銅版紙", name:"IT皇家超特", t:"IT 皇家超特，亮面銅版", d:0, f:"C", grades:[ // 大亞
     {g:"150g",price:11.2,perBig:143},{g:"170g",price:12.7,perBig:143},{g:"200g",price:15,perBig:143},{g:"250g",price:18.8,perBig:143},{g:"300g",price:14.8,perBig:90}
   ]},
-  { grp:"銅版紙", name:"IT皇家超雪", grades:[ // 大亞
+  { v:"大亞紙業", grp:"銅版紙", name:"IT皇家超雪", t:"IT 皇家超雪，霧面銅版", d:0, f:"C", grades:[ // 大亞
     {g:"150g",price:11.2,perBig:143},{g:"170g",price:12.7,perBig:143},{g:"200g",price:15,perBig:143},{g:"250g",price:13.1,perBig:90},{g:"300g",price:22.3,perBig:143}
   ]},
-  { grp:"銅版紙", name:"環保超特", grades:[ // 大亞
+  { v:"大亞紙業", grp:"銅版紙", name:"環保超特", t:"環保超特，亮面銅版", d:0, f:"C", grades:[ // 大亞
     {g:"105g",price:7.2,perBig:143},{g:"128g",price:8.8,perBig:143},{g:"157g",price:10.8,perBig:143}
   ]},
-  { grp:"銅版紙", name:"環保超雪", grades:[ // 大亞
+  { v:"大亞紙業", grp:"銅版紙", name:"環保超雪", t:"環保超雪，霧面銅版", d:0, f:"C", grades:[ // 大亞
     {g:"105g",price:7.2,perBig:143},{g:"128g",price:8.8,perBig:143},{g:"157g",price:10.8,perBig:143}
   ]},
-  { grp:"銅版紙", name:"亮彩特銅", grades:[ // 大亞
+  { v:"大亞紙業", grp:"銅版紙", name:"亮彩特銅", t:"亮彩特銅，亮面銅版", d:0, f:"C", grades:[ // 大亞
     {g:"150g",price:5.64,perBig:90},{g:"170g",price:9.02,perBig:143},{g:"200g",price:7.22,perBig:90},{g:"250g",price:9.02,perBig:90}
   ]},
-  { grp:"銅版紙", name:"亮彩雪銅", grades:[ // 大亞
+  { v:"大亞紙業", grp:"銅版紙", name:"亮彩雪銅", t:"亮彩雪銅，霧面銅版", d:0, f:"C", grades:[ // 大亞
     {g:"200g",price:11.02,perBig:143},{g:"250g",price:9.7,perBig:90},{g:"300g",price:16.5,perBig:143}
   ]},
-  { grp:"銅版紙", name:"霧面特雪", grades:[ // 大亞
+  { v:"大亞紙業", grp:"銅版紙", name:"霧面特雪", t:"霧面特雪，霧面銅版", d:0, f:"C", grades:[ // 大亞
     {g:"105g",price:7.2,perBig:143},{g:"128g",price:8.8,perBig:143},{g:"157g",price:10.8,perBig:143},{g:"190g",price:16.4,perBig:143},{g:"230g",price:19.8,perBig:143},{g:"260g",price:22.4,perBig:143}
   ]},
-  { grp:"銅版紙", name:"日本銅西", grades:[ // 大亞
+  { v:"大亞紙業", grp:"銅版紙", name:"日本銅西", t:"日本銅西，單面塗佈白卡", d:0, f:"C", grades:[ // 大亞
     {g:"190g",price:13,perBig:143},{g:"210g",price:14.4,perBig:143},{g:"230g",price:15.8,perBig:143},{g:"260g",price:17.8,perBig:143},{g:"310g",price:21.2,perBig:143},{g:"360g",price:24.8,perBig:143},{g:"420g",price:28.8,perBig:143}
   ]},
-  { grp:"銅版紙", name:"萊卡超特", grades:[ // 聯美
+  { v:"聯美紙業", grp:"銅版紙", name:"萊卡超特", t:"萊卡超特，亮面銅版", d:0, f:"C", grades:[ // 聯美
     {g:"115g",price:5.7,perBig:90},{g:"130g",price:10.1,perBig:143},{g:"150g",price:16,perBig:143},{g:"170g",price:18.1,perBig:143},{g:"200g",price:14,perBig:90},{g:"250g",price:18.7,perBig:90},{g:"300g",price:31.9,perBig:143},{g:"350g",price:40.9,perBig:143},{g:"400g",price:47.1,perBig:143}
   ]},
-  { grp:"銅版紙", name:"萊卡亮雪", grades:[ // 聯美
+  { v:"聯美紙業", grp:"銅版紙", name:"萊卡亮雪", t:"萊卡亮雪，銅版", d:0, f:"C", grades:[ // 聯美
     {g:"100g",price:7.5,perBig:143},{g:"115g",price:5.7,perBig:90},{g:"135g",price:9.6,perBig:90},{g:"150g",price:16,perBig:143},{g:"170g",price:18.1,perBig:143},{g:"200g",price:21.4,perBig:143},{g:"250g",price:26.9,perBig:143},{g:"300g",price:31.9,perBig:143}
   ]},
-  { grp:"銅版紙", name:"萊卡超白超雪銅", grades:[ // 聯美
+  { v:"聯美紙業", grp:"銅版紙", name:"萊卡超白超雪銅", t:"萊卡超白超雪銅", d:0, f:"C", grades:[ // 聯美
     {g:"150g",price:18.7,perBig:143},{g:"170g",price:21.1,perBig:143},{g:"200g",price:24.8,perBig:143},{g:"250g",price:30.9,perBig:143},{g:"300g",price:37.3,perBig:143},{g:"350g",price:44,perBig:143}
   ]},
-  { grp:"描圖紙", name:"義大利描圖紙", grades:[ // 長瑩
+  { v:"長瑩國際", grp:"描圖紙", name:"義大利描圖紙", t:"義大利描圖紙，半透明", d:0, f:"T", grades:[ // 長瑩
     {g:"73g",price:29,perBig:143},{g:"90g",price:35,perBig:143},{g:"112g",price:44,perBig:143},{g:"145g",price:58,perBig:143},{g:"180g",price:78,perBig:143}
   ]},
-  { grp:"描圖紙", name:"描圖紙", grades:[ // 峻揚
+  { v:"峻揚紙業", grp:"描圖紙", name:"描圖紙", t:"描圖紙，半透明", d:0, f:"T", grades:[ // 峻揚
     {g:"70g",price:20,perBig:143},{g:"90g",price:25,perBig:143},{g:"110g",price:30,perBig:143},{g:"140g",price:42,perBig:143},{g:"180g",price:57,perBig:143},{g:"230g",price:110,perBig:143}
   ]},
-  { grp:"描圖紙", name:"彩色描圖紙（黑）", grades:[ // 峻揚
+  { v:"峻揚紙業", grp:"描圖紙", name:"彩色描圖紙（黑）", t:"黑色描圖紙，半透明", d:0, f:"T", grades:[ // 峻揚
     {g:"90g",price:80,perBig:110}
   ]},
-  { grp:"描圖紙", name:"美國描圖紙", grades:[ // 聯美
+  { v:"聯美紙業", grp:"描圖紙", name:"美國描圖紙", t:"美國描圖紙，半透明", d:0, f:"T", grades:[ // 聯美
     {g:"64g",price:16,perBig:81}
   ]},
-  { grp:"和紙", name:"日本雲龍和紙", grades:[ // 長瑩
+  { v:"長瑩國際", grp:"和紙", name:"日本雲龍和紙", t:"日本雲龍和紙，長纖維雲紋、輕薄", d:3, f:"W", grades:[ // 長瑩
     {g:"75g",price:76.19,perBig:143},{g:"240g",price:133.33,perBig:143}
   ]},
-  { grp:"和紙", name:"和風紙", grades:[ // 峻揚
+  { v:"峻揚紙業", grp:"和紙", name:"和風紙", t:"和風紙，和紙纖維感", d:2, f:"W", grades:[ // 峻揚
     {g:"70g",price:45,perBig:143},{g:"90g",price:80,perBig:143},{g:"105g",price:65,perBig:143},{g:"135g",price:80,perBig:143}
   ]},
-  { grp:"和紙", name:"和風之花彩", grades:[ // 峻揚
+  { v:"峻揚紙業", grp:"和紙", name:"和風之花彩", t:"和風之花彩，含花瓣纖維", d:2, f:"W", grades:[ // 峻揚
     {g:"90g",price:100,perBig:80}
   ]},
-  { grp:"和紙", name:"雙面和風卡", grades:[ // 峻揚
+  { v:"峻揚紙業", grp:"和紙", name:"雙面和風卡", t:"雙面和風卡，和紙纖維感", d:2, f:"W", grades:[ // 峻揚
     {g:"200g",price:150,perBig:90}
   ]},
-  { grp:"和紙", name:"鳳羽紙", grades:[ // 峻揚
+  { v:"峻揚紙業", grp:"和紙", name:"鳳羽紙", t:"鳳羽紙，和紙纖維", d:2, f:"W", grades:[ // 峻揚
     {g:"70g",price:70,perBig:143},{g:"90g",price:140,perBig:143}
   ]},
-  { grp:"和紙", name:"彩光紙", grades:[ // 峻揚
+  { v:"峻揚紙業", grp:"和紙", name:"彩光紙", t:"彩光紙，和紙", d:2, f:"W", grades:[ // 峻揚
     {g:"80g",price:120,perBig:143}
   ]},
-  { grp:"和紙", name:"雨音紙", grades:[ // 峻揚
+  { v:"峻揚紙業", grp:"和紙", name:"雨音紙", t:"雨音紙，和紙", d:2, f:"W", grades:[ // 峻揚
     {g:"70g",price:120,perBig:143}
   ]},
-  { grp:"和紙", name:"柳絲紙", grades:[ // 峻揚
+  { v:"峻揚紙業", grp:"和紙", name:"柳絲紙", t:"柳絲紙，柳絲長纖維", d:3, f:"W", grades:[ // 峻揚
     {g:"240g",price:200,perBig:143}
   ]},
-  { grp:"和紙", name:"紅梅紙", grades:[ // 峻揚
+  { v:"峻揚紙業", grp:"和紙", name:"紅梅紙", t:"紅梅紙，和紙", d:2, f:"W", grades:[ // 峻揚
     {g:"95g",price:180,perBig:143}
   ]},
-  { grp:"和紙", name:"雪菊紙", grades:[ // 峻揚
+  { v:"峻揚紙業", grp:"和紙", name:"雪菊紙", t:"雪菊紙，和紙", d:2, f:"W", grades:[ // 峻揚
     {g:"100g",price:130,perBig:143}
   ]},
-  { grp:"和紙", name:"稻禾紙", grades:[ // 峻揚
+  { v:"峻揚紙業", grp:"和紙", name:"稻禾紙", t:"稻禾紙，稻草纖維明顯", d:3, f:"W", grades:[ // 峻揚
     {g:"95g",price:150,perBig:143}
   ]},
-  { grp:"和紙", name:"紅花染紙", grades:[ // 峻揚
+  { v:"峻揚紙業", grp:"和紙", name:"紅花染紙", t:"紅花染紙，和紙", d:2, f:"W", grades:[ // 峻揚
     {g:"90g",price:200,perBig:143}
   ]},
-  { grp:"和紙", name:"高砂紙", grades:[ // 峻揚
+  { v:"峻揚紙業", grp:"和紙", name:"高砂紙", t:"高砂紙，和紙", d:2, f:"W", grades:[ // 峻揚
     {g:"90g",price:60,perBig:90}
   ]},
-  { grp:"和紙", name:"杉皮紙", grades:[ // 峻揚
+  { v:"峻揚紙業", grp:"和紙", name:"杉皮紙", t:"杉皮紙，含杉樹皮、粗獷", d:3, f:"W", grades:[ // 峻揚
     {g:"100g",price:150,perBig:143}
   ]},
-  { grp:"和紙", name:"京都紙", grades:[ // 峻揚
+  { v:"峻揚紙業", grp:"和紙", name:"京都紙", t:"京都紙，和紙", d:2, f:"W", grades:[ // 峻揚
     {g:"150g",price:150,perBig:143}
+  ]},
+  // ===== 鑫天力紙業官網牌價（2026-12-04 全抓 76 款：每克數取最高色號價、令價÷500、刪除線＝停產/舊價不採用、自動選每張名片最省大紙）=====
+  // 正本：營運部/紙張牌價-鑫天利紙業.md；item＝官網 view-product.php?item= 編號
+  { v:"鑫天力紙業", grp:"美術紙", name:"日本里紙", t:"羊絨般溫暖的絨面手感，四季中性色", d:1, f:"", grades:[ // 鑫天力 item=146
+    {g:"116g",price:69,perBig:143},{g:"198g",price:125,perBig:143}
+  ]},
+  { v:"鑫天力紙業", grp:"美術紙", name:"砂感紙", t:"模擬砂岩結晶質地，冷靜、有份量感", d:2, f:"", grades:[ // 鑫天力 item=331
+    {g:"116g",price:70,perBig:143},{g:"198g",price:116,perBig:143}
+  ]},
+  { v:"鑫天力紙業", grp:"美術紙", name:"色彩計劃 Tenko", t:"高級未塗佈彩色紙，100% 木漿手感，全系列 18 色", d:1, f:"", grades:[ // 鑫天力 item=160
+    {g:"110g",price:51,perBig:143},{g:"300g",price:114,perBig:143}
+  ]},
+  { v:"鑫天力紙業", grp:"美術紙", name:"絨綿紙", t:"絨棉般觸感、高蓬鬆，打凸壓痕效果好", d:1, f:"", grades:[ // 鑫天力 item=167
+    {g:"240g",price:110,perBig:143}
+  ]},
+  { v:"鑫天力紙業", grp:"美術紙", name:"雲萱紙", t:"紙質柔軟、自然交叉紋理，古典優雅", d:2, f:"", grades:[ // 鑫天力 item=213
+    {g:"128g",price:50,perBig:143},{g:"186g",price:74,perBig:143}
+  ]},
+  { v:"鑫天力紙業", grp:"美術紙", name:"絨皮紙", t:"義大利絨皮紙，細緻絨面觸感", d:1, f:"", grades:[ // 鑫天力 item=5
+    {g:"120g",price:90,perBig:120},{g:"250g",price:180,perBig:120},{g:"360g",price:260,perBig:120}
+  ]},
+  { v:"鑫天力紙業", grp:"美術紙", name:"鄉村紙（鑫天力）", t:"手工紙般的稻穗纖維紋理，古樸質感", d:2, f:"", grades:[ // 鑫天力 item=31
+    {g:"120g",price:32,perBig:143},{g:"220g",price:59,perBig:143},{g:"300g",price:78,perBig:143}
+  ]},
+  { v:"鑫天力紙業", grp:"美術紙", name:"金碧紙", t:"雙面金屬珠光", d:0, f:"M", grades:[ // 鑫天力 item=94
+    {g:"120g",price:26,perBig:90},{g:"200g",price:35,perBig:90},{g:"285g",price:94,perBig:143}
+  ]},
+  { v:"鑫天力紙業", grp:"美術紙", name:"金碧彩幻", t:"單面珍珠塗層，天然珠光", d:0, f:"M", grades:[ // 鑫天力 item=297
+    {g:"350g",price:55,perBig:143},{g:"400g",price:62,perBig:143}
+  ]},
+  { v:"鑫天力紙業", grp:"美術紙", name:"星幻紙（鑫天力）", t:"光澤亮麗的珠光表面，閃爍奢華感", d:0, f:"M", grades:[ // 鑫天力 item=296
+    {g:"120g",price:34,perBig:143},{g:"150g",price:36,perBig:143},{g:"200g",price:40,perBig:143},{g:"250g",price:46,perBig:143},{g:"290g",price:58,perBig:143}
+  ]},
+  { v:"鑫天力紙業", grp:"美術紙", name:"星光紙", t:"星光閃爍的珠光紙", d:0, f:"M", grades:[ // 鑫天力 item=322
+    {g:"120g",price:44,perBig:143},{g:"240g",price:74,perBig:143}
+  ]},
+  { v:"鑫天力紙業", grp:"美術紙", name:"珍珠卡", t:"珍珠光澤卡，表面不吸墨（印刷需先打樣）", d:0, f:"M", grades:[ // 鑫天力 item=299
+    {g:"250g",price:46,perBig:143},{g:"350g",price:66,perBig:143}
+  ]},
+  { v:"鑫天力紙業", grp:"美術紙", name:"雅斯紙", t:"金屬質感、高級科技感", d:0, f:"M", grades:[ // 鑫天力 item=215
+    {g:"120g",price:46,perBig:143},{g:"250g",price:94,perBig:143},{g:"350g",price:150,perBig:143}
+  ]},
+  { v:"鑫天力紙業", grp:"美術紙", name:"柔美雅", t:"細緻柔和的美術紙", d:1, f:"", grades:[ // 鑫天力 item=313
+    {g:"120g",price:28,perBig:143}
+  ]},
+  { v:"鑫天力紙業", grp:"美術紙", name:"霧霜紙", t:"表面如古代羊皮紙般朦朧的半透明霧面", d:0, f:"T", grades:[ // 鑫天力 item=178
+    {g:"90g",price:50,perBig:110},{g:"110g",price:60,perBig:110},{g:"160g",price:90,perBig:110},{g:"230g",price:126,perBig:110}
+  ]},
+  { v:"鑫天力紙業", grp:"美術紙", name:"格蘭棉紗", t:"半透明霧網薄紙，透明、柔軟、輕盈", d:0, f:"T", grades:[ // 鑫天力 item=194
+    {g:"70g",price:63,perBig:143}
+  ]},
+  { v:"鑫天力紙業", grp:"美術紙", name:"流星羽", t:"東方韻味薄紙，紙面融入彩色短絲纖維", d:1, f:"W", grades:[ // 鑫天力 item=206
+    {g:"75g",price:63,perBig:143}
+  ]},
+  { v:"鑫天力紙業", grp:"美術紙", name:"毛氈紙", t:"毛氈紋理、白度高、挺度極高", d:2, f:"", grades:[ // 鑫天力 item=220
+    {g:"128g",price:46,perBig:110},{g:"200g",price:65,perBig:110},{g:"250g",price:83,perBig:110},{g:"300g",price:98,perBig:110},{g:"350g",price:120,perBig:110}
+  ]},
+  { v:"鑫天力紙業", grp:"美術紙", name:"再生棉紙", t:"含棉花纖維與再生纖維，手感明顯", d:1, f:"", grades:[ // 鑫天力 item=279
+    {g:"120g",price:43,perBig:110},{g:"180g",price:63,perBig:110},{g:"250g",price:92,perBig:110},{g:"360g",price:132,perBig:110}
+  ]},
+  { v:"鑫天力紙業", grp:"美術紙", name:"環保砂皮紙", t:"砂皮紋理，105% 極高白度", d:2, f:"", grades:[ // 鑫天力 item=282
+    {g:"135g",price:30,perBig:143},{g:"180g",price:35,perBig:143},{g:"220g",price:40,perBig:143},{g:"270g",price:50,perBig:143},{g:"350g",price:62,perBig:143}
+  ]},
+  { v:"鑫天力紙業", grp:"美術紙", name:"砂皮紙", t:"砂紙般的粗糙觸感，手摸細膩不刮手", d:2, f:"", grades:[ // 鑫天力 item=294
+    {g:"130g",price:68,perBig:143}
+  ]},
+  { v:"鑫天力紙業", grp:"美術紙", name:"荒目紙", t:"荒目粗紋（Wild 系列），自然手感", d:2, f:"", grades:[ // 鑫天力 item=330
+    {g:"120g",price:30,perBig:143},{g:"150g",price:35,perBig:143},{g:"220g",price:45,perBig:143},{g:"300g",price:60,perBig:143},{g:"360g",price:70,perBig:143}
+  ]},
+  { v:"鑫天力紙業", grp:"美術紙", name:"千草麻紙（馬糞紙）", t:"稻草、麥稈混麻漿製成，土壁般粗糙質樸", d:3, f:"", grades:[ // 鑫天力 item=332
+    {g:"120g",price:55,perBig:143},{g:"220g",price:76,perBig:143},{g:"320g",price:100,perBig:143}
+  ]},
+  { v:"鑫天力紙業", grp:"美術紙", name:"無痕™ 紙", t:"單面生物基塗層，耐髒耐污防水潑（可替代上膜）", d:1, f:"C", grades:[ // 鑫天力 item=289
+    {g:"125g",price:26,perBig:143},{g:"250g",price:38,perBig:143},{g:"300g",price:50,perBig:143},{g:"350g",price:60,perBig:143}
+  ]},
+  { v:"鑫天力紙業", grp:"美術紙", name:"畫布紙", t:"竹尾 Tant 雙面壓紋（畫布紋），柔和半透感", d:2, f:"", grades:[ // 鑫天力 item=305
+    {g:"116g",price:56,perBig:143}
+  ]},
+  { v:"鑫天力紙業", grp:"美術紙", name:"緞帶紙", t:"竹尾 Tant 雙面壓紋（緞帶紋）", d:2, f:"", grades:[ // 鑫天力 item=307
+    {g:"116g",price:56,perBig:143}
+  ]},
+  { v:"鑫天力紙業", grp:"美術紙", name:"京莎紙", t:"竹尾 Tant 雙面壓紋（京莎紋）", d:2, f:"", grades:[ // 鑫天力 item=308
+    {g:"116g",price:56,perBig:143}
+  ]},
+  { v:"鑫天力紙業", grp:"美術紙", name:"沙岩紙", t:"竹尾 Tant 雙面壓紋（沙岩紋）", d:2, f:"", grades:[ // 鑫天力 item=309
+    {g:"116g",price:56,perBig:143}
+  ]},
+  { v:"鑫天力紙業", grp:"美術紙", name:"竹花紙", t:"竹尾 Tant 雙面壓紋（竹花紋）", d:2, f:"", grades:[ // 鑫天力 item=310
+    {g:"116g",price:56,perBig:143}
+  ]},
+  { v:"鑫天力紙業", grp:"美術紙", name:"漣漪紙", t:"竹尾 Tant 雙面壓紋（漣漪紋）", d:2, f:"", grades:[ // 鑫天力 item=311
+    {g:"116g",price:56,perBig:143}
+  ]},
+  { v:"鑫天力紙業", grp:"美術紙", name:"岩革紙", t:"Leathac 皮革壓紋", d:2, f:"", grades:[ // 鑫天力 item=306
+    {g:"116g",price:49,perBig:143}
+  ]},
+  { v:"鑫天力紙業", grp:"美術紙", name:"雲紋紙", t:"雲紋壓紋（110g 薄紙，多用於裱貼）", d:2, f:"", grades:[ // 鑫天力 item=16
+    {g:"110g",price:30,perBig:143}
+  ]},
+  { v:"鑫天力紙業", grp:"美術紙", name:"雲彩紙", t:"雲彩紋（110g 薄紙，多用於裱貼）", d:1, f:"", grades:[ // 鑫天力 item=210
+    {g:"110g",price:30,perBig:143}
+  ]},
+  { v:"鑫天力紙業", grp:"美術紙", name:"浮雕紙", t:"浮雕壓紋，微凸不規則觸感（多用於裱貼）", d:2, f:"", grades:[ // 鑫天力 item=211
+    {g:"110g",price:30,perBig:143}
+  ]},
+  { v:"鑫天力紙業", grp:"美術紙", name:"皺紋紙", t:"皺褶紋理（110g 薄紙，多用於裱貼）", d:3, f:"", grades:[ // 鑫天力 item=21
+    {g:"110g",price:38,perBig:143}
+  ]},
+  { v:"鑫天力紙業", grp:"美術紙", name:"月光星鑽", t:"鑽紋隨光源變換閃爍（多用於裱貼）", d:2, f:"M", grades:[ // 鑫天力 item=34
+    {g:"120g",price:40,perBig:143}
+  ]},
+  { v:"鑫天力紙業", grp:"美術紙", name:"圓盾充皮紙", t:"仿皮革壓紋充皮紙（多用於裱貼）", d:2, f:"", grades:[ // 鑫天力 item=36
+    {g:"120g",price:39,perBig:143}
+  ]},
+  { v:"鑫天力紙業", grp:"美術紙", name:"貝絲特", t:"粗獷紋路、長纖韌度佳，20 色（多用於裱貼）", d:3, f:"", grades:[ // 鑫天力 item=65
+    {g:"110g",price:39,perBig:143}
+  ]},
+  { v:"鑫天力紙業", grp:"美術紙", name:"菱格紋", t:"菱格壓紋（多用於裱貼）", d:2, f:"", grades:[ // 鑫天力 item=66
+    {g:"110g",price:39,perBig:143}
+  ]},
+  { v:"鑫天力紙業", grp:"美術紙", name:"時尚風格", t:"花紋壓紋（多用於裱貼）", d:2, f:"", grades:[ // 鑫天力 item=67
+    {g:"120g",price:40,perBig:143}
+  ]},
+  { v:"鑫天力紙業", grp:"美術紙", name:"晶彩紙", t:"珍珠般華麗光澤，留白處最能展現珠光", d:0, f:"M", grades:[ // 鑫天力 item=315
+    {g:"120g",price:38,perBig:143}
+  ]},
+  { v:"鑫天力紙業", grp:"文化／印書用紙", name:"美雪象牙紙", t:"象牙紙，白淨平滑、挺度佳", d:0, f:"", grades:[ // 鑫天力 item=10
+    {g:"90g",price:15,perBig:143},{g:"120g",price:20,perBig:143},{g:"150g",price:24,perBig:143},{g:"200g",price:30,perBig:143},{g:"230g",price:36,perBig:143},{g:"270g",price:44,perBig:143},{g:"300g",price:50,perBig:143},{g:"360g",price:55,perBig:143},{g:"420g",price:64,perBig:143}
+  ]},
+  { v:"鑫天力紙業", grp:"文化／印書用紙", name:"萊妮紙（鑫天力）", t:"十字細紋（萊妮紋），經典專業", d:1, f:"", grades:[ // 鑫天力 item=41
+    {g:"90g",price:16,perBig:143},{g:"120g",price:15,perBig:90},{g:"150g",price:18,perBig:90},{g:"180g",price:32,perBig:143},{g:"240g",price:38,perBig:143},{g:"270g",price:42,perBig:143},{g:"300g",price:48,perBig:143},{g:"360g",price:56,perBig:143}
+  ]},
+  { v:"鑫天力紙業", grp:"文化／印書用紙", name:"水彩紙", t:"原生纖維手感的水彩紋，質地硬挺", d:2, f:"", grades:[ // 鑫天力 item=159
+    {g:"120g",price:15,perBig:90},{g:"150g",price:18,perBig:90},{g:"180g",price:32,perBig:143},{g:"240g",price:38,perBig:143},{g:"270g",price:42,perBig:143},{g:"300g",price:48,perBig:143},{g:"360g",price:56,perBig:143}
+  ]},
+  { v:"鑫天力紙業", grp:"文化／印書用紙", name:"粉紙", t:"粉面手感特殊塗層，印刷色彩好", d:0, f:"C", grades:[ // 鑫天力 item=84
+    {g:"120g",price:18,perBig:143},{g:"150g",price:23,perBig:143},{g:"200g",price:30,perBig:143},{g:"250g",price:37,perBig:143}
+  ]},
+  { v:"鑫天力紙業", grp:"文化／印書用紙", name:"薩米紙", t:"輕塗紙，紙基扎實、印後油墨有光澤", d:0, f:"C", grades:[ // 鑫天力 item=85
+    {g:"100g",price:14,perBig:143},{g:"120g",price:17,perBig:143},{g:"140g",price:20,perBig:143},{g:"170g",price:23,perBig:143},{g:"200g",price:27,perBig:143},{g:"240g",price:33,perBig:143},{g:"290g",price:41,perBig:143}
+  ]},
+  { v:"鑫天力紙業", grp:"文化／印書用紙", name:"透和工紙", t:"正面光滑好印、背面粗糙纖維感", d:1, f:"", grades:[ // 鑫天力 item=318
+    {g:"60g",price:17,perBig:143},{g:"80g",price:25,perBig:143},{g:"100g",price:30,perBig:143},{g:"120g",price:35,perBig:143}
+  ]},
+  { v:"鑫天力紙業", grp:"文化／印書用紙", name:"古藏紙", t:"書寫用紙，適合筆記本、票券", d:0, f:"", grades:[ // 鑫天力 item=303
+    {g:"85g",price:20,perBig:110},{g:"100g",price:28,perBig:110}
+  ]},
+  { v:"鑫天力紙業", grp:"文化／印書用紙", name:"文庫紙", t:"柔軟的白色書寫內頁紙（官網註：以當下價格為主）", d:0, f:"", grades:[ // 鑫天力 item=328
+    {g:"75g",price:9.6,perBig:143},{g:"85g",price:11.12,perBig:143},{g:"105g",price:14.4,perBig:143}
+  ]},
+  { v:"鑫天力紙業", grp:"卡紙／厚卡", name:"極卡（金貝）", t:"美術級透心黑卡，黑度濃且均勻", d:0, f:"", grades:[ // 鑫天力 item=301,205
+    {g:"120g",price:24,perBig:143},{g:"200g",price:35,perBig:143},{g:"240g",price:43,perBig:143},{g:"360g",price:65,perBig:143},{g:"480g",price:82,perBig:143}
+  ]},
+  { v:"鑫天力紙業", grp:"卡紙／厚卡", name:"紅卡（金貝）", t:"金貝系列透心色卡（紅）", d:0, f:"", grades:[ // 鑫天力 item=300,196
+    {g:"120g",price:24,perBig:143},{g:"180g",price:35,perBig:143},{g:"240g",price:43,perBig:143},{g:"360g",price:65,perBig:143}
+  ]},
+  { v:"鑫天力紙業", grp:"卡紙／厚卡", name:"檀棕紙（金貝）", t:"金貝系列透心色卡（檀棕）", d:0, f:"", grades:[ // 鑫天力 item=312
+    {g:"120g",price:24,perBig:143},{g:"180g",price:35,perBig:143},{g:"240g",price:43,perBig:143},{g:"360g",price:65,perBig:143}
+  ]},
+  { v:"鑫天力紙業", grp:"卡紙／厚卡", name:"厚森黑卡 EcoBlack", t:"再生黑卡，紙質細膩，適合燙金", d:0, f:"", grades:[ // 鑫天力 item=290
+    {g:"110g",price:22,perBig:143},{g:"250g",price:38,perBig:143},{g:"300g",price:46,perBig:143},{g:"350g",price:54,perBig:143},{g:"400g",price:62,perBig:143},{g:"450g",price:70,perBig:143},{g:"700g",price:110,perBig:143}
+  ]},
+  { v:"鑫天力紙業", grp:"卡紙／厚卡", name:"川映白卡", t:"塗佈美術白卡，白度 97%，色彩還原佳", d:0, f:"C", grades:[ // 鑫天力 item=324
+    {g:"270g",price:43,perBig:143},{g:"330g",price:53,perBig:143},{g:"390g",price:63,perBig:143}
+  ]},
+  { v:"鑫天力紙業", grp:"卡紙／厚卡", name:"天香卡", t:"單面微塗藝術卡，手感溫潤蓬鬆", d:0, f:"C", grades:[ // 鑫天力 item=226
+    {g:"180g",price:57,perBig:143},{g:"240g",price:75,perBig:143},{g:"280g",price:86,perBig:143},{g:"310g",price:95,perBig:143},{g:"350g",price:108,perBig:143}
+  ]},
+  { v:"鑫天力紙業", grp:"卡紙／厚卡", name:"環保減量厚感紙", t:"未漂白、高挺度耐折（270g 有 350g 的挺度）", d:1, f:"", grades:[ // 鑫天力 item=224
+    {g:"170g",price:28,perBig:143},{g:"240g",price:30,perBig:143},{g:"270g",price:40,perBig:143}
+  ]},
+  { v:"鑫天力紙業", grp:"卡紙／厚卡", name:"松賀卡 Ns Ball", t:"新聞紙回收再生灰卡，高挺度、紙面乾淨", d:0, f:"", grades:[ // 鑫天力 item=204
+    {g:"350g",price:44,perBig:143},{g:"450g",price:55,perBig:143},{g:"550g",price:66,perBig:143},{g:"650g",price:78,perBig:143},{g:"750g",price:90,perBig:143},{g:"850g",price:110,perBig:143},{g:"950g",price:120,perBig:143}
+  ]},
+  { v:"鑫天力紙業", grp:"卡紙／厚卡", name:"典藏卡", t:"無漂白原木漿厚卡（最厚 2mm）", d:0, f:"", grades:[ // 鑫天力 item=302
+    {g:"350g",price:44,perBig:143},{g:"700g",price:88,perBig:143},{g:"1400g",price:180,perBig:143}
+  ]},
+  { v:"鑫天力紙業", grp:"卡紙／厚卡", name:"樹纖紙", t:"樹纖厚紙板，適合吊牌、杯墊", d:1, f:"", grades:[ // 鑫天力 item=298,122,317
+    {g:"340g",price:74,perBig:143},{g:"450g",price:110,perBig:143}
+  ]},
+  { v:"鑫天力紙業", grp:"環保／再生紙", name:"月石紙 MS", t:"日本 100% 再生卡紙，石紋質感（批次間略有色差）", d:1, f:"", grades:[ // 鑫天力 item=145
+    {g:"230g",price:50,perBig:143},{g:"270g",price:60,perBig:143},{g:"310g",price:70,perBig:143},{g:"350g",price:80,perBig:143}
+  ]},
+  { v:"鑫天力紙業", grp:"環保／再生紙", name:"八番卡 EA", t:"日本 100% 再生卡紙（批次間略有色差）", d:1, f:"", grades:[ // 鑫天力 item=149
+    {g:"230g",price:50,perBig:143},{g:"270g",price:60,perBig:143},{g:"310g",price:70,perBig:143},{g:"350g",price:80,perBig:143}
+  ]},
+  { v:"鑫天力紙業", grp:"環保／再生紙", name:"樂陶紙 Clay", t:"日本 100% 再生卡紙，陶土般質樸（批次間略有色差）", d:1, f:"", grades:[ // 鑫天力 item=161
+    {g:"270g",price:60,perBig:143},{g:"310g",price:70,perBig:143},{g:"350g",price:80,perBig:143}
+  ]},
+  { v:"鑫天力紙業", grp:"環保／再生紙", name:"日石紙 Silver wall", t:"日本 100% 再生紙，帶紫調的灰色（批次間略有色差）", d:1, f:"", grades:[ // 鑫天力 item=162
+    {g:"230g",price:50,perBig:143},{g:"270g",price:60,perBig:143},{g:"310g",price:70,perBig:143},{g:"350g",price:80,perBig:143}
+  ]},
+  { v:"鑫天力紙業", grp:"環保／再生紙", name:"三賀杉（炭／銅／石黃）", t:"日本再生卡紙，正反兩面不同色（批次間略有色差）", d:1, f:"", grades:[ // 鑫天力 item=201,202,203
+    {g:"270g",price:70,perBig:143},{g:"310g",price:80,perBig:143},{g:"350g",price:90,perBig:143}
+  ]},
+  { v:"鑫天力紙業", grp:"環保／再生紙", name:"再生新白 RW", t:"牛奶盒長纖維再生紙板，白色", d:1, f:"", grades:[ // 鑫天力 item=198
+    {g:"350g",price:80,perBig:143}
+  ]},
+  { v:"鑫天力紙業", grp:"環保／再生紙", name:"再生雲棕 GB", t:"正面奶泡白、背面咖啡棕的再生紙板", d:1, f:"", grades:[ // 鑫天力 item=199
+    {g:"350g",price:80,perBig:143}
+  ]},
+  { v:"鑫天力紙業", grp:"環保／再生紙", name:"再生碎彩 GA", t:"清酒紙盒再生紙板，背面可見再生紙漿紋理", d:1, f:"", grades:[ // 鑫天力 item=200
+    {g:"380g",price:80,perBig:143}
+  ]},
+  { v:"鑫天力紙業", grp:"環保／再生紙", name:"大和田 Field", t:"混入球場草皮的再生紙板", d:1, f:"", grades:[ // 鑫天力 item=277
+    {g:"270g",price:70,perBig:143},{g:"350g",price:90,perBig:143}
+  ]},
+  { v:"鑫天力紙業", grp:"環保／再生紙", name:"植纖紙 RG", t:"再生長纖維＋植物農廢細粒，奶油色", d:1, f:"", grades:[ // 鑫天力 item=278
+    {g:"350g",price:80,perBig:143},{g:"400g",price:90,perBig:143}
+  ]},
+  { v:"鑫天力紙業", grp:"環保／再生紙", name:"海苔卡", t:"中層混竹炭粉的再生紙板，可除臭", d:1, f:"", grades:[ // 鑫天力 item=295
+    {g:"310g",price:72,perBig:143},{g:"350g",price:76,perBig:143},{g:"400g",price:86,perBig:143},{g:"450g",price:96,perBig:143},{g:"500g",price:110,perBig:143},{g:"600g",price:130,perBig:143}
+  ]},
+  { v:"鑫天力紙業", grp:"環保／再生紙", name:"再生雪板 SB", t:"730g／1mm 白色再生紙板，堅固耐用", d:0, f:"", grades:[ // 鑫天力 item=286
+    {g:"730g",price:148,perBig:143}
+  ]},
+  { v:"鑫天力紙業", grp:"環保／再生紙", name:"灰芯 Refibre™", t:"100% 再生灰芯紙板，經濟環保", d:0, f:"", grades:[ // 鑫天力 item=287
+    {g:"350g",price:30,perBig:143},{g:"400g",price:36,perBig:143}
+  ]},
+  { v:"鑫天力紙業", grp:"環保／再生紙", name:"木芯 Refibre™", t:"一面灰、一面牛皮色的再生紙板", d:0, f:"", grades:[ // 鑫天力 item=288
+    {g:"380g",price:35,perBig:143}
+  ]},
+  { v:"鑫天力紙業", grp:"描圖紙", name:"英國描圖紙", t:"半透明描圖紙", d:0, f:"T", grades:[ // 鑫天力 item=238
+    {g:"70g",price:25,perBig:143},{g:"95g",price:29,perBig:143},{g:"110g",price:37,perBig:143},{g:"135g",price:48,perBig:143},{g:"180g",price:65,perBig:143},{g:"230g",price:100,perBig:143}
+  ]},
+  { v:"鑫天力紙業", grp:"和紙", name:"汎紙苑 奉書紙", t:"日本和紙，自然柔和質感", d:1, f:"W", grades:[ // 鑫天力 item=292
+    {g:"75g",price:28,perBig:143},{g:"105g",price:38,perBig:143}
+  ]},
+  { v:"鑫天力紙業", grp:"和紙", name:"抗菌和紙", t:"日本和紙（ZEO MIRAI），抗菌除臭", d:1, f:"W", grades:[ // 鑫天力 item=293,234
+    {g:"50g",price:52,perBig:90},{g:"80g",price:70,perBig:90}
   ]}
 ];
 
