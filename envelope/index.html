@@ -596,10 +596,10 @@ section[id]{ scroll-margin-top:76px }
                  download 屬性才是客人存下來看到的中文檔名。兩支刀模由 applyDieBox() 換。 -->
             <a id="dieDl" href="files/hongbao-die-round.ai" download="喜成紅包袋刀模-圓口直式.ai"
                class="inline-block mt-3 text-[12.5px] text-gold-light border border-ink-4 hover:border-gold-dim rounded-full px-3.5 py-1.5">
-              ⬇ 下載這支刀模檔（<span id="dieDlName">.ai</span>，約 1.2 MB）
+              ⬇ 下載刀模檔（<span id="dieDlName">.ai</span>）
             </a>
             <p class="text-[11.5px] text-[#6E6558] mt-1.5 leading-5">
-              給您的設計師出稿用：直接在刀模線上面排圖，完稿再把刀模線那層關掉或刪掉就好。
+              Illustrator 檔，約 1.2 MB。給您的設計師出稿用：直接在刀模線上面排圖，完稿再把刀模線那層關掉或刪掉就好。
             </p>
           </div>
         </div>
@@ -952,7 +952,8 @@ section[id]{ scroll-margin-top:76px }
 
 <!-- 作品放大檢視（lightbox）；內容由 lbOpen() 填，關掉時清空順便把影片停掉 -->
 <div id="lbox" class="hidden fixed inset-0 z-[95]" role="dialog" aria-modal="true" aria-label="作品放大檢視">
-  <div class="absolute inset-0 bg-black/92" data-lb-close></div>
+  <!-- ⚠️ 底色寫 inline：Tailwind CDN 不吃 /92、/97 這種透明度（會整個變透明，背後頁面會透出來，2026-12-07 踩過） -->
+  <div class="absolute inset-0" style="background:#0B0A08" data-lb-close></div>
   <div class="relative h-full flex flex-col">
     <div class="flex items-center justify-between gap-3 px-4 sm:px-6 py-3">
       <span id="lbTitle" class="text-[14px] sm:text-[15px] font-bold text-gold-light truncate"></span>
@@ -966,6 +967,9 @@ section[id]{ scroll-margin-top:76px }
     </div>
     <div class="px-4 sm:px-6 py-3 text-center text-[12.5px] text-[#8F8674]">
       <span id="lbSpec"></span><span id="lbCount" class="ml-2 text-[#6E6558]"></span>
+      <span class="block sm:inline sm:ml-2 mt-1 sm:mt-0 text-[#6E6558]">
+        <span class="sm:hidden">兩指撥開可以再放大</span><span class="hidden sm:inline">← → 換張，Esc 關閉</span>
+      </span>
     </div>
   </div>
 </div>
@@ -1053,7 +1057,8 @@ section[id]{ scroll-margin-top:76px }
 </footer>
 
 <!-- 手機固定底欄 -->
-<div class="sm:hidden fixed bottom-0 inset-x-0 z-40 bg-ink-2/97 backdrop-blur border-t border-ink-3 px-3 py-2.5 flex items-center gap-3">
+<!-- ⚠️ 底色寫 inline：原本的 bg-ink-2/97 Tailwind CDN 沒產出來，這條手機價格列一直是透明的（2026-12-07 修） -->
+<div class="sm:hidden fixed bottom-0 inset-x-0 z-40 backdrop-blur border-t border-ink-3 px-3 py-2.5 flex items-center gap-3" style="background:rgba(27,24,19,.97)">
   <div class="min-w-0">
     <span class="block text-[10px] text-[#8F8674]">目前試算（未稅）</span>
     <span id="barTotal" class="block font-serif font-black text-[18px] text-gold-light leading-tight">NT$ 0</span>
