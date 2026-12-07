@@ -2003,19 +2003,21 @@ function buildPlateList(){
         '尺寸與位置我們收到單之後用官方 LINE 跟您確認；要燙兩色就多加一塊版。'
       : '一個顏色＝一塊版。兩色疊燙、或正反面圖案不同，都要各算一塊版——請分別新增，' +
         '<span class="text-gold-light">尺寸填你圖稿實際要燙多大</span>（該塊版自己的，不要把幾塊版加總）。' +
-        '<br><span id="areaHintLine"></span>';
+        /* 紅包袋的 areaHintLine 2026-12-07 起是空的（老闆要求拿掉）→ 不要再留一個空的 <br> */
+        (S.product === 'hongbao' ? '<span id="areaHintLine"></span>' : '<br><span id="areaHintLine"></span>');
   }
   // 公版：每次重畫都把版的尺寸鎖回 6 × 15，免得從全客製切過來時留著舊數字
   if(isStock()) S.plates.forEach(lockStockPlate);
-  // 把「正常燙印範圍」寫出來，客人才知道什麼情況會跳到滿版那一檔
-  var FA = PRICE.hongbao.foilArea, hint = $('areaHintLine'), m = foilMaxCm();
+  /* ⚠️ 老闆 2026-12-07：**紅包袋這行小字整句拿掉**（原本寫「以你實際圖稿的大小為準…
+       在 6 × 15 公分（90 平方公分）以內算正常面積，超過就跳到滿版那一檔。這款最大可以燙到
+       18 × 24.7 公分」）。計價照舊看 foilArea，填得比刀模還大也照舊會跳提醒，只是不寫出來。
+     春聯那句保留（它的工費看數量級距、不分正常／滿版）。 */
+  var hint = $('areaHintLine'), m = foilMaxCm();
   if(hint){
     var maxTxt = m ? '這款最大可以燙到 <span class="text-gold-light">' + m.w + ' × ' + m.h +
                      ' 公分</span>（' + m.why + '）。' : '';
     hint.innerHTML = S.product === 'hongbao'
-      ? '燙印面積<span class="text-gold-light">以你實際圖稿的大小為準</span>，請直接填長寬；' +
-        '在 ' + FA.label + '（' + FA.cm2 + ' 平方公分）以內算正常面積，超過就跳到滿版那一檔。' + maxTxt
-      // 春聯：工費是看數量級距，不分正常／滿版，所以只講「填實際大小」與上限
+      ? ''
       : '燙印面積<span class="text-gold-light">以你實際圖稿的大小為準</span>，請直接填長寬（製版費看這個面積算）。' + maxTxt;
   }
   var opts = FOILS.map(function(f){ return f });
