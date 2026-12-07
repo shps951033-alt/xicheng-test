@@ -273,6 +273,8 @@
       <div class="field">
         <label class="label" for="artPaper">紙張</label>
         <input id="artSearch" type="text" placeholder="🔍 搜尋紙名或廠商，例如：萊妮、黑卡、恆成、300g" autocomplete="off" style="margin-bottom:10px">
+        <!-- 2026-12-07 老闆：「先是讓客人選紙廠，然後才是選紙廠紙材」→ 兩段式，先紙廠再紙名 -->
+        <select id="artVendor" style="margin-bottom:10px"></select>
         <select id="artPaper"></select>
         <p class="hint" id="artSearchHint"></p>
         <p class="hint">高端美術紙質感，最適合燙金、打凸。</p>
@@ -291,6 +293,7 @@
         </label>
         <div id="mountBack" hidden style="margin-top:12px;display:flex;flex-direction:column;gap:10px">
           <input id="artSearch2" type="text" placeholder="🔍 搜尋背紙紙名" autocomplete="off">
+          <select id="artVendor2"></select>
           <select id="artPaper2"></select>
           <select id="artGrade2"></select>
           <div class="pinfo" id="artInfo2"></div>
@@ -506,6 +509,10 @@
      牌價正本 營運部/紙張牌價-鑫天利紙業.md。與他廠撞名的 星幻紙／萊妮紙／鄉村紙 加註「（鑫天力）」。
      ART_PAPERS 每筆加 v（廠商）欄位；美術紙／背紙下拉改「依廠商分組」（老闆：方便客人選擇），組名附款數；搜尋也比對廠商名。
      ⚠ 營運部/廠商/牌價整合腳本.py 已過時（不產 t/d/f/v 欄位、也不含鑫天力），勿再整段重跑覆蓋，改紙請直接改本檔。
+   - 2026-12-07：紙張選擇改**兩段式**（老闆：「先是讓客人選紙廠，然後才是選紙廠紙材」）。
+     美術紙與裱紙背紙都多一顆「紙廠」下拉（附款數），紙名下拉只出該紙廠的紙；原本的 optgroup 分組取消
+     （一顆下拉塞 463 款太長，手機更難滑）。搜尋框照舊跨紙廠找，找到別家的紙會自動把紙廠切過去。
+     同一個改動也同步到紅包袋春聯下單站（紅包袋春聯/訂購網站/index.html 的 buildArtSelect）。
    ========================================================= */
 const BOXES = [3,5,10,15,20,25,30];                          // 3盒起訂盒數
 const BOXES_25 = [2.5,5,10,15,20,25,30];                     // 2.5盒起訂盒數
@@ -2306,44 +2313,75 @@ const artPaperSel=$("artPaper");
 // 組內順序＝ART_PAPERS 原順序（各廠精選款在前，其餘依紙類）；組名後附款數；option value 仍是 ART_PAPERS 索引
 // q＝搜尋字（空白隔開多個關鍵字，全部要符合；比對紙名＋廠商＋紙類＋克數）；回傳符合的款數
 const VENDOR_ORDER = ["自備紙張","濬宇紙業","恆成紙業","長瑩國際","峻揚紙業","大亞紙業","聯美紙業","鑫天力紙業"];
-function fillArtPaperSelect(sel, q){
+/* ★ 2026-12-07 老闆：「先是讓客人選紙廠，然後才是選紙廠紙材」
+     → 改成兩段式：第一個下拉挑紙廠（附款數），第二個下拉只出那家紙廠的紙。
+       原本的 optgroup 分組作廢（同一顆下拉塞 463 款太長，手機上更難滑）。
+     搜尋框還是跨紙廠找：打字後紙廠下拉只留有符合的廠，並自動跳到第一筆符合的紙。
+   vsel＝紙廠下拉、sel＝紙名下拉、q＝搜尋字（空白隔開多個關鍵字，全部要符合；
+   比對紙名＋廠商＋紙類＋克數）。回傳符合的總款數。 */
+function fillArtPaperSelect(vsel, sel, q){
   const terms=String(q||"").toLowerCase().split(/\s+/).filter(Boolean);
-  const keep=sel.value;
-  sel.innerHTML="";
+  const keep=sel.value, keepV=vsel.value;
   const groups={}; let n=0;
   ART_PAPERS.forEach((p,i)=>{
     const g=p.v||"其他";
     const hay=(p.name+" "+g+" "+(p.grp||"")+" "+p.grades.map(x=>x.g).join(" ")).toLowerCase();
     if(terms.length && !terms.every(t=>hay.includes(t))) return;
-    if(!groups[g]){ groups[g]=document.createElement("optgroup"); groups[g].dataset.v=g; }
-    const o=document.createElement("option");o.value=i;o.textContent=p.name;groups[g].appendChild(o); n++;
+    (groups[g]=groups[g]||[]).push(i); n++;
   });
-  Object.keys(groups).sort((a,b)=>{
+  const vs=Object.keys(groups).sort((a,b)=>{
     const ia=VENDOR_ORDER.indexOf(a), ib=VENDOR_ORDER.indexOf(b);
     return (ia<0?99:ia)-(ib<0?99:ib);
-  }).forEach(g=>{
-    const og=groups[g], c=og.children.length;
-    og.label = g==="自備紙張" ? g : `${g}（${c} 款）`;
-    sel.appendChild(og);
+  });
+  vsel.innerHTML="";
+  vs.forEach(g=>{
+    const o=document.createElement("option");
+    o.value=g; o.textContent = g==="自備紙張" ? g : `${g}（${groups[g].length} 款）`;
+    vsel.appendChild(o);
+  });
+  // 目前這家還在結果裡就留著；不在（搜尋把它篩掉了）就跳到第一家
+  let v = vs.indexOf(keepV)>=0 ? keepV : vs[0];
+  // 目前選的紙若在別家，紙廠下拉要跟著跳過去（搜尋跨紙廠找到別家的紙時會用到）
+  const cur = ART_PAPERS[+keep];
+  if(cur && groups[cur.v||"其他"] && groups[cur.v||"其他"].indexOf(+keep)>=0) v = cur.v||"其他";
+  vsel.value = v;
+  sel.innerHTML="";
+  (groups[v]||[]).forEach(i=>{
+    const o=document.createElement("option");o.value=i;o.textContent=ART_PAPERS[i].name;sel.appendChild(o);
   });
   if(!n){ const o=document.createElement("option");o.disabled=true;o.selected=true;o.textContent="找不到符合的紙，換個關鍵字試試";sel.appendChild(o); }
   else if([...sel.options].some(o=>o.value===keep)) sel.value=keep;
   return n;
 }
 // 搜尋框：輸入時篩選下拉；目前選的紙不在結果裡就自動換成第一筆
-function attachPaperSearch(input, sel, hint){
+function attachPaperSearch(input, vsel, sel, hint){
   const total=ART_PAPERS.length;
   const upd=()=>{
     const before=sel.value;
-    const n=fillArtPaperSelect(sel, input.value);
-    if(hint) hint.textContent = input.value.trim() ? `找到 ${n} 款（共 ${total} 款）` : `共 ${total} 款紙，可直接輸入關鍵字搜尋`;
+    const n=fillArtPaperSelect(vsel, sel, input.value);
+    if(hint) hint.textContent = input.value.trim() ? `找到 ${n} 款（共 ${total} 款）` : `共 ${total} 款紙，先選紙廠再選紙`;
     if(n && sel.value!==before) sel.dispatchEvent(new Event("change"));
   };
   input.addEventListener("input",upd);
-  if(hint) hint.textContent=`共 ${total} 款紙，可直接輸入關鍵字搜尋`;
+  // 換紙廠 → 重填紙名下拉，並自動選那家的第一款
+  vsel.addEventListener("change",()=>{
+    const want=vsel.value;
+    fillArtPaperSelect(vsel, sel, input.value);
+    vsel.value=want;
+    sel.innerHTML="";
+    ART_PAPERS.forEach((p,i)=>{
+      if((p.v||"其他")!==want) return;
+      const terms=String(input.value||"").toLowerCase().split(/\s+/).filter(Boolean);
+      const hay=(p.name+" "+want+" "+(p.grp||"")+" "+p.grades.map(x=>x.g).join(" ")).toLowerCase();
+      if(terms.length && !terms.every(t=>hay.includes(t))) return;
+      const o=document.createElement("option");o.value=i;o.textContent=p.name;sel.appendChild(o);
+    });
+    if(sel.options.length) sel.dispatchEvent(new Event("change"));
+  });
+  if(hint) hint.textContent=`共 ${total} 款紙，先選紙廠再選紙`;
 }
-fillArtPaperSelect(artPaperSel);
-attachPaperSearch($("artSearch"), artPaperSel, $("artSearchHint"));
+fillArtPaperSelect($("artVendor"), artPaperSel);
+attachPaperSearch($("artSearch"), $("artVendor"), artPaperSel, $("artSearchHint"));
 function fillArtGrade(){
   const sel=$("artGrade");sel.innerHTML="";
   ART_PAPERS[state.artPaper].grades.forEach((gr,i)=>{
@@ -2356,8 +2394,8 @@ $("artGrade").addEventListener("change",e=>{state.artGrade=+e.target.value;rende
 
 // 裱紙：第二張紙（背紙）下拉，資料同 ART_PAPERS
 const artPaper2Sel=$("artPaper2");
-fillArtPaperSelect(artPaper2Sel);
-attachPaperSearch($("artSearch2"), artPaper2Sel, null);
+fillArtPaperSelect($("artVendor2"), artPaper2Sel);
+attachPaperSearch($("artSearch2"), $("artVendor2"), artPaper2Sel, null);
 function fillArtGrade2(){
   const sel=$("artGrade2");sel.innerHTML="";
   ART_PAPERS[state.artPaper2].grades.forEach((gr,i)=>{

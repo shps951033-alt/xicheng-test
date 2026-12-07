@@ -533,10 +533,13 @@ section[id]{ scroll-margin-top:76px }
           <!-- 公版：挑款式（一款＝紙材＋蓋型＋尺寸綁好），所以同一個位置換成款式選單 -->
           <select id="stockSel" class="fld hidden"></select>
           <!-- 全客製紅包袋：美術紙選單（老闆 2026-11-18「直接用我們現有放在名片上的紙材選單」）。
-               463 款太多，所以上面給搜尋框、選單按廠商分組；選完紙再選克數。 -->
+               ★ 老闆 2026-12-07：「先是讓客人選紙廠，然後才是選紙廠紙材」
+                 → 兩段式：第一個選單挑紙廠，第二個選單只出那家紙廠的紙，再選克數。
+                 搜尋框還留著，打字時會跨紙廠找（找到的紙會自動把紙廠切過去）。 -->
           <div id="artBox" class="hidden space-y-2">
             <input id="artSearch" class="fld" type="search" autocomplete="off"
                    placeholder="搜尋紙名（例：雅子、剛古、萊妮、黑卡）">
+            <select id="artVendorSel" class="fld"></select>
             <select id="artSel" class="fld"></select>
             <div class="flex gap-2 items-center">
               <select id="artGradeSel" class="fld" style="flex:1 1 0;min-width:0"></select>
@@ -736,6 +739,23 @@ section[id]{ scroll-margin-top:76px }
                 </span>
               </span>
             </label>
+            <!-- 代裝的數量與每袋幾個讓客人自己填（老闆 2026-12-07）。
+                 ⚠️ 不可以塞進上面那個 <label> 裡 —— 在 label 內點輸入框會連帶把勾選取消掉。 -->
+            <div id="oppPackCfg" class="hidden mt-3 pl-6">
+              <div class="flex items-center gap-2 flex-wrap text-[13px] text-[#EDE4D3]">
+                <span>每袋裝</span>
+                <input id="oppPer" type="number" min="1" step="1" inputmode="numeric"
+                  class="w-20 rounded-lg bg-ink-2 border border-ink-3 px-3 py-1.5 text-[14px] text-[#EDE4D3] outline-none focus:border-gold-dim">
+                <span class="text-[#8F8674]">個紅包袋</span>
+                <span class="ml-2">要裝</span>
+                <input id="oppPackQty" type="number" min="0" step="1" inputmode="numeric"
+                  class="w-20 rounded-lg bg-ink-2 border border-ink-3 px-3 py-1.5 text-[14px] text-[#EDE4D3] outline-none focus:border-gold-dim">
+                <span class="text-[#8F8674]">袋</span>
+                <button type="button" id="oppPackAuto"
+                  class="text-[12px] text-gold-light border border-ink-4 hover:border-gold-dim rounded-full px-3 py-1">照袋數自動算</button>
+              </div>
+              <p id="oppPackNote" class="text-[12px] text-[#8F8674] mt-2 leading-5"></p>
+            </div>
           </div>
 
           <!-- AI 生圖／照片轉印刷檔 -->
@@ -1303,7 +1323,13 @@ var PRICE = {
        ‧示意圖只畫正面，虛線框就是正面置中 6 × 15
        ‧工費照舊走 foilLabor 的「正常面積一色 3 元」那檔（90㎠ 剛好＝正常面積，不會跳滿版）
        ⚠️ 這個 500 只給公版用。全客製／自備袋仍照 foilPlate 的 max(250, 面積×4.4999)。 */
-    stockFoil: { plate:500, w:6, h:15, cm2:90, label:'6 × 15 公分' },
+    /* ★★ 2026-12-07 老闆改價：「現成紅包袋的價格費用有更動　燙一色是５元　基本費１２００元」★★
+         ‧工費：燙一色 **每個 5 元**（原本走 foilLabor 的 3 元，公版不再吃那組）
+         ‧**基本費 1,200**：整筆比一次，工費總額不到 1,200 就以 1,200 計（同自備袋的做法）
+         ‧版費 500／塊版**沒有改**（老闆這次只講工費與基本費），別順手改成自備袋的 750
+         ⚠️ 2 色以上老闆還沒給公版的新價 → 暫以 5 × 色數，小字會跟客人說會再確認。
+            自備袋是逐色累加 5/6/6/7/8，那是**自備袋**的算式，不要套到公版。 */
+    stockFoil: { plate:500, labor:5, min:1200, w:6, h:15, cm2:90, label:'6 × 15 公分' },
     /* ★★ 自備袋加工（老闆 2026-12-03 當面給的整組價，取代原本沿用公版那套）★★
          老闆原話：「自備袋加工那邊，加工方式燙金就好。然後燙一塊版板費 750 元，
          一樣僅單面。燙一色 5 元。基本上機費 1200 元。套準 2 色以上每一色加 1 元。」
@@ -1706,6 +1732,9 @@ var S = {
      預設挑「日本雅子 140g」—— 老闆 2026-11-18 一開口就是這支（長瑩的雅子系列）。
      artQuery ＝ 紙名搜尋框的字，只用來篩選單，不影響計價。 */
   artPaper:0, artGrade:0, artQuery:'', artColor:0,
+  /* 目前選的紙廠（老闆 2026-12-07 改成「先選紙廠、再選紙」）。
+     ⚠️ 真正的來源還是 S.artPaper（紙的索引）—— 這個只是選單顯示用，由 buildArtSelect 回填。 */
+  artVendor:'',
   /* 每一塊版：尺寸都是「該塊版自己的」，不是全部加總。
      ★ 老闆 2026-11-18：「燙印面積以客人實際圖稿大小為主，讓客人自行填入燙印的長、寬」
        → 客人填的是 w（寬）× h（長），公分；area 是我們自己乘出來的（不給客人直接填平方公分），
@@ -1720,6 +1749,10 @@ var S = {
   /* 袋子要幾個，由客人自己填（老闆 2026-12-07：「袋子數量讓客人自行輸入數量」）。
      null ＝ 還沒動過，照訂購數量自動算（⌈數量 ÷ 每袋 10 個⌉）；填了數字就以客人填的為準。 */
   oppQty:null,
+  /* 代裝的兩個欄位（老闆 2026-12-07：「代裝那邊也要讓客人可以填數量和幾個放一袋」）。
+     oppPer  ＝ 每袋裝幾個紅包袋（null＝用牌價表的 10 個）。這個會連帶影響上面要幾個袋。
+     packQty ＝ 要代裝幾袋（null＝跟著袋數走）。代裝費就是 每袋 3 元 × 這個數。 */
+  oppPer:null, packQty:null,
   /* 預覽上可拖曳的圖文（老闆 2026-11-18：「示範圖 增加可以隨意滑動擺放位置，
      可以增加 新年快樂／恭禧發財／happy new year 的文字 讓客人自行擺放」）。
      x,y ＝ 在那一面上的相對位置（0～1），跟預覽縮放無關，直接寫進訂單明細給我們排版用。 */
@@ -2004,10 +2037,20 @@ function oppKind(){
 }
 /* 袋數。auto ＝ 照訂購數量裝得完要幾個；實際算錢的是 oppBagsN()，
    客人自己填了就聽他的（老闆 2026-12-07：「袋子數量讓客人自行輸入數量」）。 */
-function oppAuto(){ return Math.ceil(orderQty() / PRICE.opp.per) }
+/* 每袋裝幾個：客人在代裝那邊填了就聽他的，沒填就是牌價表的 10 個（老闆 2026-12-07）。 */
+function oppPerN(){
+  var v = parseInt(S.oppPer, 10);
+  return (isFinite(v) && v > 0) ? v : PRICE.opp.per;
+}
+function oppAuto(){ return Math.ceil(orderQty() / oppPerN()) }
 function oppBagsN(){
   var v = parseInt(S.oppQty, 10);
   return (isFinite(v) && v > 0) ? v : oppAuto();
+}
+/* 要代裝幾袋（老闆 2026-12-07）。沒填就是上面算出來的袋數；代裝費＝每袋 3 元 × 這個數。 */
+function packBagsN(){
+  var v = parseInt(S.packQty, 10);
+  return (isFinite(v) && v >= 0) ? v : oppBagsN();
 }
 /* 自備袋（老闆 2026-11-18）：袋子是客人的，我們沒有紙材成本。
    unit 不設數字、改由 calc() 直接把紙材單價歸零（unit:0 會被 `mat.unit ||` 當成沒給價，
@@ -2301,18 +2344,25 @@ function buildArtSelect(){
   if(noHit) hits = usable.slice();
   if(hits.indexOf(S.artPaper) < 0) S.artPaper = hits[0];
 
-  var groups = [], byGrp = {};
+  /* ★ 兩段式（老闆 2026-12-07：「先是讓客人選紙廠，然後才是選紙廠紙材」）：
+       先把搜尋結果按紙廠分堆 → 第一個選單出紙廠（附款數）、第二個選單只出那家的紙。
+       目前選的紙在哪一家，紙廠選單就跟著跳到那一家（搜尋跨紙廠找到別家的紙時會用到）。 */
+  var vendors = [], byV = {};
   hits.forEach(function(i){
     var g = artGroupOf(ART_PAPERS[i]);
-    if(!byGrp[g]){ byGrp[g] = []; groups.push(g) }
-    byGrp[g].push(i);
+    if(!byV[g]){ byV[g] = []; vendors.push(g) }
+    byV[g].push(i);
   });
-  $('artSel').innerHTML = groups.map(function(g){
-    // 組名後面附款數（名片工具 2026-12-04 的做法），客人一眼看得出哪一家紙多
-    return '<optgroup label="' + esc(g) + '（' + byGrp[g].length + ' 款）">' + byGrp[g].map(function(i){
-      return '<option value="' + i + '"' + (i === S.artPaper ? ' selected' : '') + '>' +
-             esc(ART_PAPERS[i].name) + '</option>';
-    }).join('') + '</optgroup>';
+  var curV = artGroupOf(ART_PAPERS[S.artPaper]);
+  if(vendors.indexOf(curV) < 0){ curV = vendors[0]; S.artPaper = byV[curV][0] }
+  S.artVendor = curV;
+  $('artVendorSel').innerHTML = vendors.map(function(v){
+    return '<option value="' + esc(v) + '"' + (v === curV ? ' selected' : '') + '>' +
+           esc(v) + '（' + byV[v].length + ' 款）</option>';
+  }).join('');
+  $('artSel').innerHTML = byV[curV].map(function(i){
+    return '<option value="' + i + '"' + (i === S.artPaper ? ' selected' : '') + '>' +
+           esc(ART_PAPERS[i].name) + '</option>';
   }).join('');
 
   /* 克數選單：只出克數。
@@ -3232,6 +3282,23 @@ function calc(){
       if(fxb) note += '，含特殊箔材加價';
       if(nb > BF.steps.length) note += '，' + nb + ' 色這個組合的價格我們會再跟您確認';
       if(rawC < BF.min) note += '，數量少，這筆以基本上機費計';
+    } else if(k === 'foil' && isStock()){
+      /* ★ 公版（現成紅包袋）的燙金工費（老闆 2026-12-07 改）：
+           燙一色每個 5 元、基本費 1,200（整筆只比一次，不是每上機一次收一次）。
+         ⚠️ 版費仍是一塊 500（在下面 ④ 版費那段），這裡只算工費。
+         ⚠️ 2 色以上老闆還沒給價，暫以 5 × 色數，小字跟客人說會再確認。 */
+      var SF2 = PRICE.hongbao.stockFoil, ns = S.plates.length;
+      var perS = SF2.labor * ns;
+      // 特殊箔材的加價逐版累加（雷射金／玫瑰金等），跟其他模式同一套
+      var fxs = S.plates.reduce(function(s, p){ return s + (PRICE.foilExtra[p.color] || 0) }, 0);
+      perS += fxs;
+      rawC = qty * perS;
+      u = Math.max(SF2.min, rawC) / qty;
+      note = ns >= 2
+        ? '燙 ' + ns + ' 色' + (S.reg ? '＋套準對位' : '') + '（這個組合的價格我們會再跟您確認）'
+        : '燙一色';
+      if(fxs) note += '，含特殊箔材加價';
+      if(rawC < SF2.min) note += '，數量少，這筆以基本費計';
     } else if(k === 'foil' && PRICE[S.product].foilLabor){
       /* 老闆 2026-10-12 的固定價：正常一色 3／滿版一色 4／2 色以上且套準 10。
          ⚠️ 10 元那檔已含套準，不要再疊套準費；也不要再乘版數（10 元就是整個的價）。 */
@@ -3375,7 +3442,10 @@ function calc(){
                (hasProc('emboss') ? S.embossPlates.length : 0) +
                (hasProc('deboss') ? S.debossPlates.length : 0) +
                (S.diecut ? 1 : 0);
-  var spoilQty = layers * PRICE.spoil.est;
+  /* ★ 公版（現成紅包袋）2026-12-07 老闆：「現成紅包袋那邊明細裡的放損可以刪掉」。
+     公版賣的是現成糊好的成品袋，試機對位的備料我們自己吸收，不跟客人收這筆、明細也不出現。
+     （全客製仍照舊收 —— 那是我們自己買的紙，放損是實際多用掉的紙。） */
+  var spoilQty = isStock() ? 0 : layers * PRICE.spoil.est;
   var spoilCost = spoilQty * paperUnit;
   /* 自備袋：放損這筆我們不收錢（袋子不是我們出的），但客人要多寄備品，
      所以改成一行「不收費、請多寄」的提醒，金額 0。 */
@@ -3430,17 +3500,20 @@ function calc(){
     plateRows.push({
       name:'OPP 透明袋（' + kind.name + '）', sort:80,
       // 小字不寫單價（老闆 2026-11-19）
-      note: oppBags.toLocaleString('en-US') + ' 個袋（每袋最多裝 ' + O.per + ' 個，' +
+      note: oppBags.toLocaleString('en-US') + ' 個袋（每袋裝 ' + oppPerN() + ' 個，' +
             flapCfg().name + '配' + kind.name + '）' +
             (S.oppQty ? '　您指定的數量' : ''),
       v: oppBags * kind.price
     });
     if(S.oppPack){
-      var packN = O.packPer === 'piece' ? qty : oppBags;
+      /* 代裝袋數也讓客人自己填（老闆 2026-12-07），沒填就跟著上面的袋數。
+         packPer:'piece' 那條路老闆說過不是這樣算，留著沒用到，不要自己改。 */
+      var packN = O.packPer === 'piece' ? qty : packBagsN();
       plateRows.push({
         name:'代裝服務', sort:82,
-        note:'我們幫您裝進袋子，共 ' + packN.toLocaleString('en-US') +
-             (O.packPer === 'piece' ? ' 個' : ' 袋'),
+        note:'我們幫您裝進袋子，每袋 ' + oppPerN() + ' 個，共 ' + packN.toLocaleString('en-US') +
+             (O.packPer === 'piece' ? ' 個' : ' 袋') +
+             (S.packQty !== null && S.packQty !== undefined ? '　您指定的袋數' : ''),
         v: packN * O.packFee
       });
     }
@@ -3482,7 +3555,8 @@ function applyOppUI(){
   $('oppNote').innerHTML =
     '紅包袋專用的透明袋，整批送人或轉送時比較挺、也不怕壓到。<br>' +
     '您這個蓋型（' + flapCfg().name + '）配<span class="text-gold-light">' + kind.name + '</span>，' +
-    '每個 ' + kind.price.toFixed(2) + ' 元，一個袋子最多裝 ' + O.per + ' 個紅包袋。';
+    '每個 ' + kind.price.toFixed(2) + ' 元，一個袋子' +
+    (oppPerN() === O.per ? '最多裝 ' + O.per + ' 個紅包袋。' : '照您填的裝 ' + oppPerN() + ' 個紅包袋。');
   /* 袋數的輸入框（老闆 2026-12-07）。正在打字時不要覆寫他輸入的值，不然游標會跳掉。 */
   $('oppQtyWrap').classList.toggle('hidden', !S.opp);
   var qi = $('oppQty');
@@ -3498,6 +3572,21 @@ function applyOppUI(){
       : '');
   $('oppPackWrap').classList.toggle('hidden', !S.opp);
   $('oppChk').checked = !!S.opp;
+  /* 代裝的兩個欄位（老闆 2026-12-07）。同樣：正在打字時不要覆寫。 */
+  $('oppPackCfg').classList.toggle('hidden', !(S.opp && S.oppPack));
+  var pi = $('oppPer'), pq = $('oppPackQty'), packN = packBagsN();
+  if(document.activeElement !== pi) pi.value = oppPerN();
+  if(document.activeElement !== pq) pq.value = packN;
+  $('oppPackNote').innerHTML =
+    '代裝 ' + packN.toLocaleString('en-US') + ' 袋 × 每袋 ' + O.packFee + ' 元＝' +
+    '<span class="text-gold-light">' + money(packN * O.packFee) + '</span>。' +
+    (packN > bags
+      ? '<br><span class="text-[#E6A6A6]">比您買的袋子（' + bags.toLocaleString('en-US') +
+        ' 個）還多，上面的袋數要一起加喔。</span>'
+      : (oppPerN() * packN < qty
+         ? '<br><span class="text-[#8F8674]">這樣會裝掉 ' + (oppPerN() * packN).toLocaleString('en-US') +
+           ' 個，剩下的 ' + (qty - oppPerN() * packN).toLocaleString('en-US') + ' 個就不裝、直接出貨。</span>'
+         : ''));
 }
 
 function renderPrice(){
@@ -4336,7 +4425,18 @@ $('matSel').addEventListener('change', function(){
   $('matDesc').textContent = matCfg().desc;
   update();
 });
-/* 全客製的美術紙選單（papers.js）：搜尋 → 紙名 → 克數 */
+/* 全客製的美術紙選單（papers.js）：搜尋 → 紙廠 → 紙名 → 克數（老闆 2026-12-07 改成兩段式） */
+$('artVendorSel').addEventListener('change', function(){
+  var v = this.value;
+  // 換紙廠 → 自動選那家的第一款紙（克數與顏色一起歸零，免得指到別款紙的索引）
+  for(var i = 0; i < ART_PAPERS.length; i++){
+    if(artGroupOf(ART_PAPERS[i]) === v && paperUsable(ART_PAPERS[i])){ S.artPaper = i; break }
+  }
+  S.artVendor = v; S.artGrade = 0; S.artColor = 0;
+  buildArtSelect();
+  $('matDesc').textContent = artMat().desc;
+  update();
+});
 $('artSearch').addEventListener('input', function(){
   S.artQuery = this.value;
   buildArtSelect();
@@ -4383,6 +4483,23 @@ $('oppQty').addEventListener('input', function(){
 $('oppQtyAuto').addEventListener('click', function(){
   S.oppQty = null;
   $('oppQty').blur();          // 先失焦，applyOppUI 才會把自動算的數字寫回框裡
+  renderPrice();
+});
+/* 代裝：每袋幾個、要裝幾袋（老闆 2026-12-07）。
+   改「每袋幾個」會連帶改上面「要幾個袋」的自動值，所以客人沒自己指定袋數時要讓它重算。 */
+$('oppPer').addEventListener('input', function(){
+  var v = parseInt(this.value, 10);
+  S.oppPer = (isFinite(v) && v > 0) ? v : null;
+  renderPrice();
+});
+$('oppPackQty').addEventListener('input', function(){
+  var v = parseInt(this.value, 10);
+  S.packQty = (isFinite(v) && v >= 0) ? v : null;
+  renderPrice();
+});
+$('oppPackAuto').addEventListener('click', function(){
+  S.packQty = null;
+  $('oppPackQty').blur();
   renderPrice();
 });
 // 燙印版列表（動態產生，用委派）
@@ -4748,9 +4865,12 @@ function orderText(no){
   if(S.opp && S.product === 'hongbao'){
     var oK = PRICE.opp[oppKind()];
     L.push('‧OPP 透明袋：' + oK.name + ' × ' + oppBagsN() +
-           ' 個（每袋裝 ' + PRICE.opp.per + ' 個' +
+           ' 個（每袋裝 ' + oppPerN() + ' 個' +
+           (oppPerN() !== PRICE.opp.per ? '＝客人指定' : '') +
            (S.oppQty ? '；客人自己指定的袋數，自動算是 ' + oppAuto() + ' 個' : '') + '）' +
-           (S.oppPack ? '＋代裝服務' : '（不代裝，分開寄）'));
+           (S.oppPack ? '＋代裝服務 ' + packBagsN() + ' 袋' +
+             (S.packQty !== null && S.packQty !== undefined ? '（客人指定）' : '')
+            : '（不代裝，分開寄）'));
   }
   if(hasProc('foil')){
     L.push('‧燙印版：共 ' + S.plates.length + ' 塊（每色一塊，各自計價）');
