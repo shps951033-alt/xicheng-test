@@ -432,7 +432,7 @@ section[id]{ scroll-margin-top:76px }
 
         <!-- 印刷＋燙金並用時，哪些元素要燙金 -->
         <div id="partBox" class="hidden mt-3 rounded-xl border border-ink-3 bg-ink p-4">
-          <span class="lbl">哪些要燙金？（其餘走數位印刷）</span>
+          <span class="lbl" id="partLbl">哪些要燙金？（其餘走數位印刷）</span>
           <div class="grid grid-cols-3 gap-2">
             <button class="chip" data-part="main"    aria-pressed="true">主文字</button>
             <button class="chip" data-part="pattern" aria-pressed="true">圖樣</button>
@@ -600,9 +600,9 @@ section[id]{ scroll-margin-top:76px }
         </div>
 
         <div id="inkColorBox" class="hidden">
-          <span class="lbl">數位印刷</span>
+          <span class="lbl" id="inkLbl">數位印刷</span>
           <div id="inkGrid" class="grid grid-cols-3 gap-2"></div>
-          <p class="text-[12px] text-[#8F8674] mt-2 leading-5">數位印刷就是全彩輸出，顏色以您的完稿檔為準。<br>
+          <p id="inkNote" class="text-[12px] text-[#8F8674] mt-2 leading-5">數位印刷就是全彩輸出，顏色以您的完稿檔為準。<br>
             需要金屬光澤請改用燙金——數位印出來的金是平面色，不會反光。</p>
         </div>
       </div>
@@ -1185,11 +1185,17 @@ var PRICE = {
         backCm:     8.0
       },
       glueUnit: 3,          // 糊型（成型）每個 3 元 —— 老闆 2026-11-18 給的確定值
-      /* ★ 數位印刷（老闆 2026-11-18 的確定值）：「以 22*27 的紙大下去印，印一張要 12 元」
-         → 一張 22×27 ＝ 一個紅包袋，所以全客製的數位印就是**每個 12 元、沒有數量級距**。
-         雙面＝再過一次機，照舊 ×2。
-         ⚠️ 公版那邊維持原本的級距表（procUnit.digital）——公版是成型袋、走的機器與算法不同。 */
-      digitalUnit: 12,
+      /* ★★ 彩色印刷（老闆 2026-12-07，取代原本的「合版印刷＋數位印刷」兩個選項）★★
+           老闆原話：「全客製這邊 合版印刷跟數位印刷刪掉 改成彩色印刷就好。
+                       費用按照紙大 220*270 算一張印刷的費用，單面一張 18 元，雙面一張 30 元」
+         ‧一張 22 × 27（＝ dieBlank，一個紅包袋一張）→ **單面每個 18、雙面每個 30**
+         ‧⚠️ 雙面**不是** 18 × 2 ＝ 36，老闆直接給 30，別自己乘
+         ‧全客製紅包袋的「合版印刷」選項已經整顆拿掉（procOK 擋掉），只留這一個印刷
+         ‧程式裡仍沿用 digital 這個 key（套準、放損、油墨色、蓋面加印那些邏輯都掛在它身上），
+           只有**對客顯示的名字**換成「彩色印刷」（見 printName()）。
+         ⚠️ 春聯那邊還是叫「數位印刷」、走自己的 chunlian.labor.digital，不要一起改。
+         ⚠️ 公版維持原本的級距表（procUnit.digital）——不過公版 2026-12-03 起只做燙金，實務上用不到。 */
+      color: { one:18, both:30 },
       /* ★ 軋型工資（老闆 2026-11-18 第二次補的**確定值**，紅包袋專屬）：
            「紅包袋軋型基本費用是 1200，軋一個 2 元」
          → 工資 ＝ max(1200, 個數 × 2)，照公司一貫的「單價工資 vs 基本費取大」算法
@@ -1660,11 +1666,15 @@ function procKeys(){                       // 依製程順序回傳目前選了�
     .sort(function(a, b){ return PRICE.processes[a].order - PRICE.processes[b].order });
 }
 function hasProc(k){ return !!S.procs[k] }
+/* 印刷這道工序對客人叫什麼：紅包袋全客製＝「彩色印刷」（老闆 2026-12-07），
+   春聯仍叫「數位印刷」（兩邊價格與機器都不同，名字也別混在一起）。 */
+function printName(){ return hbArt() ? '彩色印刷' : '數位印刷' }
+function procName(k){ return k === 'digital' ? printName() : PRICE.processes[k].name }
 function procCount(){ return procKeys().length }
 function bothPrints(){ return hasProc('digital') && hasProc('foil') }
 function craftName(){
   var ks = procKeys();
-  return ks.length ? ks.map(function(k){ return PRICE.processes[k].name }).join('＋') : '（未選）';
+  return ks.length ? ks.map(function(k){ return procName(k) }).join('＋') : '（未選）';
 }
 /* 一「個」春聯是幾張紙／要上機幾次（老闆 2026-11-22：對聯一組 3 張、上機費收 3 次）。
    斗方與條批都是 1 張；紅包袋永遠 1。 */
@@ -1901,7 +1911,7 @@ function oppKind(){
    反而掉回級距表去估，等於偷偷算了紙錢）。css 只是預覽畫個紅袋子示意。 */
 function byoMat(){
   return { name:'您自備的袋子', unit:0, f:1.00, css:'m-fenghua', byo:true,
-           desc:'袋子由您提供寄來，我們只做燙金／數位印，線上金額不含袋子本身。' +
+           desc:'袋子由您提供寄來，我們只做燙金，線上金額不含袋子本身。' +
                 '預覽上的紅色只是示意，實際顏色就是您袋子的顏色。' };
 }
 function matCfg(){
@@ -2947,10 +2957,13 @@ function calc(){
       var fx = S.plates.reduce(function(s, p){ return s + (PRICE.foilExtra[p.color] || 0) }, 0);
       if(fx){ u += fx; note += '，含特殊箔材加價' }
     } else if(k === 'digital' && hbArt()){
-      /* ★ 全客製的數位印刷（老闆 2026-11-18）：以 22×27 的紙下去印，一張 12 元。
-         一張 ＝ 一個紅包袋，所以就是每個 12 元、沒有級距。 */
-      u = PRICE.hongbao.custom.digitalUnit;
-      note = '以 ' + customDie().dieBlank.w + ' × ' + customDie().dieBlank.h + ' 公分平張印';
+      /* ★ 全客製的彩色印刷（老闆 2026-12-07）：以 22 × 27 的平張印，
+           **單面一張 18 元、雙面一張 30 元**（一張 ＝ 一個紅包袋，沒有數量級距）。
+         ⚠️ 雙面不是 18 × 2，是老闆直接給的 30 → 下面那段「雙面 ×2」的通則要跳過全客製。 */
+      var CP = PRICE.hongbao.custom.color, dbl = S.sides === 'double';
+      u = dbl ? CP.both : CP.one;
+      note = '以 ' + customDie().dieBlank.w + ' × ' + customDie().dieBlank.h + ' 公分平張印，' +
+             (dbl ? '雙面（正反各過一次機）' : '單面');
     } else if(k === 'emboss' || k === 'deboss'){
       /* ★ 打凸／打凹工費（老闆 2026-11-19，「打凹打凸一樣」）：max(1200, 個數 × 4 × 處數)。
          ⚠️ 這一列的總額不是「單價 × 數量」那麼單純（有基本費地板），
@@ -2973,17 +2986,16 @@ function calc(){
         note = nc > 1 ? ('共 ' + nc + ' 塊版') : '';
       }
     }
-    // 春聯只有單面（老闆 2026-11-19），而且單價已在上面的 CL 分支算完，不要再被這段覆蓋
-    if(k === 'digital' && S.sides === 'double' && !CL){
-      // 雙面＝再過一次機，單價乘 2（全客製 12 元那條路也一樣）
-      var base1 = hbArt() ? PRICE.hongbao.custom.digitalUnit : t.unit;
-      u = base1 * 2;
+    /* 春聯只有單面（老闆 2026-11-19），單價已在上面的 CL 分支算完，不要被這段覆蓋。
+       全客製紅包袋 2026-12-07 起雙面有自己的價（30，不是 18×2），也在上面算完了。 */
+    if(k === 'digital' && S.sides === 'double' && !CL && !hbArt()){
+      u = t.unit * 2;   // 公版那條路：雙面＝再過一次機，單價乘 2
       note = '雙面（正反各過一次機）';
     }
     /* 打凸／打凹的處數已經在上面那個分支乘過了（2026-11-19 起兩者同一套算法），
        這裡不要再乘一次。 */
     procUnitSum += u;
-    procRows.push({ k:k, name:PRICE.processes[k].name, unit:u, note:note });
+    procRows.push({ k:k, name:procName(k), unit:u, note:note });
   });
 
   // ③ 套準不另外收費（已含在燙金加工費那 10 元裡），只當判定條件
@@ -3723,7 +3735,7 @@ function applyModeUI(){
   if(hb) pressGroup('mode', S.hbMode);
   $('modeDesc').textContent = !hb ? '' : stock
     ? '用現成的公版袋子加工：紙材與蓋型都是現成的，只做正面單面的燙金，燙印範圍固定在正面置中 '
-      + PRICE.hongbao.stockFoil.label + '。要數位印、打凸打凹，或自己挑紙、挑尺寸，請改選「全客製」。'
+      + PRICE.hongbao.stockFoil.label + '。要彩色印刷、打凸打凹，或自己挑紙、挑尺寸，請改選「全客製」。'
     : byo
     ? '您自己的紅包袋寄來給我們加工：只做燙金、單面，線上金額只算燙金的工費與製版費，不含袋子。'
       + '袋子的尺寸、材質與要燙的位置，我們收到您的稿件再用官方 LINE 一起確認。'
@@ -3886,8 +3898,21 @@ function applyFlapUI(){
 function procOK(k){
   // 公版／自備袋都只做燙金（公版：老闆 2026-12-03；自備袋：老闆 2026-12-03「加工方式燙金就好」）
   if(isFormed()) return k === 'foil';
+  /* 全客製紅包袋 2026-12-07 起只有一種印刷：合版印刷整顆拿掉，digital 改名「彩色印刷」。
+     （春聯不受影響，合版／數位兩個選項都還在。） */
+  if(k === 'offset' && hbArt()) return false;
   var p = PRICE.processes[k];
   return !((p.customOnly || k === 'emboss' || k === 'deboss') && !canPress());
+}
+/* 這道工序的說明文字。紅包袋全客製的彩色印刷要講自己的規格與價（老闆 2026-12-07）。 */
+function procDesc(k){
+  if(k === 'digital' && hbArt()){
+    var C = PRICE.hongbao.custom;
+    return '全彩輸出、免開版，少量就能做。以 ' + C.dieBlank.w + ' × ' + C.dieBlank.h +
+           ' 公分的平張印，一張就是一個紅包袋：單面每個 ' + C.color.one +
+           ' 元、雙面每個 ' + C.color.both + ' 元。';
+  }
+  return PRICE.processes[k].desc;
 }
 /* 工序清單（複選按鈕） */
 function buildProcs(){
@@ -3901,9 +3926,9 @@ function buildProcs(){
                '<span class="flex items-start gap-2.5">' +
                  '<span class="shrink-0 mt-0.5 w-4 h-4 rounded border border-gold-dim/60 grid place-items-center text-[11px] leading-none">' +
                    (S.procs[k] ? '✓' : '') + '</span>' +
-                 '<span><span class="block text-[13.5px]">' + p.name + '</span>' +
+                 '<span><span class="block text-[13.5px]">' + procName(k) + '</span>' +
                  '<span class="block text-[11.5px] text-[#8F8674] mt-1 leading-5">' +
-                 p.desc + '　<span class="text-gold-dim">' +
+                 procDesc(k) + '　<span class="text-gold-dim">' +
                  (((clLabor(k) || {}).moq) || p.moq) + ' 份起</span>' +
                  '</span></span>' +
                '</span></button>';
@@ -3925,6 +3950,13 @@ function applyCraftUI(){
   $('sidesBox').classList.toggle('hidden', !dig || S.product === 'chunlian' || isStock());
   $('embossBox').classList.toggle('hidden', !hasProc('emboss'));
   $('debossBox').classList.toggle('hidden', !hasProc('deboss'));
+  /* 印刷那道工序的名字會隨產品換（紅包袋全客製＝彩色印刷、春聯＝數位印刷），
+     所以這兩段文字每次重算（老闆 2026-12-07）。 */
+  var PN = printName();
+  if($('inkLbl'))  $('inkLbl').textContent = PN;
+  if($('partLbl')) $('partLbl').textContent = '哪些要燙金？（其餘走' + PN + '）';
+  if($('inkNote')) $('inkNote').innerHTML = PN + '就是全彩輸出，顏色以您的完稿檔為準。<br>' +
+    '需要金屬光澤請改用燙金——' + (hbArt() ? '印' : '數位印') + '出來的金是平面色，不會反光。';
   $('sidesLabel').textContent = foil ? '燙金面' : '印刷面';
   $('qtyLabel').textContent   = '數量（最低 ' + moq() + ' ' + unitWord() + '起）';
 
@@ -4387,7 +4419,7 @@ function orderText(no){
     });
   }
   if(hasProc('digital')){
-    L.push('‧數位印刷顏色：' + inkObj().name + '　印刷面：' + (S.sides === 'double' ? '雙面' : '單面') + '（免開版）');
+    L.push('‧' + printName() + '顏色：' + inkObj().name + '　印刷面：' + (S.sides === 'double' ? '雙面' : '單面') + '（免開版）');
   }
   [['emboss', '打凸', S.embossPlates], ['deboss', '打凹', S.debossPlates]].forEach(function(x){
     if(!hasProc(x[0])) return;
@@ -4404,7 +4436,7 @@ function orderText(no){
   if(bothPrints()){
     var fp = ['main', 'pattern', 'sub'].filter(function(k){ return S.foilParts[k] })
       .map(function(k){ return { main:'主要圖文', pattern:'裝飾圖樣', sub:'次要圖文／Logo' }[k] });
-    L.push('‧燙金的部分：' + (fp.length ? fp.join('、') : '（皆數位印刷）') + '；其餘數位印刷');
+    L.push('‧燙金的部分：' + (fp.length ? fp.join('、') : '（皆' + printName() + '）') + '；其餘' + printName());
   }
 
   L.push('');
