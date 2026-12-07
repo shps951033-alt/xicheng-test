@@ -2253,7 +2253,7 @@ function applyDieBox(){
   if(!box) return;
   box.classList.toggle('hidden', !hbArt());
   if(!hbArt()) return;
-  var C = customDie(), FA = PRICE.hongbao.foilArea, west = isWestDie();
+  var C = customDie(), west = isWestDie();   /* FA（正常燙印範圍）2026-12-07 起不寫在這段說明裡了 */
   var f = flapCfg();
   // 圖與標題跟著版式換（老闆 2026-11-23 給了西式刀模檔）
   $('dieTitle').textContent = west ? '我們現成的西式（橫式）紅包袋刀模' : '我們現成的紅包袋刀模';
@@ -2267,17 +2267,19 @@ function applyDieBox(){
   $('dieNote').innerHTML =
     '成品 <span class="text-gold-light">' + C.dieFront.w + ' × ' + C.dieFront.h + ' 公分</span>（不含蓋頭）、' +
     (west ? '西式平蓋；' : '圓頭蓋；') +
-    '展開外框 ' + C.dieOuter.w + ' × ' + C.dieOuter.h + ' 公分，' +
-    '加上裁切與咬口邊，一個要用掉 <span class="text-gold-light">' + C.dieBlank.w + ' × ' + C.dieBlank.h +
-    ' 公分</span>的紙。' + (west ? '（蓋頭 ' + C.flapCm + '、背片 ' + C.backCm + ' 公分）' : '') + '<br>' +
+    /* ⚠️ 老闆 2026-12-07：這裡**不要寫備料紙大**（原本是「加上裁切與咬口邊，一個要用掉
+       22 × 27 公分的紙」）。落數與紙錢照樣吃 dieBlank，只是不寫給客人看。別加回來。 */
+    '展開外框 ' + C.dieOuter.w + ' × ' + C.dieOuter.h + ' 公分。' +
+    (west ? '（蓋頭 ' + C.flapCm + '、背片 ' + C.backCm + ' 公分）' : '') + '<br>' +
     '<span class="text-gold-light">可燙金／打凸範圍：除了糊邊，整張都可以做</span>' +
     (west
       ? '——正面、背面、蓋頭都行，只有圖上塗灰的<span class="text-gold-light">左右兩側糊翼</span>（各約 ' +
         C.glueEdgeCm + ' 公分寬）不能壓，壓了會黏不牢。'
       : '——正面、背面、蓋頭都行，只有圖上塗灰的那兩塊糊邊（右側窄條與底摺，各約 ' +
         C.glueEdgeCm + ' 公分寬）不能壓，壓了會黏不牢。') + '<br>' +
-    '燙印面積<span class="text-gold-light">以您圖稿實際的大小為準</span>（請在上面「燙印色與版」填長寬）：' +
-    '在 ' + FA.label + '（' + FA.cm2 + ' 平方公分）以內算「正常面積」，超過就跳到滿版那一檔；' +
+    /* ⚠️ 老闆 2026-12-07：這裡**不要寫正常面積／滿版的級距**（原本是「在 6 × 15 公分
+       （90 平方公分）以內算正常面積，超過就跳到滿版那一檔」）。計價照舊看 foilArea，只是不寫出來。 */
+    '燙印面積<span class="text-gold-light">以您圖稿實際的大小為準</span>（請在上面「燙印色與版」填長寬）。' +
     (f.canPrint ? '蓋面也可以另外燙，算另一塊版。' : '平頭蓋沒有蓋面可燙，只燙袋身。') + '<br>' +
     (f.die ? '這個蓋型用我們現成的刀模，<span class="text-gold-light">不收刀模費</span>。'
            : '這個蓋型我們沒有現成刀模，要新開一支（下面明細會列出來）。') +
