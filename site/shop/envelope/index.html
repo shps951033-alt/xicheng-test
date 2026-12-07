@@ -729,7 +729,8 @@ section[id]{ scroll-margin-top:76px }
             若直接把 sticky 放在格子本身，Chrome 會讓它滑出自己那一列、
             蓋住底下橫跨兩欄的價格明細（老闆 2026-11-17 回報「這邊擋到了」）。
             外層撐滿後，sticky 的活動範圍就被鎖在設定欄那一列裡，到底就停住。 -->
-    <div id="previewCol" class="self-stretch">
+    <!-- min-w-0：grid item 預設 min-width:auto，橫式預覽（攤平圖很寬）會把整頁撐出視窗 -->
+    <div id="previewCol" class="self-stretch min-w-0">
     <div class="lg:sticky lg:top-24">
       <div class="rounded-2xl border border-ink-3 bg-ink-2 overflow-hidden">
         <div class="flex items-center justify-between px-4 py-3 border-b border-ink-3">
@@ -2799,7 +2800,11 @@ function fitStage(){
   var stage = $('stage'), inner = $('stageInner'), art = $('stageArt');
   art.style.transform = 'none';
   inner.style.width = inner.style.height = 'auto';   // 先還原，否則量到的是上一輪縮放後的框
-  var sw = stage.clientWidth - 32, sh = stage.clientHeight - 32;
+  /* ⚠️ 2026-12-07：手機看橫式會整頁橫向溢出 —— stageInner 還原成 auto 的瞬間，
+     寬的攤平圖會把 #stage 一起撐大，於是量到的 clientWidth 變大、算出來不用縮，
+     結果 stageInner 被設成 658px。所以這裡再夾一次視窗寬度，切斷這個回授。 */
+  var sw = Math.min(stage.clientWidth, document.documentElement.clientWidth) - 32;
+  var sh = stage.clientHeight - 32;
   var iw = art.offsetWidth, ih = art.offsetHeight;
   if(!iw || !ih) return;
   var s = Math.min(sw / iw, sh / ih, 1);
