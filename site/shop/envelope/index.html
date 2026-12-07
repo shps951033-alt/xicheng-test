@@ -3904,13 +3904,13 @@ function procOK(k){
   var p = PRICE.processes[k];
   return !((p.customOnly || k === 'emboss' || k === 'deboss') && !canPress());
 }
-/* 這道工序的說明文字。紅包袋全客製的彩色印刷要講自己的規格與價（老闆 2026-12-07）。 */
+/* 這道工序的說明文字。
+   ★ 紅包袋全客製的「彩色印刷」：老闆 2026-12-07 指示**不要寫紙大、不要寫價格**，
+     「免開版」「少量就能做」也拿掉 —— 只留做得到什麼，金額讓右邊明細去講。
+     ⚠️ 別再把 dieBlank 或 color.one／both 塞回這句話。 */
 function procDesc(k){
   if(k === 'digital' && hbArt()){
-    var C = PRICE.hongbao.custom;
-    return '全彩輸出、免開版，少量就能做。以 ' + C.dieBlank.w + ' × ' + C.dieBlank.h +
-           ' 公分的平張印，一張就是一個紅包袋：單面每個 ' + C.color.one +
-           ' 元、雙面每個 ' + C.color.both + ' 元。';
+    return '全彩輸出，整面圖案、漸層、照片都印得出來，顏色以您的完稿檔為準。';
   }
   return PRICE.processes[k].desc;
 }
