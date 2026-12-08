@@ -117,6 +117,26 @@ body{ background:#12100C; color:#EDE4D3 }
 .pv-item:active{ cursor:grabbing }
 .pv-item.sel::after{ content:''; position:absolute; inset:-9px -11px; border-radius:6px;
                      border:1px dashed rgba(240,220,168,.65); pointer-events:none }
+/* ★ 選取框的控制點（老闆 2026-12-08：「游標選擇的圖上有放大縮小轉的虛框，且可直接選燙金顏色」）。
+   右下角＝拖著放大縮小、正上方＝拖著旋轉；上面那排小圓點＝直接換這一筆的箔色。
+   ⚠️ 控制點要 touch-action:none，手機上才不會被瀏覽器當成捲動手勢吃掉。 */
+/* ⚠️ 內容框一定要 inline-block：itemCm 用 offsetWidth／offsetHeight 量它，
+   純 inline 的 span 量直書文字會量錯（2026-12-08 踩過，7 個直書字量成 6.5 × 5.2 公分）。 */
+.pv-in{ display:inline-block }
+.pv-ctl{ position:absolute; width:22px; height:22px; border-radius:999px; z-index:4;
+         display:grid; place-items:center; font-size:12px; line-height:1; cursor:pointer;
+         background:rgba(16,13,10,.86); border:1px solid rgba(240,220,168,.6); color:#F0DCA8;
+         touch-action:none; user-select:none; -webkit-user-select:none }
+.pv-ctl:hover{ background:rgba(16,13,10,1); border-color:#F0DCA8 }
+.pv-scale{ right:-20px; bottom:-20px; cursor:nwse-resize }
+.pv-rot{ left:50%; top:-34px; transform:translateX(-50%); cursor:grab }
+/* 箔色點：點一下就換這一筆要燙的顏色，不用再到下面的選單找 */
+.pv-foils{ position:absolute; left:50%; bottom:-38px; transform:translateX(-50%); z-index:4;
+           display:flex; gap:4px; padding:4px 6px; border-radius:999px; white-space:nowrap;
+           background:rgba(16,13,10,.86); border:1px solid rgba(240,220,168,.3) }
+.pv-sw{ width:15px; height:15px; border-radius:999px; cursor:pointer;
+        border:1.5px solid rgba(255,255,255,.18); box-shadow:0 1px 2px rgba(0,0,0,.5) }
+.pv-sw.on{ border-color:#F0DCA8; transform:scale(1.18) }
 /* 實際尺寸標籤（老闆 2026-11-18：拖放大縮小時要看得出來是幾公分 × 幾公分）。
    只有選中那一筆才顯示；絕對定位在框下面，不佔位子所以不會把圖推歪。 */
 .pv-cm{ display:none; position:absolute; left:50%; top:100%; transform:translate(-50%,10px);
@@ -811,6 +831,15 @@ section[id]{ scroll-margin-top:76px }
             <span id="placeHint" class="text-[12px] text-gold-dim"></span>
             <div class="flex gap-1.5 flex-wrap" id="greetBtns"><!-- JS 產生 --></div>
           </div>
+          <!-- 羊年春聯句子參考（老闆 2026-12-08）：只在春聯出現；選了就直接變成紙上可拖的字。
+               對聯會一次放三張（上聯／下聯／橫批），各自落在對的那張紙上。 -->
+          <div id="clPhraseBox" class="hidden mt-3 flex items-center gap-2 flex-wrap">
+            <span class="text-[12px] text-[#8F8674]" id="clPhraseLbl">羊年句子參考</span>
+            <select id="clPhraseSel" class="fld !py-1.5 !text-[12.5px] !w-auto max-w-full"></select>
+            <button type="button" id="clPhraseAdd"
+              class="chip !px-3 !py-1 !text-[12px]">放上去</button>
+            <span class="text-[11.5px] text-[#6E6558]">放上去之後可以自己拖、縮放、轉角度</span>
+          </div>
           <div id="itemBar" class="hidden mt-3 pt-3 border-t border-ink-3">
             <div class="flex items-center gap-2 flex-wrap">
               <span class="text-[12px] text-[#EDE4D3] font-bold" id="itemName"></span>
@@ -819,6 +848,10 @@ section[id]{ scroll-margin-top:76px }
               <span class="flex-1"></span>
               <button type="button" id="itemSmall" class="chip !px-2.5 !py-1 !text-[12px]">縮小</button>
               <button type="button" id="itemBig"   class="chip !px-2.5 !py-1 !text-[12px]">放大</button>
+              <!-- 直書／橫書（老闆 2026-12-08：條批的字要直式、對聯兩種都要） -->
+              <button type="button" id="itemVert" class="chip !px-2.5 !py-1 !text-[12px]">直書</button>
+              <!-- 轉回正的：圖上可以用虛框的 ⟳ 拖著轉，這顆是一鍵歸零 -->
+              <button type="button" id="itemRot0" class="chip !px-2.5 !py-1 !text-[12px] hidden">轉回正的</button>
               <button type="button" id="itemDel"
                 class="chip !px-2.5 !py-1 !text-[12px] !text-crimson-soft">刪除</button>
             </div>
@@ -1542,6 +1575,13 @@ var PRICE = {
          所以長度一律 85（上下各留 2.5 給夾邊與裁切）。改長度只改這兩個常數＋types 的 spec。 */
     tiaopiCm:  { w:28, h:85 },
     duilianCm: { w:23, h:85 },
+    /* 橫批尺寸（老闆 2026-12-08：「橫式的尺寸你幫我看多大適合，直接寫在上面固定尺寸」）。
+       定 **85 × 23 公分** ＝ 跟上下聯同一條紙橫過來用。理由：
+         ‧計價本來就是「一組三張、每張都照 23 × 85 的備料算」（duilianPieces:3），尺寸一致才對得上
+         ‧四個字分 85 公分 → 每字約 21 公分見方，配 23 公分的高度剛好是方正的字，比例正常
+         ‧85 沒超過燙金機的 90 × 64，跟上下聯同一支工序、同一批紙，不用另外開料
+       要改尺寸就改這裡，示意圖與說明文字都吃這個值。 */
+    crossCm:   { w:85, h:23 },
     machineMaxCm: { long:90, short:64 },
     /* ★ 老闆 2026-11-22：「對聯一組算3張 收3次上機費用」，2026-11-23 他確認「基本費收 3 次」
          → 一組 ＝ 橫批＋上下聯 3 張：紙算 3 張，工費的每張單價算 3 張，基本費也收 3 次
@@ -1771,6 +1811,30 @@ var S = {
   darkStage:false, motion:true
 };
 var TXT = { main:'恭賀新禧', sub:'喜成企業社', flap:'春', dofang:'福', tiaopi:'大展鴻圖', up:'金羊獻瑞財源廣', down:'玉燕迎春福運長', cross:'迎春納福' };
+
+/* ══════════════════════════════════════════════════════════════════════
+   春聯句子參考（老闆 2026-12-08：「去搜尋適合羊年的春聯句子，放在示意圖旁選單裡面讓客人參考」）
+   2027 是**丁未羊年**，所以挑的是羊年款（三羊開泰／吉羊獻瑞／喜氣羊羊那一路），
+   再配幾組做生意用得到的通用款（生意興隆、財源廣進）。
+   ‧對聯是**七字**上下聯＋**四字**橫批，三個欄位一組，選了會一次放三張紙上
+   ‧條批是**四字**，斗方是**單字**
+   ⚠️ 這些只是「參考」，客人要自己打也可以（選單選完字會變成可拖的字，照樣改）。
+   ⚠️ 傳統規矩：上聯貼右、下聯貼左，上聯尾字仄聲、下聯尾字平聲 —— 下面這幾組都照這個排。
+   ══════════════════════════════════════════════════════════════════════ */
+var CL_PHRASES = {
+  dofang: ['福', '春', '羊', '吉', '財', '滿', '祥', '囍'],
+  tiaopi: ['三羊開泰', '喜氣羊羊', '羊年大吉', '吉羊獻瑞', '未羊呈祥', '大展鴻圖',
+           '招財進寶', '生意興隆', '財源廣進', '萬事如意', '迎春納福', '金玉滿堂',
+           '五福臨門', '步步高升'],
+  duilian: [
+    { up:'三羊開泰千祥集', down:'萬象更新百福臨', cross:'迎春納福' },
+    { up:'三羊開泰福星照', down:'百福臨門好運來', cross:'羊年大吉' },
+    { up:'三羊開泰開鴻運', down:'吉羊獻瑞報豐年', cross:'喜氣羊羊' },
+    { up:'歲啟丁未開嘉運', down:'春臨福地享安康', cross:'歲歲順遂' },
+    { up:'金羊獻瑞財源廣', down:'玉燕迎春福運長', cross:'恭賀新禧' },
+    { up:'生意興隆通四海', down:'財源廣進達三江', cross:'財源廣進' }
+  ]
+};
 
 var $  = function(id){ return document.getElementById(id) };
 var $$ = function(sel,root){ return Array.prototype.slice.call((root||document).querySelectorAll(sel)) };
@@ -2639,6 +2703,11 @@ function addItem(type, txt, extra){
   var it = { id:'i' + (++S.itemSeq), type:type, txt:txt || '',
              x:0.24, y:type === 'logo' ? 0.55 : 0.34,
              size: type === 'logo' ? S.logoSize : 26,
+             rot: 0,
+             /* 直書預設（老闆 2026-12-08）：條批與對聯的字本來就是由上往下，
+                所以這兩款預設直書；斗方、橫批與紅包袋預設橫書。客人可以自己切。 */
+             vert: type === 'text' && S.product === 'chunlian' &&
+                   (S.couplet === 'tiaopi' || S.couplet === 'duilian'),
              // 預設跟第 1 塊版同一個箔色；客人可以逐個改（老闆 2026-11-18）
              foil: (S.plates[0] || {}).color || 'bright' };
   if(extra) Object.keys(extra).forEach(function(k){ it[k] = extra[k] });
@@ -2661,16 +2730,40 @@ function itemPaint(it, html){
   return '<span class="' + f.css + '">' + html + '</span>';
 }
 function itemHtml(it){
+  /* 直書（老闆 2026-12-08：「四字條批增加的字要是直式的」、「對聯要有橫式跟直式讓客人自行填入」）。
+     it.vert ＝ 這一筆直書；新增時依款式給預設值（見 addItem），客人可以在工具列自己切。 */
+  var vert = it.type === 'text' && it.vert;
   var inner = it.type === 'logo'
     ? logoArt(Math.round(it.size * 2.6), logoById(it.logoId))
     : '<span style="font-size:' + it.size + 'px;line-height:1.15;letter-spacing:.08em;' +
+      (vert ? 'writing-mode:vertical-rl;text-orientation:upright;' : '') +
       "font-weight:700;font-family:'Noto Serif TC','標楷體',serif" + '">' + esc(it.txt) + '</span>';
-  return '<div class="pv-item' + (S.sel === it.id ? ' sel' : '') + '" data-item="' + it.id + '" ' +
-           'style="left:' + (it.x * 100).toFixed(2) + '%;top:' + (it.y * 100).toFixed(2) + '%">' +
-           itemPaint(it, inner) +
+  var sel = S.sel === it.id;
+  /* 旋轉（老闆 2026-12-08 的「轉」）。⚠️ 原本的 translate(-50%,-50%) 要留著，
+     rotate 接在後面 —— 順序顛倒會繞錯中心點。 */
+  var rot = +it.rot || 0;
+  return '<div class="pv-item' + (sel ? ' sel' : '') + '" data-item="' + it.id + '" ' +
+           'style="left:' + (it.x * 100).toFixed(2) + '%;top:' + (it.y * 100).toFixed(2) + '%' +
+           (rot ? ';transform:translate(-50%,-50%) rotate(' + rot + 'deg)' : '') + '">' +
+           // pv-in ＝ 沒有被 transform 動過的內容框，itemCm 量公分就量它（旋轉後才不會量到外接矩形）
+           '<span class="pv-in">' + itemPaint(it, inner) + '</span>' +
            // 實際幾公分（老闆 2026-11-18：放大縮小時要看得出來）；選中才顯示，量完由 JS 填字
            '<span class="pv-cm" data-cm="' + it.id + '"></span>' +
+           (sel ? itemCtlHtml(it) : '') +
          '</div>';
+}
+/* 選中那一筆的虛框控制點：右下角拉大小、上面轉角度、下面一排箔色點（老闆 2026-12-08）。 */
+function itemCtlHtml(it){
+  var h = '<span class="pv-ctl pv-rot" data-ctl="rot" title="拖著轉角度">⟳</span>' +
+          '<span class="pv-ctl pv-scale" data-ctl="scale" title="拖著放大縮小">⤡</span>';
+  // 沒在燙金（例如只做彩色印刷）就不給選箔色，免得客人以為有燙
+  if(partIsFoil('main')){
+    h += '<span class="pv-foils" data-ctl="foils">' + FOILS.map(function(f){
+           return '<span class="pv-sw' + (f.k === it.foil ? ' on' : '') + '" data-foil="' + f.k +
+                  '" title="' + esc(f.name) + '" style="background:' + f.sw + '"></span>';
+         }).join('') + '</span>';
+  }
+  return h;
 }
 /* 兩面的 .pv-face 現在只當「量尺用的參考框」：圖文統一畫在 #pvLayer 上，
    這裡回空字串就好（框還是要留著，itemCm() 與落面判定都靠它量）。 */
@@ -2712,10 +2805,34 @@ function bindDrag(){
     if(!el){ if(S.sel){ S.sel = null; renderPreview(); renderItemBar() } return }
     var it = itemById(el.getAttribute('data-item'));
     if(!it) return;
+    /* ★ 箔色點：點一下就換這一筆的顏色（老闆 2026-12-08「可直接選燙金顏色」）。
+       這是點擊不是拖曳，處理完就 return，不要進入下面的拖曳流程。 */
+    var sw = e.target.closest('[data-foil]');
+    if(sw){
+      it.foil = sw.getAttribute('data-foil');
+      renderPreview(); renderItemBar(); renderPrice();
+      e.preventDefault(); return;
+    }
+    /* ★ 放大縮小／旋轉：抓的是控制點就改成那個模式（老闆 2026-12-08）。
+       mode:'scale' 用「指標離中心的距離」等比例縮放；mode:'rot' 用角度差。 */
+    var ctl = e.target.closest('[data-ctl]');
     // 整張示意圖都能拖（老闆 2026-11-18：不用分正反面），所以基準改成 #pvLayer 整層
     var board = el.closest('#pvLayer');
     if(!board) return;
-    drag = { it:it, el:el, face:board };
+    if(ctl && ctl.getAttribute('data-ctl') !== 'foils'){
+      var b = el.getBoundingClientRect();
+      var cx0 = b.left + b.width / 2, cy0 = b.top + b.height / 2;
+      drag = { it:it, el:el, face:board, mode:ctl.getAttribute('data-ctl'),
+               inn: el.querySelector('.pv-in'),
+               cx:cx0, cy:cy0, size0:it.size, rot0:(+it.rot || 0),
+               d0: Math.max(8, Math.hypot(e.clientX - cx0, e.clientY - cy0)),
+               a0: Math.atan2(e.clientY - cy0, e.clientX - cx0) };
+      S.sel = it.id;
+      el.setPointerCapture && el.setPointerCapture(e.pointerId);
+      e.preventDefault();
+      return;
+    }
+    drag = { it:it, el:el, face:board, mode:'move' };
     S.sel = it.id;
     el.setPointerCapture && el.setPointerCapture(e.pointerId);
     document.querySelectorAll('.pv-item.sel').forEach(function(n){ n.classList.remove('sel') });
@@ -2725,6 +2842,28 @@ function bindDrag(){
   });
   stage.addEventListener('pointermove', function(e){
     if(!drag) return;
+    /* 放大縮小：距離變幾倍，字級就變幾倍（10～200 之間）。
+       旋轉：角度差；靠近 15 度的倍數就吸附過去，客人比較容易轉正。 */
+    if(drag.mode === 'scale' || drag.mode === 'rot'){
+      if(drag.mode === 'scale'){
+        var d = Math.hypot(e.clientX - drag.cx, e.clientY - drag.cy);
+        drag.it.size = Math.max(10, Math.min(200, Math.round(drag.size0 * d / drag.d0)));
+        if(drag.it.type === 'logo'){ S.logoSize = drag.it.size; $('logoSize').value = drag.it.size }
+      } else {
+        var a = Math.atan2(e.clientY - drag.cy, e.clientX - drag.cx);
+        var deg = drag.rot0 + (a - drag.a0) * 180 / Math.PI;
+        var snap = Math.round(deg / 15) * 15;
+        if(Math.abs(deg - snap) < 4) deg = snap;
+        drag.it.rot = Math.round(((deg % 360) + 360) % 360);
+      }
+      /* ⚠️ 拖的過程中**不可以** renderPreview() —— 重畫會把元素換掉，
+         pointer capture 跟著消失，拖一下就斷。改成直接改現在這顆的 transform，
+         放開手（endDrag）再整個重畫成真正的字級。 */
+      drag.el.style.transform = 'translate(-50%,-50%) rotate(' + (+drag.it.rot || 0) + 'deg)';
+      if(drag.inn) drag.inn.style.transform = 'scale(' + (drag.it.size / drag.size0).toFixed(3) + ')';
+      e.preventDefault();
+      return;
+    }
     var r = drag.face.getBoundingClientRect();
     if(!r.width || !r.height) return;
     var x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
@@ -2736,8 +2875,12 @@ function bindDrag(){
   });
   function endDrag(){
     if(!drag) return;
+    var wasTransform = (drag.mode === 'scale' || drag.mode === 'rot');
     drag = null;
+    // 放大縮小／旋轉是拖的時候先用 transform 假裝，放開要重畫成真正的字級與角度
+    if(wasTransform) renderPreview();
     renderItemBar();          // 放開才更新下面的位置文字，拖的時候不要一直重排
+    paintItemCm();
   }
   stage.addEventListener('pointerup', endDrag);
   stage.addEventListener('pointercancel', endDrag);
@@ -2757,7 +2900,13 @@ function renderItemBar(){
     '　左右 ' + Math.round(it.x * 100) + '%　上下 ' + Math.round(it.y * 100) + '%';
   // 實際公分（老闆 2026-11-18）：放大縮小、拖動之後都要跟著更新
   var c = itemCm(it.id);
-  $('itemCmLine').textContent = c ? ('實際約 ' + c.w + ' × ' + c.h + ' 公分') : '';
+  $('itemCmLine').textContent = (c ? ('實際約 ' + c.w + ' × ' + c.h + ' 公分') : '') +
+    ((+it.rot) ? '　轉 ' + it.rot + ' 度' : '');
+  /* 直書／橫書與「轉回正的」（老闆 2026-12-08）。圖檔沒有直書的問題，只有文字才給切。 */
+  var vb = $('itemVert');
+  vb.classList.toggle('hidden', it.type !== 'text');
+  vb.textContent = it.vert ? '改橫書' : '改直書';
+  $('itemRot0').classList.toggle('hidden', !(+it.rot));
   /* 箔色：只有真的要燙金才給挑（純數位印刷時顏色是印出來的，挑箔色沒意義）。
      挑到的色不在上面任何一塊版裡就提醒 —— 多一個色就是多一塊版、要多一次製版費。 */
   var foilOn = hasProc('foil');
@@ -2796,13 +2945,18 @@ function itemCm(id){
   /* 圖文現在畫在 #pvLayer 上（不分正反面），所以量尺的參考框固定拿正面那個袋身，
      它就是「一個袋子多大」的基準；拖到背面上也是同一個尺標，換算一樣準。 */
   var face = document.querySelector('.pv-face[data-face="front"]'); if(!face) return null;
-  var r = el.getBoundingClientRect(), f = face.getBoundingClientRect();
-  if(!f.width || !f.height || !r.width) return null;
+  /* ⚠️ 2026-12-08 改用 offsetWidth／offsetHeight（版面尺寸），不要再用 getBoundingClientRect：
+       加了旋轉之後，getBoundingClientRect 回的是**外接矩形**，轉 45 度會憑空多 41%。
+       offsetWidth 不受 transform 影響，而且 item 與紙都在同一個被縮放的舞台裡，比例剛好抵消。 */
+  var inn = el.querySelector('.pv-in') || el;
+  var iw = inn.offsetWidth, ih = inn.offsetHeight;
+  var fw = face.offsetWidth, fh = face.offsetHeight;
+  if(!fw || !fh || !iw) return null;
   // 2026-12-08：改吃 mainSheetCm()，春聯（斗方／條批／對聯）也量得到公分了
   var cm = mainSheetCm();
   if(!cm) return null;
-  return { w: Math.round(r.width / f.width * cm.w * 10) / 10,
-           h: Math.round(r.height / f.height * cm.h * 10) / 10 };
+  return { w: Math.round(iw / fw * cm.w * 10) / 10,
+           h: Math.round(ih / fh * cm.h * 10) / 10 };
 }
 /* 把量到的公分寫進每一筆的小標籤（選中那一筆才看得到） */
 function paintItemCm(){
@@ -3158,16 +3312,32 @@ function renderPreview(){
                  // 範圍的字樣寫在最底下那行小字，框裡不再重複標（跟示意字疊在一起會糊成一團）
                  area(bx, by, bw, bh, '') +
                '</div>' +
-               '<p class="text-center text-[11px] text-[#7E7565] mt-2 leading-5 tracking-[.1em]">' +
-                 title + '</p>' +
+               // title 留空＝自己在外面標（斗方轉 45 度那組，標籤不能跟著轉）
+               (title ? '<p class="text-center text-[11px] text-[#7E7565] mt-2 leading-5 tracking-[.1em]">' +
+                 title + '</p>' : '') +
              '</div>';
     }
     var board = '', foot = '';
     if(S.couplet === 'dofang'){
+      /* ★ 斗方轉 45 度掛成菱形（老闆 2026-12-08：「斗方的地方一樣是轉 45 度角唷」）。
+         ⚠️ 轉過的元素 getBoundingClientRect 量到的是**外接矩形**，拿它當尺規會差 √2 倍
+            → 另外疊一個「不轉、透明、同尺寸」的方框當 .pv-face 量尺（看不到、也不吃滑鼠），
+              紙本身轉 45 度只負責好看。兩者同一個中心，所以公分換算是準的。 */
       var dc = sizeCfg().cm || 30;
-      board = '<div class="flex justify-center">' +
-                clSheet(dc, dc, '斗方 ' + dc + ' × ' + dc + ' 公分', 'front', TXT.dofang, false) + '</div>';
-      foot = '完稿正放；張貼時轉 45 度掛成菱形';
+      var dpx = Math.round(dc * ppc), diag = Math.round(dpx * 1.4143) + 8;
+      var off = Math.round((diag - dpx) / 2);
+      board = '<div class="flex flex-col items-center">' +
+                '<div class="relative grid place-items-center" style="width:' + diag + 'px;height:' + diag + 'px">' +
+                  '<div class="pv-face absolute" data-face="front" style="left:' + off + 'px;top:' + off +
+                    'px;width:' + dpx + 'px;height:' + dpx + 'px;pointer-events:none"></div>' +
+                  '<div style="transform:rotate(45deg)">' +
+                    clSheet(dc, dc, '', '', TXT.dofang, false) +
+                  '</div>' +
+                '</div>' +
+                '<p class="text-center text-[11px] text-[#7E7565] mt-1 leading-5 tracking-[.1em]">' +
+                  '斗方 ' + dc + ' × ' + dc + ' 公分（轉 45 度掛）</p>' +
+              '</div>';
+      foot = '完稿是正方形的，掛的時候轉 45 度成菱形';
     } else if(S.couplet === 'tiaopi'){
       board = '<div class="flex justify-center">' +
                 clSheet(CLC.tiaopiCm.w, CLC.tiaopiCm.h,
@@ -3176,11 +3346,10 @@ function renderPreview(){
       foot = '直式一條，四個字由上往下';
     } else {
       /* 對聯一組三張：橫批 ＋ 上下聯。上聯在右邊（面對門的右手邊），所以排列是 下聯｜上聯。
-         橫批老闆沒給尺寸 —— 計價本來就是照「一條 23 × 85」收三張（duilianPieces:3），
-         所以這裡就照同一條紙橫過來畫，並在小字講明以實際確認為準。 */
-      var d = CLC.duilianCm;
+         橫批尺寸 2026-12-08 定案：85 × 23（＝同一條紙橫用），寫死在 PRICE.chunlian.crossCm。 */
+      var d = CLC.duilianCm, cr = CLC.crossCm;
       board = '<div class="flex flex-col items-center gap-4">' +
-                clSheet(d.h, d.w, '橫批（同一條紙橫用，尺寸以實際確認為準）', 'cross', TXT.cross, false) +
+                clSheet(cr.w, cr.h, '橫批　' + cr.w + ' × ' + cr.h + ' 公分', 'cross', TXT.cross, false) +
                 '<div class="flex gap-5 justify-center items-start">' +
                   clSheet(d.w, d.h, '下聯（貼左）', 'down', TXT.down, true) +
                   clSheet(d.w, d.h, '上聯（貼右）' + '　' + d.w + ' × ' + d.h + ' 公分',
@@ -4291,6 +4460,7 @@ function applyModeUI(){
      原本只有紅包袋能擺字（春聯示意圖沒有可拖的那一層），現在春聯示意圖也有 #pvLayer 了。
      ⚠️ 自備袋仍然沒有（整個預覽欄都收起來）。 */
   $('placeBox').classList.toggle('hidden', !hb && S.product !== 'chunlian');
+  buildClPhrases();            // 羊年句子選單（只有春聯出現，而且句子跟著款式換）
   /* 公版只燙正面、範圍固定（老闆 2026-12-03）→ 說明不能再寫「背面、蓋頭都可以拖」 */
   var ph = $('placeHint');
   if(ph) ph.textContent = S.product === 'chunlian'
@@ -4427,7 +4597,10 @@ function procOK(k){
   if(isFormed()) return k === 'foil';
   /* 全客製紅包袋 2026-12-07 起只有一種印刷：合版印刷整顆拿掉，digital 改名「彩色印刷」。
      （春聯不受影響，合版／數位兩個選項都還在。） */
-  if(k === 'offset' && hbArt()) return false;
+  /* 春聯也拿掉合版印刷（老闆 2026-12-08：「春聯的加工方式 合版印刷刪掉」）
+     → 連同上面那條，合版印刷現在整站都不出現；PRICE.processes.offset 留著沒刪，
+       之後要賣再把這個判斷放寬就好。 */
+  if(k === 'offset') return false;
   var p = PRICE.processes[k];
   return !((p.customOnly || k === 'emboss' || k === 'deboss') && !canPress());
 }
@@ -4769,6 +4942,53 @@ $('logoSize').addEventListener('input', function(){
 });
 
 /* ── 擺字（老闆 2026-11-18）──────────────────────────────────────── */
+/* ── 羊年春聯句子選單（老闆 2026-12-08）────────────────────────────────
+   句子在 CL_PHRASES（2027 丁未羊年）。三個款式各讀各的：
+     斗方＝單字／條批＝四字／對聯＝一組三句（上聯・下聯・橫批）。
+   「放上去」就變成紙上可拖的字；對聯一次放三筆，並各自移到對的那張紙中間。 */
+function buildClPhrases(){
+  var box = $('clPhraseBox');
+  if(!box) return;
+  var on = S.product === 'chunlian';
+  box.classList.toggle('hidden', !on);
+  if(!on) return;
+  var L = CL_PHRASES[S.couplet] || [];
+  $('clPhraseLbl').textContent = S.couplet === 'duilian' ? '羊年對聯參考（上聯／下聯／橫批）'
+                               : S.couplet === 'tiaopi'  ? '羊年四字參考' : '斗方單字參考';
+  $('clPhraseSel').innerHTML = L.map(function(p, i){
+    var t = (typeof p === 'string') ? p : (p.up + '／' + p.down + '／' + p.cross);
+    return '<option value="' + i + '">' + esc(t) + '</option>';
+  }).join('');
+}
+/* 把一筆圖文移到某張紙的正中間。x,y 是對 #pvBoard 的百分比，所以量兩個框相減就好。
+   ⚠️ 要等畫面排好才量得到，所以呼叫順序是 renderPreview() → 這支 → renderPreview()。 */
+function placeOnFace(it, faceKey){
+  var f = document.querySelector('.pv-face[data-face="' + faceKey + '"]');
+  var b = $('pvBoard');
+  if(!f || !b) return;
+  var fr = f.getBoundingClientRect(), br = b.getBoundingClientRect();
+  if(!br.width || !br.height) return;
+  it.x = Math.min(0.98, Math.max(0.02, (fr.left + fr.width / 2 - br.left) / br.width));
+  it.y = Math.min(0.98, Math.max(0.02, (fr.top + fr.height / 2 - br.top) / br.height));
+}
+$('clPhraseAdd').addEventListener('click', function(){
+  var L = CL_PHRASES[S.couplet] || [];
+  var p = L[+$('clPhraseSel').value || 0];
+  if(!p) return;
+  if(typeof p === 'string'){
+    var it = addItem('text', p);
+    renderPreview(); placeOnFace(it, 'front');
+  } else {
+    // 對聯：三句一起放，上聯貼右（front）、下聯貼左（down）、橫批在上（cross）
+    var a = addItem('text', p.up),  b = addItem('text', p.down), c = addItem('text', p.cross);
+    c.vert = false;                       // 橫批是橫著寫的
+    renderPreview();
+    placeOnFace(a, 'front'); placeOnFace(b, 'down'); placeOnFace(c, 'cross');
+    S.sel = a.id;
+  }
+  renderPreview(); renderItemBar(); renderPrice();
+});
+$('clPhraseSel').addEventListener('change', function(){ /* 只是選，按「放上去」才加 */ });
 function buildGreetBtns(){
   $('greetBtns').innerHTML = GREETINGS.map(function(t){
     return '<button type="button" class="chip !px-2.5 !py-1 !text-[12px]" data-greet="' + esc(t) + '">＋ ' +
@@ -4782,6 +5002,17 @@ $('greetBtns').addEventListener('click', function(e){
   renderPreview(); renderItemBar(); renderPrice();
 });
 function selItem(){ return S.sel ? itemById(S.sel) : null }
+/* 直書／橫書切換、轉回正的（老闆 2026-12-08） */
+$('itemVert').addEventListener('click', function(){
+  var it = selItem(); if(!it || it.type !== 'text') return;
+  it.vert = !it.vert;
+  renderPreview(); renderItemBar();
+});
+$('itemRot0').addEventListener('click', function(){
+  var it = selItem(); if(!it) return;
+  it.rot = 0;
+  renderPreview(); renderItemBar();
+});
 $('itemSmall').addEventListener('click', function(){
   var it = selItem(); if(!it) return;
   it.size = Math.max(12, it.size - 4);
