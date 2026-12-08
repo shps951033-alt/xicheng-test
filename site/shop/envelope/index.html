@@ -1801,10 +1801,12 @@ var S = {
        → 客人填的是 w（寬）× h（長），公分；area 是我們自己乘出來的（不給客人直接填平方公分），
          full（滿版那一檔）也不再是客人自己勾的勾勾，改成 area 超過正常面積就自動算滿版。
        → 要改這段邏輯請看 setPlateSize()，別在各處自己乘。
-     預設 6 × 15 ＝ 90 平方公分，就是公版的正常燙印範圍。 */
-  plates:[ { color:'bright', w:6, h:15, area:90, full:false } ],
-  embossPlates:[ { w:6, h:15, area:90, full:false } ],
-  debossPlates:[ { w:6, h:15, area:90, full:false } ],
+     ★ 老闆 2026-12-08：「這個預先填上的數字之後都不要填上」→ **一律空白**，
+       新增的版也不帶上一塊的尺寸。沒填＝不算版費、也不能送單（submit 會擋）。
+       公版例外：客人本來就不填，lockStockPlate 會把它鎖成固定的 6 × 15。 */
+  plates:[ { color:'bright', w:0, h:0, area:0, full:false } ],
+  embossPlates:[ { w:0, h:0, area:0, full:false } ],
+  debossPlates:[ { w:0, h:0, area:0, full:false } ],
   /* OPP 透明袋（老闆 2026-11-18）：加購才算；代裝服務要先加購袋子才有意義 */
   opp:false, oppPack:false,
   /* 袋子要幾個，由客人自己填（老闆 2026-12-07：「袋子數量讓客人自行輸入數量」）。
@@ -3711,8 +3713,12 @@ function calc(){
       // 自備袋：一塊版固定 750（老闆 2026-12-03），同樣不看面積
       : byoMode()
       ? S.plates.length * PRICE.hongbao.byoFoil.plate
+      /* ⚠️ 沒填長寬的版**不算錢**（老闆 2026-12-08 起尺寸預設空白）——
+         不然空白會吃到最低 250，客人還沒填就先被收一筆。送單時 submit 會擋著要他填。 */
       : S.plates.reduce(function(s, p){
-          return s + Math.round(Math.max(PRICE.foilPlate.min, (+p.area || 0) * PRICE.foilPlate.rate));
+          return p.area
+            ? s + Math.round(Math.max(PRICE.foilPlate.min, p.area * PRICE.foilPlate.rate))
+            : s;
         }, 0);
     plateRows.push({
       name:'燙金製版費', sort:42,
@@ -3721,7 +3727,11 @@ function calc(){
               var f = FOILS.filter(function(x){ return x.k === p.color })[0];
               // 「滿版」是紅包袋工費的分檔，春聯不看這個 → 春聯不要寫出來（會誤導）
               return (f ? f.name : p.color) + (p.full && S.product === 'hongbao' ? '・滿版' : '');
-            }).join('、') + '），每色一塊、各自計價　※ ' +
+            }).join('、') + '），每色一塊、各自計價' +
+            // 還沒填長寬的版先不算錢，順便提醒他填（老闆 2026-12-08：尺寸預設空白）
+            (!isFormed() && S.plates.some(function(p){ return !p.area })
+              ? '　※ 有版還沒填長寬，填了才算版費' : '') +
+            '　※ ' +
             (isFormed() ? (isStock() ? '公版版費固定，不依面積增減' : '自備袋版費固定，不依面積增減')
                         : PRICE.foilPlate.note),
       v: pf
@@ -3730,12 +3740,15 @@ function calc(){
   // 打凸／打凹：逐處一塊版，正常 800、滿版 1300，固定價；實際再依面積增減
   // 每一處各算各的 max(450, 面積×8.4999)，同樣不加總面積、不寫算式給客人看
   function pressFee(arr){
+    // 跟燙金版同理：沒填長寬的那一處先不算錢（老闆 2026-12-08）
     return arr.reduce(function(s, p){
-      return s + Math.round(Math.max(PRICE.pressPlate.min, (+p.area || 0) * PRICE.pressPlate.rate));
+      return p.area ? s + Math.round(Math.max(PRICE.pressPlate.min, p.area * PRICE.pressPlate.rate)) : s;
     }, 0);
   }
   function pressNote(arr){
-    return arr.length + ' 處，逐處各自計價　※ ' + PRICE.pressPlate.note;
+    return arr.length + ' 處，逐處各自計價' +
+           (arr.some(function(p){ return !p.area }) ? '　※ 有一處還沒填長寬，填了才算版費' : '') +
+           '　※ ' + PRICE.pressPlate.note;
   }
   if(hasProc('emboss')) plateRows.push({
     name:'打凸凸版費', sort:52, note:pressNote(S.embossPlates), v:pressFee(S.embossPlates) });
@@ -4398,6 +4411,15 @@ function isStock(){ return S.product === 'hongbao' && S.hbMode === 'stock' }
 function lockStockPlate(p){
   var SF = PRICE.hongbao.stockFoil;
   p.w = SF.w; p.h = SF.h; p.area = SF.cm2; p.full = false;
+  p.stockLocked = true;        // 這組數字是我們鎖上去的，不是客人填的（見 unlockStockPlate）
+  return p;
+}
+/* 從公版切到全客製／自備袋／春聯時，把我們鎖上去的 6 × 15 清掉 ——
+   老闆 2026-12-08：「預先填上的數字之後都不要填上」。客人自己填過的不動。 */
+function unlockStockPlate(p){
+  if(!p.stockLocked) return p;
+  p.w = 0; p.h = 0; p.area = 0; p.full = false;
+  delete p.stockLocked;
   return p;
 }
 function byoMode(){ return S.product === 'hongbao' && S.hbMode === 'byo' }
@@ -4566,6 +4588,9 @@ function applyModeUI(){
     S.sides = 'single';
     pressGroup('sides', 'single');
     S.plates.forEach(lockStockPlate);
+  } else {
+    // 離開公版就把鎖上去的 6 × 15 清掉，讓客人自己填（老闆 2026-12-08）
+    S.plates.forEach(unlockStockPlate);
   }
 
   /* ★ 自備袋（老闆 2026-12-03）：整頁砍到只剩「燙金＋箔色＋數量」。
@@ -4870,14 +4895,15 @@ document.addEventListener('click', function(e){
     var kind = ad.getAttribute('data-addpress');
     var arr = pressArr(kind);
     var last = arr[arr.length - 1] || {};
-    // 新增的一處先沿用上一處的長寬（多半是同一組圖），客人再改
-    arr.push(setPlateSize({ w:last.w || 6, h:last.h || 15 }));
+    // 老闆 2026-12-08：不要預先填數字 —— 新增的一處長寬留空，客人自己填
+    arr.push(setPlateSize({ w:0, h:0 }));
     buildPressList(kind); renderPrice();
   }
 });
 $('plateAdd').addEventListener('click', function(){
-  var last = S.plates[S.plates.length - 1] || { color:'bright', w:6, h:15 };
-  S.plates.push(setPlateSize({ color:last.color, w:last.w || 6, h:last.h || 15 }));
+  // 顏色沿用上一塊（多半是同一組圖的第二色），但**尺寸留空**（老闆 2026-12-08）
+  var last = S.plates[S.plates.length - 1] || { color:'bright' };
+  S.plates.push(setPlateSize({ color:last.color, w:0, h:0 }));
   buildPlateList(); update();
 });
 $('inkGrid').addEventListener('click', function(e){
@@ -5430,6 +5456,13 @@ $('orderForm').addEventListener('submit', function(e){
   /* 統編可留空（老闆 2026-11-17）＝不開發票、收未稅價。
      但如果填了就一定要是 8 碼，免得打錯開不出發票。 */
   if(val('oVat') && !/^\d{8}$/.test(val('oVat'))) miss.push('正確的 8 碼統一編號（不開發票請留空）');
+  /* 燙印／打凸／打凹的長寬預設是空的（老闆 2026-12-08），沒填就沒算到版費
+     → 送單前一定要擋，不然單子進來是漏報價的。公版與自備袋本來就不用填。 */
+  if(!isFormed()){
+    if(hasProc('foil')   && S.plates.some(function(p){ return !p.area }))       miss.push('燙印版的長寬');
+    if(hasProc('emboss') && S.embossPlates.some(function(p){ return !p.area })) miss.push('打凸的長寬');
+    if(hasProc('deboss') && S.debossPlates.some(function(p){ return !p.area })) miss.push('打凹的長寬');
+  }
   if(miss.length){
     msg.textContent = '請補齊：' + miss.join('、');
     msg.classList.remove('hidden');
