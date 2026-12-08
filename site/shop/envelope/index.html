@@ -1538,33 +1538,32 @@ var PRICE = {
          ⚠️ min:0 是刻意的（沒有基本費）；這裡同時也是「沒有款式覆蓋時」的預設值。 */
       digital: { unit:50, min:0, moq:1 }
     },
-    /* ★ 款式專屬工費覆蓋（老闆 2026-11-23 口述，**確定值**）：
-         ‧四字條批 燙金：要上大機器、版比較大塊 → 基本費 2000、燙一張 5 元
-         ‧七字對聯 燙金：要上大機器、且要架版 3 次 → 一組基本費 5500、燙一組 50 元
-         ‧四字條批 打凸：也要上大機器 → 基本費 2000、一張 8 元
-         ‧七字對聯 打凸：也要上大機器 → 一組基本費 5500、一組 70 元
-           （打凹比照打凸——沿用老闆 2026-11-19「打凹打凸一樣」的通則）
-         ‧四字條批 數位印：一張 100 元、**沒有基本費**
-         ‧七字對聯 數位印：一組 300 元、**沒有基本費**
-           （斗方 2026-11-23 也改成 50／張、無基本費，見上面 labor.digital）
-           ⚠️ min:0 是刻意的，不要「順手」補一個基本費上去。
-       ★ perSet:true ＝ 老闆給的價**已經是「一組」的價**（對聯的 50／5500 已含 3 張、含架版 3 次）
-         → calc() 那邊不可以再乘 duilianPieces，也不可以再把基本費 × 3，會變兩倍。
-       ⚠️ 老闆只給了「燙一色」的價。2 色以上他沒給 → 不要自己按 +1 或按比例推
-          （斗方 3.5→4.5 那個 +1 的差額套不到 5 元／50 元上）。程式改成顯示「另行報價」。
-       ⚠️ 打凸的 unit 在 calc() 會乘「處數」（embossPlates.length）——8 元／70 元是**一處**的價。
-          兩處以上老闆沒講是不是也照乘，先照乘（跟斗方同一套算法），待他核。 */
+    /* ★★ 款式專屬工費覆蓋 —— 條批／對聯 2026-12-08 老闆**改成「架版次數」制**（現行）★★
+         老闆原話：「燙金價格因為會需要架版三次，每次基本費是 2000 元，所以燙 3 次的基本費
+                     會是 6000 元；然後每燙一張的價格是 10 元。
+                     打凸／凹也是要另外再架版，基本費也是 2000 元，每一張打凸／凹的價格是 8 元。」
+         → **基本費＝2000 × 架版次數**，**工費＝10 元（燙金）／8 元（打凸凹）× 架版次數**
+           ‧**架版次數 ＝ 塊版數**（一塊版架一次、過完一整疊紙）：
+             對聯一組三張、三張圖不一樣 ＝ 三塊版 ＝ 架版 3 次（老闆講的「架版三次」就是這個）；
+             三張都要燙兩色 ＝ 六塊版 ＝ 架版 6 次。條批一張一色 ＝ 一塊版 ＝ 2000＋10／張。
+           ‧選羊年參考句子時會自動開好三塊版（見 platesFromItems）
+           ‧2026-11-23 那組（條批 5 元／2000、對聯 50 元／5500）**整組作廢**，不要拿回來
+           ‧這一制同時解掉舊的「燙 2 色以上另行報價」——色數直接進架版次數，算得出來了
+         ⚠️ 老闆只明講了一色（架 3 次 ＝ 6000）。**2 色以上＝架版次數加倍**是照他的邏輯推的，
+            若他要的是別種算法（例如同一次架版可以套兩色），改 setupFee 那段就好。
+         ⚠️ 斗方不走這一制（小張、上小機），仍是上面 labor 的 3.5／4.5／基本費 1500。
+         ‧數位印照舊：條批一張 100、對聯一組 300，**都沒有基本費**（min:0 是刻意的）。 */
     laborBy: {
       tiaopi: {
-        foil:    { one:5, min:2000, perSet:true, bigMachine:true },
-        emboss:  { unit:8, min:2000, perSet:true, bigMachine:true },
-        deboss:  { unit:8, min:2000, perSet:true, bigMachine:true },
+        foil:    { perSheet:10, setupFee:2000, perSet:true, bigMachine:true },
+        emboss:  { perSheet:8,  setupFee:2000, perSet:true, bigMachine:true },
+        deboss:  { perSheet:8,  setupFee:2000, perSet:true, bigMachine:true },
         digital: { unit:100, min:0, perSet:true, moq:1 }
       },
       duilian: {
-        foil:    { one:50, min:5500, perSet:true, bigMachine:true, setups:3 },
-        emboss:  { unit:70, min:5500, perSet:true, bigMachine:true, setups:3 },
-        deboss:  { unit:70, min:5500, perSet:true, bigMachine:true, setups:3 },
+        foil:    { perSheet:10, setupFee:2000, perSet:true, bigMachine:true },
+        emboss:  { perSheet:8,  setupFee:2000, perSet:true, bigMachine:true },
+        deboss:  { perSheet:8,  setupFee:2000, perSet:true, bigMachine:true },
         digital: { unit:300, min:0, perSet:true, moq:1 }
       }
     },
@@ -1903,6 +1902,9 @@ function clLabor(k){
   for(p in ov)   o[p] = ov[p];
   /* 覆蓋表只給了一色價 → 把基底那個「2 色套準」的價拿掉，免得偷偷套用斗方的 4.5。 */
   if(ov.one && !ov.twoReg) delete o.twoReg;
+  /* 架版次數制（2026-12-08）：單價與基本費都由 perSheet／setupFee 決定，
+     基底那組（one／twoReg／unit／min）一律不參與，留著會被誤用。 */
+  if(ov.perSheet){ delete o.one; delete o.twoReg; delete o.unit; delete o.min; }
   return o;
 }
 function moq(){
@@ -2241,6 +2243,9 @@ function buildPlateList(){
         '尺寸與位置我們收到單之後用官方 LINE 跟您確認；要燙兩色就多加一塊版。'
       /* 老闆 2026-12-08：「這邊版費不用太多贅述，直接請客人填上長寬」→ 只留一句。 */
       : '一個顏色＝一塊版，兩色疊燙請<span class="text-gold-light">分別新增</span>。' +
+        /* 對聯一組三張、三張圖不一樣 → 要三塊版，不講客人會只開一塊（2026-12-08） */
+        (S.product === 'chunlian' && S.couplet === 'duilian'
+          ? '對聯一組三張，<span class="text-gold-light">上聯／下聯／橫批各一塊版</span>。' : '') +
         '請填這塊版<span class="text-gold-light">實際要燙的長寬</span>。' +
         '<span id="areaHintLine"></span>';
   }
@@ -3533,8 +3538,34 @@ function calc(){
           後面 unit × qty 乘回去才會剛好等於這列的總額。 */
     var CL = clLabor(k);
     if(CL){
-      var perC, rawC;
-      if(k === 'foil'){
+      var perC, rawC, minOv = null, setDone = false;
+      /* ★★ 架版次數制（老闆 2026-12-08，條批／對聯現行）★★
+           基本費 ＝ setupFee × 架版次數；工費 ＝ perSheet × 張數 × (色數／處數)
+           架版次數 ＝ 張數 × 色數（燙金）或 張數 × 處數（打凸／打凹）。
+         ⚠️ 這一段要擺在舊邏輯**前面**：clLabor 合併後舊欄位已刪，但順序錯了還是會走到別條。 */
+      if(CL.perSheet && (k === 'foil' || k === 'emboss' || k === 'deboss')){
+        /* ⚠️ 架版次數 ＝ **塊版數**，不是「張數 × 色數」。
+           一塊版只會架一次，然後把那一疊紙都過完 ——
+           對聯一組三張、每張圖不一樣 ＝ 三塊版 ＝ 架版 3 次（老闆說的「架版三次」就是這個）；
+           三張都要燙兩色 ＝ 六塊版 ＝ 架版 6 次。
+           工費同理：一塊版過一次紙 ＝ 一張燙一次 ＝ 10 元（打凸／打凹 8 元）。 */
+        var nPass = Math.max(1, k === 'foil' ? S.plates.length
+                  : (k === 'emboss' ? S.embossPlates : S.debossPlates).length);
+        perC = CL.perSheet * nPass;
+        minOv = CL.setupFee * nPass;
+        note = (k === 'foil' ? (nPass > 1 ? '共 ' + nPass + ' 塊版' : '一塊版')
+                             : (nPass > 1 ? '共 ' + nPass + ' 處' : '一處')) +
+               '，架版 ' + nPass + ' 次' +
+               // 對聯三張圖不一樣，版開得比張數少時提醒一下（例如只開一塊版）
+               (pieces > 1 && nPass < pieces ? '（對聯一組 ' + pieces + ' 張，三張都要做的話要 ' +
+                 pieces + (k === 'foil' ? ' 塊版）' : ' 處）') : '');
+        if(k === 'foil'){
+          // 特殊箔材加價：逐版累加（一塊版過一次紙算一次）
+          var fxN = S.plates.reduce(function(s, p){ return s + (PRICE.foilExtra[p.color] || 0) }, 0);
+          if(fxN){ perC += fxN; note += '，含特殊箔材加價' }
+        }
+        setDone = true;
+      } else if(k === 'foil'){
         var nC = S.plates.length;
         /* ★ 條批／對聯（laborBy 覆蓋，老闆只給一色價）燙 2 色以上 → 另行報價。
            ⚠️ 不要拿斗方 3.5→4.5 的 +1 差額去推 5 元／50 元的二色價。 */
@@ -3567,7 +3598,9 @@ function calc(){
            每組的工費 ＝ 一張的價 × 3；基本費（上機費）也 × 3。
          ★ 但 CL.perSet ＝ 老闆給的價**本來就是一組的價**（2026-11-23 的燙金 50／5500 已含
            3 張與架版 3 次）→ 這時不可以再乘，乘了就變兩倍。 */
-      if(pieces > 1 && !CL.perSet){
+      if(setDone){
+        /* 架版次數制已經把張數與架版都算進去了，這裡不可以再乘一次 */
+      } else if(pieces > 1 && !CL.perSet){
         perC = perC * pieces;
         note = (note ? note + '，' : '') + '一組 ' + pieces + ' 張（橫批＋上下聯），上機費收 ' + pieces + ' 次';
       } else if(pieces > 1){
@@ -3575,7 +3608,8 @@ function calc(){
                (CL.setups ? '，含架版 ' + CL.setups + ' 次' : '');
       }
       if(CL.bigMachine) note = (note ? note + '，' : '') + '大版面上大機';
-      var minC = CL.min * (pieces > 1 && !CL.perSet && PRICE.chunlian.pieceMin ? pieces : 1);
+      var minC = minOv != null ? minOv
+               : CL.min * (pieces > 1 && !CL.perSet && PRICE.chunlian.pieceMin ? pieces : 1);
       rawC = qty * perC;
       u = Math.max(minC, rawC) / qty;
       if(rawC < minC) note = (note ? note + '，' : '') + '數量少，這筆以基本費計';
@@ -3791,13 +3825,10 @@ function calc(){
          ' 個來。我們不收這筆錢，但袋子要您補',
     v: 0
   });
-  if(spoilCost) plateRows.push({
-    name:'放損（試機對位備料）', sort:70,
-    // 小字不寫紙材單價（老闆 2026-11-19）
-    note: layers + ' 層加工 × 每層 ' + PRICE.spoil.min + '～' + PRICE.spoil.max + ' 張，以 ' +
-          PRICE.spoil.est + ' 張估＝ ' + spoilQty + ' 張',
-    v: spoilCost
-  });
+  /* ★ 老闆 2026-12-08：「明細放損的地方不要顯示出來，直接把價格灌進紙材那邊。」
+     → 放損**不再單獨列一行**，金額併進「紙材」那一列（總價一毛不變，只是不分開寫）。
+       所以它不放進 plateRows，改成在下面 sub 直接加、並回傳 spoilCost 給明細那邊併入紙材。
+     ⚠️ 不要兩邊都加（plateRows 又加一次 ＝ 收兩次）。 */
 
   var aiN = S.aiConv ? Math.max(1, S.aiQty || 1) : 0;
   var aiCost = aiN * PRICE.aiConvert;   // 一次性費用，不隨份數跑
@@ -3849,7 +3880,8 @@ function calc(){
   }
 
   var oneOff = plateRows.reduce(function(s, r){ return s + r.v }, 0);
-  var sub = printCost + oneOff;
+  // 放損不單獨列（老闆 2026-12-08），但錢還是要算進去 —— 明細那邊把它加在紙材那一列
+  var sub = printCost + oneOff + spoilCost;
   var ship = (S.ship === 'self' || sub >= PRICE.freeShipOver) ? 0 : PRICE.shipFee[S.ship];
   var total = sub + ship;
 
@@ -3857,7 +3889,7 @@ function calc(){
     qty:qty, big:qty > PRICE.bigOrderQty, noPaper:noPaper,
     tier:tier, unit:unit, paperUnit:paperUnit, fixedPaper:fixedPaper, matF:mat.f, typeF:tf,
     procRows:procRows, unitRows:unitRows, regUnit:regUnit, plateRows:plateRows,
-    layers:layers, spoilQty:spoilQty, oppBags:oppBags, oppKind:oppKindKey,
+    layers:layers, spoilQty:spoilQty, spoilCost:spoilCost, oppBags:oppBags, oppKind:oppKindKey,
     printCost:printCost, oneOff:oneOff, aiN:aiN, aiCost:aiCost,
     sub:sub, ship:ship, total:total, tax:total * PRICE.taxRate
   };
@@ -3959,7 +3991,8 @@ function renderPrice(){
     row(10, '紙材（' + typeTxt + mat.name + '）',
         '這款紙的大紙規格我們要再跟紙廠確認，線上算不出紙錢，請用官方 LINE 問我們', null);
   } else {
-    row(10, '紙材（' + typeTxt + mat.name + '）', paperNote, q.paperUnit * q.qty);
+    // 放損的紙錢併進這一列（老闆 2026-12-08：不要單獨顯示放損）
+    row(10, '紙材（' + typeTxt + mat.name + '）', paperNote, q.paperUnit * q.qty + (q.spoilCost || 0));
   }
   var PROC_SORT = { offset:20, digital:20, foil:40, emboss:50, deboss:51 };
   q.procRows.forEach(function(p){
@@ -4225,6 +4258,9 @@ $$('[data-couplet]').forEach(function(b){
     pressGroup('couplet', S.couplet);
     syncTextFields();
     applyModeUI();      // 款式換了要重算紙材／落數（對聯一組 3 張）
+    /* 燙印版那段說明與「最大能燙多大」是跟著款式走的（斗方 30×30／條批 28×85／對聯 23×85），
+       不重建就會停在上一個款式的字（2026-12-08 踩到：切到對聯還寫「最大 30 × 30 斗方整張」）。 */
+    buildPlateList();
     update();
   });
 });
@@ -5071,8 +5107,10 @@ function placeOnFace(it, faceKey){
   var f = document.querySelector('.pv-face[data-face="' + faceKey + '"]');
   var b = $('pvBoard');
   if(!f || !b) return;
+  /* 老闆 2026-12-08：「參考字縮到八成」—— 淡字是鋪滿整張紙的尺寸，放上去的字取它的 80%，
+     版面比較像實際完稿（版費也跟著降，版的尺寸是照這個字量的）。 */
   var gs = ghostSize(faceKey);
-  if(gs) it.size = gs;
+  if(gs) it.size = Math.max(10, Math.round(gs * 0.8));
   var fr = f.getBoundingClientRect(), br = b.getBoundingClientRect();
   if(!br.width || !br.height) return;
   it.x = Math.min(0.98, Math.max(0.02, (fr.left + fr.width / 2 - br.left) / br.width));
