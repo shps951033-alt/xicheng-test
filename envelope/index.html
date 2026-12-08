@@ -3117,10 +3117,34 @@ function renderPreview(){
     var ppc = S.couplet === 'dofang' ? 12 : 4.6;
     var CLC = PRICE.chunlian;
     /* 一張紙。face:true 的那張掛 .pv-face（量尺與落面判定用，整頁只能有一張）。 */
+    /* ★ 很淡的示意字（老闆 2026-12-08：「加很淡的示意字」）。
+       字從 TXT 來：斗方 福／條批 大展鴻圖／上聯・下聯・橫批 各自那句。
+       ‧**只是示意**，實際版面還是客人的完稿（紙下面與最底下那行小字都有寫）
+       ‧`pointer-events:none` —— 不可以擋住上面 #pvLayer 的拖曳
+       ‧深色紙會自動改用淺色字（算一下紙色亮度），不然黑卡上看不到
+       ‧直書用 writing-mode:vertical-rl（條批、上下聯）；斗方與橫批橫書 */
+    function clGhost(txt, w, h, vert){
+      if(!txt) return '';
+      var n = txt.length;
+      var fs = vert ? Math.min(w * 0.74, h / n * 0.86) : Math.min(h * 0.74, w / n * 0.86);
+      fs = Math.max(10, Math.round(fs));
+      // 紙色亮度 < 0.5 就用淺色字（黑卡、深藍紙那些）
+      var hx = mat.hex || '#E8DCC4', L = 0.75;
+      try{
+        var v = parseInt(hx.slice(1), 16);
+        L = (((v >> 16) & 255) * 0.299 + ((v >> 8) & 255) * 0.587 + (v & 255) * 0.114) / 255;
+      }catch(e){}
+      var ink = L < 0.5 ? 'rgba(255,248,235,.22)' : 'rgba(74,48,28,.17)';
+      return '<div class="absolute inset-0 grid place-items-center pointer-events-none" ' +
+               'style="font-family:\'Noto Serif TC\',\'標楷體\',serif;font-weight:700;' +
+                 'font-size:' + fs + 'px;line-height:1.02;letter-spacing:.04em;color:' + ink + ';' +
+                 (vert ? 'writing-mode:vertical-rl;text-orientation:upright;' : '') +
+               '"><span>' + esc(txt) + '</span></div>';
+    }
     /* face ＝ 落點代號：'front' 是量尺那張（整頁只能有一張，itemCm 認它），
        對聯另外兩張用 'cross'（橫批）／'down'（下聯），faceName() 會翻成中文寫進訂單。
        ⚠️ 三張用同一個 ppc，所以不管字拖到哪一張，拿 front 當尺規量出來的公分都是對的。 */
-    function clSheet(cmW, cmH, title, face){
+    function clSheet(cmW, cmH, title, face, ghost, vert){
       var w = Math.round(cmW * ppc), h = Math.round(cmH * ppc);
       var bw = Math.min(w - 10, Math.max(14, Math.round(fbc.w * ppc)));
       var bh = Math.min(h - 10, Math.max(14, Math.round(fbc.h * ppc)));
@@ -3129,7 +3153,10 @@ function renderPreview(){
                '<div class="glare relative ' + mat.css + ' paper-shadow rounded-md' +
                  (face ? ' pv-face" data-face="' + face + '"' : '"') +
                  ' style="width:' + w + 'px;height:' + h + 'px">' +
-                 area(bx, by, bw, bh, S.items.length ? '' : (w >= 150 ? fbc.label : '')) +
+                 // 示意字畫在最底下，虛線框與客人的圖文都疊在它上面
+                 clGhost(ghost, w, h, vert) +
+                 // 範圍的字樣寫在最底下那行小字，框裡不再重複標（跟示意字疊在一起會糊成一團）
+                 area(bx, by, bw, bh, '') +
                '</div>' +
                '<p class="text-center text-[11px] text-[#7E7565] mt-2 leading-5 tracking-[.1em]">' +
                  title + '</p>' +
@@ -3139,12 +3166,13 @@ function renderPreview(){
     if(S.couplet === 'dofang'){
       var dc = sizeCfg().cm || 30;
       board = '<div class="flex justify-center">' +
-                clSheet(dc, dc, '斗方 ' + dc + ' × ' + dc + ' 公分', 'front') + '</div>';
+                clSheet(dc, dc, '斗方 ' + dc + ' × ' + dc + ' 公分', 'front', TXT.dofang, false) + '</div>';
       foot = '完稿正放；張貼時轉 45 度掛成菱形';
     } else if(S.couplet === 'tiaopi'){
       board = '<div class="flex justify-center">' +
                 clSheet(CLC.tiaopiCm.w, CLC.tiaopiCm.h,
-                        '四字條批 ' + CLC.tiaopiCm.w + ' × ' + CLC.tiaopiCm.h + ' 公分', 'front') + '</div>';
+                        '四字條批 ' + CLC.tiaopiCm.w + ' × ' + CLC.tiaopiCm.h + ' 公分',
+                        'front', TXT.tiaopi, true) + '</div>';
       foot = '直式一條，四個字由上往下';
     } else {
       /* 對聯一組三張：橫批 ＋ 上下聯。上聯在右邊（面對門的右手邊），所以排列是 下聯｜上聯。
@@ -3152,10 +3180,11 @@ function renderPreview(){
          所以這裡就照同一條紙橫過來畫，並在小字講明以實際確認為準。 */
       var d = CLC.duilianCm;
       board = '<div class="flex flex-col items-center gap-4">' +
-                clSheet(d.h, d.w, '橫批（同一條紙橫用，尺寸以實際確認為準）', 'cross') +
+                clSheet(d.h, d.w, '橫批（同一條紙橫用，尺寸以實際確認為準）', 'cross', TXT.cross, false) +
                 '<div class="flex gap-5 justify-center items-start">' +
-                  clSheet(d.w, d.h, '下聯（貼左）', 'down') +
-                  clSheet(d.w, d.h, '上聯（貼右）' + '　' + d.w + ' × ' + d.h + ' 公分', 'front') +
+                  clSheet(d.w, d.h, '下聯（貼左）', 'down', TXT.down, true) +
+                  clSheet(d.w, d.h, '上聯（貼右）' + '　' + d.w + ' × ' + d.h + ' 公分',
+                          'front', TXT.up, true) +
                 '</div>' +
               '</div>';
       foot = '一組三張：橫批＋上下聯，三張都要上機，計價照三張算';
@@ -3165,7 +3194,8 @@ function renderPreview(){
              '<div id="pvLayer" class="absolute inset-0">' + S.items.map(itemHtml).join('') + '</div>' +
            '</div>' +
            '<p class="text-center text-[11px] text-[#7E7565] mt-3 leading-5 tracking-[.12em]">' +
-             esc(foot) + '　虛線內＝您填的加工範圍</p>';
+             esc(foot) + '　虛線內＝您填的加工範圍<br>' +
+             '<span class="text-[#6E6558]">紙上的字只是示意，實際版面以您提供的完稿為準</span></p>';
   }
   /* 預覽那張紙要塗成客人選的顏色（老闆 2026-11-18：「客人選什麼色，示意圖就要改成什麼色」）。
      .m-art 的三段漸層讀這三個變數：本色、暗一點、亮一點，這樣還是有紙的立體感。 */
