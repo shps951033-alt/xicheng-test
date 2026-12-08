@@ -2870,7 +2870,9 @@ function bindDrag(){
     if(drag.mode === 'scale' || drag.mode === 'rot'){
       if(drag.mode === 'scale'){
         var d = Math.hypot(e.clientX - drag.cx, e.clientY - drag.cy);
-        drag.it.size = Math.max(10, Math.min(200, Math.round(drag.size0 * d / drag.d0)));
+        // 春聯的紙是 85 公分、字級本來就上百 px，上限跟紅包袋分開（2026-12-08）
+        drag.it.size = Math.max(10, Math.min(S.product === 'chunlian' ? 400 : 200,
+                                             Math.round(drag.size0 * d / drag.d0)));
         if(drag.it.type === 'logo'){ S.logoSize = drag.it.size; $('logoSize').value = drag.it.size }
       } else {
         var a = Math.atan2(e.clientY - drag.cy, e.clientX - drag.cx);
@@ -2917,6 +2919,8 @@ function bindDrag(){
     renderItemBar();          // 放開才更新下面的位置文字，拖的時候不要一直重排
     paintItemCm();
     syncGhosts();             // 字拖到別張紙上了：原來那張的淡字要回來、新那張要讓位
+    // 拉完手，跟著這一筆字的那塊燙金版也改尺寸（老闆 2026-12-08）
+    if(wasTransform) syncPlateFromItem(id);
   }
   stage.addEventListener('pointerup', endDrag);
   stage.addEventListener('pointercancel', function(){ endDrag(null) });
@@ -4919,6 +4923,9 @@ document.addEventListener('input', function(e){
   var v = el.getAttribute('data-psz').split(':');          // [軸, 版別, 序號]
   var key = v[1] + ':' + v[2], p = plateByKey(key); if(!p) return;
   p[v[0]] = Math.max(0, +el.value || 0);
+  /* 客人自己動手改了尺寸 → 解除「跟著那筆字走」（2026-12-08），
+     不然他手填的數字下一次拖曳就被蓋掉。要恢復連動按「照這個字的大小填尺寸」。 */
+  if(p.src) delete p.src;
   setPlateSize(p);                                          // area 與滿版判定都在這支裡
   var lab = document.querySelector('[data-pcalc="' + key + '"]');
   if(lab) lab.innerHTML = plateCalcHtml(p);
@@ -5164,11 +5171,30 @@ function platesFromItems(list){
   list.forEach(function(it){
     var c = itemCm(it.id);
     if(!c) return;
-    np.push(setPlateSize({ color: it.foil || col, w: c.w, h: c.h }));
+    // src ＝ 這塊版跟著哪一筆字走；客人拖大拖小時 syncPlateFromItem 會照著更新
+    np.push(setPlateSize({ color: it.foil || col, w: c.w, h: c.h, src: it.id }));
   });
   if(!np.length) return;
   S.plates = np;
   buildPlateList();
+}
+/* ★ 老闆 2026-12-08：「示意圖參考字當客人任意拉動，燙金版的尺寸就要跟著動。」
+   → 跟著那一筆字的版（p.src === 字的 id）在客人拉完手之後自動改尺寸、重算金額。
+   ⚠️ 只在**放開手之後**同步（endDrag／按鈕），拖的過程不同步 ——
+      拖一下就重建版列表會把輸入框換掉、金額也會一直跳。
+   ⚠️ 客人自己動過那塊版的長寬欄位，就解除連動（見 data-psz 的 input 事件），
+      不然他手填的數字會被下一次拖曳蓋掉。 */
+function syncPlateFromItem(id){
+  if(!id || isFormed() || !hasProc('foil')) return false;
+  var p = S.plates.filter(function(x){ return x.src === id })[0];
+  if(!p) return false;
+  var c = itemCm(id);
+  if(!c || !c.w || !c.h) return false;
+  if(p.w === c.w && p.h === c.h) return false;     // 沒變就不要重建（游標會被踢掉）
+  p.w = c.w; p.h = c.h;
+  setPlateSize(p);
+  buildPlateList(); renderPrice();
+  return true;
 }
 function buildGreetBtns(){
   $('greetBtns').innerHTML = GREETINGS.map(function(t){
@@ -5188,6 +5214,7 @@ $('itemVert').addEventListener('click', function(){
   var it = selItem(); if(!it || it.type !== 'text') return;
   it.vert = !it.vert;
   renderPreview(); renderItemBar();
+  syncPlateFromItem(it.id);     // 直書換橫書＝長寬對調，版也要跟著轉（2026-12-08）
 });
 $('itemRot0').addEventListener('click', function(){
   var it = selItem(); if(!it) return;
@@ -5199,12 +5226,16 @@ $('itemSmall').addEventListener('click', function(){
   it.size = Math.max(12, it.size - 4);
   if(it.type === 'logo'){ S.logoSize = it.size; $('logoSize').value = it.size }
   renderPreview(); renderItemBar();
+  syncPlateFromItem(it.id);
 });
 $('itemBig').addEventListener('click', function(){
   var it = selItem(); if(!it) return;
-  it.size = Math.min(90, it.size + 4);
+  /* 上限 90 是給紅包袋那種小版面用的；春聯一張 85 公分、參考字本來就 38～188px，
+     卡在 90 會讓客人按「放大」完全沒反應（2026-12-08）。 */
+  it.size = Math.min(S.product === 'chunlian' ? 400 : 90, it.size + 4);
   if(it.type === 'logo'){ S.logoSize = it.size; $('logoSize').value = it.size }
   renderPreview(); renderItemBar();
+  syncPlateFromItem(it.id);
 });
 /* 「移到背面」那顆按鈕 2026-11-18 拿掉了：客人直接把圖拖到右邊那個袋子就是背面，
    不用再用按鈕換面（老闆：「示意圖就隨意讓客人拖拉就好，不用分正面背面」）。 */
@@ -5227,6 +5258,7 @@ $('itemUseSize').addEventListener('click', function(){
   S.plates.forEach(function(p, i){ if(idx < 0 && p.color === it.foil) idx = i });
   var p = S.plates[idx < 0 ? 0 : idx]; if(!p) return;
   p.w = c.w; p.h = c.h;
+  p.src = it.id;              // 按過這顆之後，這塊版就跟著這筆字走（2026-12-08）
   setPlateSize(p);
   buildPlateList(); renderPrice(); renderPreview(); renderItemBar();
 });
