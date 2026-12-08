@@ -1628,15 +1628,15 @@ var PRICE = {
      ★ 算式不上頁面：那支代工工具原本就註明「版費算式不給同行看」，這裡對客人同理，
        明細只出總額。 */
   /* ★ 燙金製版費（老闆 2026-10-12 定案、2026-12-08 費率確認為 4.5）：
-       **版費＝max(250, 長 × 寬 × 4.5)**，逐塊各算各的、不加總面積。
+       **版費＝max(300, 長 × 寬 × 4.5)**，逐塊各算各的、不加總面積。
        ‧老闆 2026-12-08：「版費直接按照長×寬×4.5 算出來，算法不用顯示出來」
-         → 費率由 4.4999 改成 4.5（四捨五入後幾乎同值），最低 250 先留著，
-           小版（例 5 × 5 ＝ 112 元）收不回開版的工；要取消再說一聲。
-       ‧**算式不給客人看**：明細只出總額與塊數，不寫每平方公分多少錢、也不寫最低 250。
+         → 費率由 4.4999 改成 4.5（四捨五入後幾乎同值）。
+       ‧老闆 2026-12-08 再確認：**最低一塊版 300 元**（原 250 作廢）。
+       ‧**算式不給客人看**：明細只出總額與塊數，不寫每平方公分多少錢、也不寫最低 300。
          2026-12-08 起連填寫欄旁邊的「＝ N cm²」與「正常面積／滿版」也拿掉了。
        ‧**備註「依實際燙印面積另行增減費用」要留著** —— 客人填的面積是估的。
        ‧滿版與否不影響版費（只影響工費 3／4 元那兩檔）。 */
-  foilPlate: { rate:4.5, min:250, note:'依實際燙印面積另行增減費用' },
+  foilPlate: { rate:4.5, min:300, note:'依實際燙印面積另行增減費用' },
   /* ★ 打凸／打凹版費（老闆 2026-10-12 定案，跟燙金同一套寫法、數字不同）：
        **版費＝max(450, 燙印面積 × 8.4999)**，逐處各算各的、不加總面積。
        一樣只出總額、一樣要備註「依實際燙印面積另行增減費用」。
@@ -5087,9 +5087,11 @@ $('clPhraseSel').addEventListener('change', function(){
   var p = L[+v];
   $('clPhraseSel').value = '';
   if(!p) return;
+  var put = [];
   if(typeof p === 'string'){
     var it = addItem('text', p);
     renderPreview(); placeOnFace(it, 'front');
+    put = [it];
   } else {
     // 對聯：三句一起放，上聯貼右（front）、下聯貼左（down）、橫批在上（cross）
     var a = addItem('text', p.up),  b = addItem('text', p.down), c = addItem('text', p.cross);
@@ -5097,9 +5099,33 @@ $('clPhraseSel').addEventListener('change', function(){
     renderPreview();
     placeOnFace(a, 'front'); placeOnFace(b, 'down'); placeOnFace(c, 'cross');
     S.sel = a.id;
+    put = [a, b, c];
   }
-  renderPreview(); renderItemBar(); renderPrice();
+  renderPreview(); renderItemBar();
+  platesFromItems(put);                   // ★ 版直接開好、尺寸直接帶入（老闆 2026-12-08）
+  renderPrice();
 });
+/* ★ 放上參考句子時，燙印版直接照這幾筆字開好（老闆 2026-12-08）：
+     「版要直接分 3 塊，然後每一塊版的大小也直接填入版的尺寸大小」
+   ‧對聯一組三張＝**三塊版**（上聯／下聯／橫批各一塊，各自上機、各自算版費）
+   ‧斗方／條批一張紙＝一塊版
+   ‧尺寸取那一筆字實際量到的公分（跟預覽下面那排的公分數同一支 itemCm）
+   ⚠️ 之後客人自己拖大拖小，版的尺寸**不會跟著自動變** —— 要同步請按工具列那顆
+      「照這個字的大小填尺寸」，免得他每拖一下金額就跳一次。
+   ⚠️ 一定要在 renderPreview() 之後呼叫：itemCm 是量 DOM 的，沒畫出來量不到。 */
+function platesFromItems(list){
+  if(!hasProc('foil') || isFormed() || !list.length) return;
+  var col = (S.plates[0] || {}).color || 'bright';
+  var np = [];
+  list.forEach(function(it){
+    var c = itemCm(it.id);
+    if(!c) return;
+    np.push(setPlateSize({ color: it.foil || col, w: c.w, h: c.h }));
+  });
+  if(!np.length) return;
+  S.plates = np;
+  buildPlateList();
+}
 function buildGreetBtns(){
   $('greetBtns').innerHTML = GREETINGS.map(function(t){
     return '<button type="button" class="chip !px-2.5 !py-1 !text-[12px]" data-greet="' + esc(t) + '">＋ ' +
