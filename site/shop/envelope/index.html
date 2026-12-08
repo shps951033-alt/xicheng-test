@@ -137,6 +137,17 @@ body{ background:#12100C; color:#EDE4D3 }
 .pv-sw{ width:15px; height:15px; border-radius:999px; cursor:pointer;
         border:1.5px solid rgba(255,255,255,.18); box-shadow:0 1px 2px rgba(0,0,0,.5) }
 .pv-sw.on{ border-color:#F0DCA8; transform:scale(1.18) }
+/* 垃圾桶（老闆 2026-12-08：「示意圖旁邊可以放一個垃圾桶，就不用還要點選刪除按鈕」）。
+   擺在預覽框右下角，拖進來放開就刪；拖到上面時整顆變紅。 */
+.pv-trash{ position:absolute; right:10px; bottom:10px; z-index:6; display:flex; align-items:center; gap:6px;
+           padding:7px 11px; border-radius:999px; cursor:pointer; line-height:1;
+           background:rgba(16,13,10,.82); border:1px dashed rgba(240,220,168,.38); color:#C9BFAC;
+           font-size:11.5px; letter-spacing:.08em; transition:all .15s ease }
+.pv-trash:hover{ border-color:rgba(224,120,100,.8); color:#F0D9D2 }
+.pv-trash-ic{ font-size:15px }
+.pv-trash.hot{ background:rgba(96,26,20,.92); border-color:#E08A78; border-style:solid;
+               color:#FFE6DE; transform:scale(1.12) }
+@media (max-width:520px){ .pv-trash-tx{ display:none } }
 /* 實際尺寸標籤（老闆 2026-11-18：拖放大縮小時要看得出來是幾公分 × 幾公分）。
    只有選中那一筆才顯示；絕對定位在框下面，不佔位子所以不會把圖推歪。 */
 .pv-cm{ display:none; position:absolute; left:50%; top:100%; transform:translate(-50%,10px);
@@ -823,6 +834,12 @@ section[id]{ scroll-margin-top:76px }
              style="background:radial-gradient(70% 60% at 50% 40%,#2A2118,#141210)">
           <!-- stageInner 是「縮放後的版面框」，stageArt 才是原尺寸作品（見 fitStage） -->
           <div id="stageInner"><div id="stageArt"><!-- JS 產生作品 --></div></div>
+          <!-- 垃圾桶（老闆 2026-12-08）：字／圖直接拖進來就刪，不用再去下面按刪除。
+               點它也會刪掉目前選中的那一筆。沒有任何圖文時自動隱藏。 -->
+          <button type="button" id="pvTrash" class="pv-trash hidden" title="把字或圖拖進來就刪除">
+            <span class="pv-trash-ic">🗑</span>
+            <span class="pv-trash-tx">拖進來刪除</span>
+          </button>
         </div>
         <!-- 擺字區（老闆 2026-11-18）：加吉祥話、拖到想要的位置；選中的那個可以換面／改字級／刪除 -->
         <div id="placeBox" class="px-4 py-3 border-t border-ink-3">
@@ -2871,20 +2888,54 @@ function bindDrag(){
     drag.it.y = Math.min(0.98, Math.max(0.02, y));
     drag.el.style.left = (drag.it.x * 100).toFixed(2) + '%';
     drag.el.style.top  = (drag.it.y * 100).toFixed(2) + '%';
+    // 拖到垃圾桶上面就亮紅色（放開才真的刪）
+    $('pvTrash').classList.toggle('hot', overTrash(e));
     e.preventDefault();
   });
-  function endDrag(){
+  function endDrag(e){
     if(!drag) return;
     var wasTransform = (drag.mode === 'scale' || drag.mode === 'rot');
+    /* ★ 丟進垃圾桶就刪（老闆 2026-12-08）。只有「搬移」才算丟，
+       放大縮小／旋轉時指標剛好經過垃圾桶不應該被刪掉。 */
+    var trashed = !wasTransform && e && overTrash(e);
+    var id = drag.it.id;
     drag = null;
+    $('pvTrash').classList.remove('hot');
+    if(trashed){
+      removeItem(id);
+      renderPreview(); renderItemBar(); renderPrice(); syncTrash();
+      return;
+    }
     // 放大縮小／旋轉是拖的時候先用 transform 假裝，放開要重畫成真正的字級與角度
     if(wasTransform) renderPreview();
     renderItemBar();          // 放開才更新下面的位置文字，拖的時候不要一直重排
     paintItemCm();
+    syncGhosts();             // 字拖到別張紙上了：原來那張的淡字要回來、新那張要讓位
   }
   stage.addEventListener('pointerup', endDrag);
-  stage.addEventListener('pointercancel', endDrag);
+  stage.addEventListener('pointercancel', function(){ endDrag(null) });
 }
+/* 指標現在是不是壓在垃圾桶上（用座標判，不用 elementFromPoint —— 拖曳時指標被元素捕獲了） */
+function overTrash(e){
+  var t = $('pvTrash');
+  if(!t || t.classList.contains('hidden')) return false;
+  var r = t.getBoundingClientRect();
+  var pad = 8;   // 放寬一點，手機上比較好丟
+  return e.clientX >= r.left - pad && e.clientX <= r.right + pad &&
+         e.clientY >= r.top - pad  && e.clientY <= r.bottom + pad;
+}
+/* 有東西可刪才顯示垃圾桶 */
+function syncTrash(){
+  var t = $('pvTrash');
+  if(t) t.classList.toggle('hidden', !S.items.length);
+}
+/* 點垃圾桶＝刪掉目前選中的那一筆（沒選就刪最後加的那一筆） */
+$('pvTrash').addEventListener('click', function(){
+  var it = (S.sel ? itemById(S.sel) : null) || S.items[S.items.length - 1];
+  if(!it) return;
+  removeItem(it.id);
+  renderPreview(); renderItemBar(); renderPrice(); syncTrash();
+});
 
 /* 選中的那個圖文：下面那排小工具（換面、字級、刪除） */
 function renderItemBar(){
@@ -3277,10 +3328,14 @@ function renderPreview(){
        ‧`pointer-events:none` —— 不可以擋住上面 #pvLayer 的拖曳
        ‧深色紙會自動改用淺色字（算一下紙色亮度），不然黑卡上看不到
        ‧直書用 writing-mode:vertical-rl（條批、上下聯）；斗方與橫批橫書 */
-    function clGhost(txt, w, h, vert){
+    /* rot ＝ 示意字要自己轉幾度（老闆 2026-12-08：「斗方的淡字要擺正來」）。
+       斗方整張紙轉了 45 度，字跟著歪，所以傳 -45 把字轉回正的；
+       字轉回正之後要塞進菱形裡，字級得縮 √2 倍，不然會戳出紙外。 */
+    function clGhost(txt, w, h, vert, rot, gface){
       if(!txt) return '';
       var n = txt.length;
       var fs = vert ? Math.min(w * 0.74, h / n * 0.86) : Math.min(h * 0.74, w / n * 0.86);
+      if(rot) fs = fs / 1.4143;
       fs = Math.max(10, Math.round(fs));
       // 紙色亮度 < 0.5 就用淺色字（黑卡、深藍紙那些）
       var hx = mat.hex || '#E8DCC4', L = 0.75;
@@ -3289,16 +3344,20 @@ function renderPreview(){
         L = (((v >> 16) & 255) * 0.299 + ((v >> 8) & 255) * 0.587 + (v & 255) * 0.114) / 255;
       }catch(e){}
       var ink = L < 0.5 ? 'rgba(255,248,235,.22)' : 'rgba(74,48,28,.17)';
-      return '<div class="absolute inset-0 grid place-items-center pointer-events-none" ' +
+      /* data-ghost ＝ 這張紙的落點代號。客人把字放到這張紙上時，淡字要讓位消失
+         （老闆 2026-12-08：「客人選擇的時候淡字就要不見」）—— syncGhosts() 負責。 */
+      return '<div class="cl-ghost absolute inset-0 grid place-items-center pointer-events-none" ' +
+               'data-ghost="' + (gface || '') + '" ' +
                'style="font-family:\'Noto Serif TC\',\'標楷體\',serif;font-weight:700;' +
                  'font-size:' + fs + 'px;line-height:1.02;letter-spacing:.04em;color:' + ink + ';' +
                  (vert ? 'writing-mode:vertical-rl;text-orientation:upright;' : '') +
-               '"><span>' + esc(txt) + '</span></div>';
+               '"><span' + (rot ? ' style="transform:rotate(' + rot + 'deg)"' : '') + '>' +
+                 esc(txt) + '</span></div>';
     }
     /* face ＝ 落點代號：'front' 是量尺那張（整頁只能有一張，itemCm 認它），
        對聯另外兩張用 'cross'（橫批）／'down'（下聯），faceName() 會翻成中文寫進訂單。
        ⚠️ 三張用同一個 ppc，所以不管字拖到哪一張，拿 front 當尺規量出來的公分都是對的。 */
-    function clSheet(cmW, cmH, title, face, ghost, vert){
+    function clSheet(cmW, cmH, title, face, ghost, vert, ghostRot, ghostFace){
       var w = Math.round(cmW * ppc), h = Math.round(cmH * ppc);
       var bw = Math.min(w - 10, Math.max(14, Math.round(fbc.w * ppc)));
       var bh = Math.min(h - 10, Math.max(14, Math.round(fbc.h * ppc)));
@@ -3308,7 +3367,7 @@ function renderPreview(){
                  (face ? ' pv-face" data-face="' + face + '"' : '"') +
                  ' style="width:' + w + 'px;height:' + h + 'px">' +
                  // 示意字畫在最底下，虛線框與客人的圖文都疊在它上面
-                 clGhost(ghost, w, h, vert) +
+                 clGhost(ghost, w, h, vert, ghostRot, ghostFace || face) +
                  // 範圍的字樣寫在最底下那行小字，框裡不再重複標（跟示意字疊在一起會糊成一團）
                  area(bx, by, bw, bh, '') +
                '</div>' +
@@ -3331,7 +3390,8 @@ function renderPreview(){
                   '<div class="pv-face absolute" data-face="front" style="left:' + off + 'px;top:' + off +
                     'px;width:' + dpx + 'px;height:' + dpx + 'px;pointer-events:none"></div>' +
                   '<div style="transform:rotate(45deg)">' +
-                    clSheet(dc, dc, '', '', TXT.dofang, false) +
+                    // 紙轉 45 度，淡字傳 -45 轉回正的；量尺那個框叫 front，淡字也掛同一個代號
+                    clSheet(dc, dc, '', '', TXT.dofang, false, -45, 'front') +
                   '</div>' +
                 '</div>' +
                 '<p class="text-center text-[11px] text-[#7E7565] mt-1 leading-5 tracking-[.1em]">' +
@@ -3383,6 +3443,8 @@ function renderPreview(){
   // 量實際公分要等版面排好；字型晚一步載完寬度會變，所以下一格畫面再量一次
   paintItemCm();
   if(window.requestAnimationFrame) requestAnimationFrame(paintItemCm);
+  syncTrash();              // 有圖文才顯示垃圾桶（老闆 2026-12-08）
+  syncGhosts();             // 紙上有客人的字，淡字就讓位（老闆 2026-12-08）
 
   // 規格說明
   $('specLine').innerHTML = esc(specText()) + '｜' + esc(mat.name) + '｜' +
@@ -4965,10 +5027,31 @@ function buildClPhrases(){
 }
 /* 把一筆圖文移到某張紙的正中間。x,y 是對 #pvBoard 的百分比，所以量兩個框相減就好。
    ⚠️ 要等畫面排好才量得到，所以呼叫順序是 renderPreview() → 這支 → renderPreview()。 */
+/* 這張紙上那個淡字有多大（px）。客人選句子放上去時，字級直接比照淡字
+   （老闆 2026-12-08：「大小直接放大成像淡字的大小」）。 */
+function ghostSize(faceKey){
+  var g = document.querySelector('.cl-ghost[data-ghost="' + faceKey + '"]');
+  if(!g) return null;
+  var fs = parseFloat(getComputedStyle(g).fontSize);
+  return isFinite(fs) && fs > 0 ? Math.max(10, Math.min(200, Math.round(fs))) : null;
+}
+/* 紙上已經有客人的字了，淡字就讓位消失（老闆 2026-12-08）；字拖走或刪掉會自己回來。
+   ⚠️ 要等畫面排好才判得出哪一筆落在哪張紙，所以只在 renderPreview 之後與放開手時跑。 */
+function syncGhosts(){
+  var gs = document.querySelectorAll('.cl-ghost');
+  if(!gs.length) return;
+  var taken = {};
+  S.items.forEach(function(i){ var f = faceOfItem(i.id); if(f) taken[f] = 1 });
+  Array.prototype.forEach.call(gs, function(g){
+    g.style.display = taken[g.getAttribute('data-ghost')] ? 'none' : '';
+  });
+}
 function placeOnFace(it, faceKey){
   var f = document.querySelector('.pv-face[data-face="' + faceKey + '"]');
   var b = $('pvBoard');
   if(!f || !b) return;
+  var gs = ghostSize(faceKey);
+  if(gs) it.size = gs;
   var fr = f.getBoundingClientRect(), br = b.getBoundingClientRect();
   if(!br.width || !br.height) return;
   it.x = Math.min(0.98, Math.max(0.02, (fr.left + fr.width / 2 - br.left) / br.width));
