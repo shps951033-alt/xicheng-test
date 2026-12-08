@@ -369,6 +369,13 @@ section{position:relative}
    如果這條寫在外面，.tool-row.four 會蓋過手機版的單欄設定，變成兩欄擠在一起。 */
 @media(min-width:941px){
   .tool-row.four{grid-template-columns:repeat(2,1fr);max-width:980px;margin:0 auto}
+  /* 五張卡（2026-12-08 加客製紅包袋・春聯）：3 ＋ 2，第二列置中。
+     做法＝切成 6 欄、每張卡跨 2 欄，第 4 張從第 2 欄起跳 → 最後兩張自然置中，
+     不會變成「3 張＋左邊 2 張落單」那種歪掉的版面。
+     ⚠️ 跟 .four 同理，一定要包在這個 min-width 裡，不然會蓋掉手機版的單欄。 */
+  .tool-row.five{grid-template-columns:repeat(6,1fr);max-width:1180px;margin:0 auto}
+  .tool-row.five>*{grid-column:span 2}
+  .tool-row.five>:nth-child(4){grid-column:2/span 2}
 }
 .tool .go.line{display:inline-flex;align-items:center;gap:.55em;background:var(--gold-grad);color:var(--ink);
   padding:.7em 1.4em;border-radius:3px;align-self:flex-start;font-weight:600;box-shadow:0 12px 28px -14px rgba(169,132,63,.7)}
@@ -782,7 +789,7 @@ footer{background:#0d0b08;color:#8a7f6b;padding:64px 0 30px;border-top:1px solid
       <h2 class="reveal d1">1 分鐘，算出你的報價</h2>
       <p class="reveal d1">喜成提供即時試算工具，輸入規格一秒出價。加 LINE、傳一張名片給我們，我們將開通您的專屬報價工具，永久免費使用。</p>
     </div>
-    <div class="tool-row four">
+    <div class="tool-row five">
       <div class="tool reveal d1">
         <span class="badge live">設計師 · 品牌直客</span>
         <h3>名片 · 紙袋 · 紙盒 報價</h3>
@@ -807,8 +814,15 @@ footer{background:#0d0b08;color:#8a7f6b;padding:64px 0 30px;border-top:1px solid
         <p>手邊已經有紙袋，只想加燙金？填紙袋三圍與圖案尺寸，馬上知道燙不燙得下、要多少錢，還會自動幫你算出該寄幾個才夠。</p>
         <a class="go" href="bagfoil/">立即試算報價 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
       </div>
+      <!-- 2026-12-08 上架：客製紅包袋・春聯下單站（/envelope/）。年前旺季，擺在這一區最後一張。 -->
+      <div class="tool reveal d3">
+        <span class="badge live">免加 LINE · 直接下單</span>
+        <h3>客製紅包袋 · 春聯 下單</h3>
+        <p>紅包袋與春聯（單字斗方／四字條批／七字對聯）線上客製。挑紙材、選燙金色、把字拖到想要的位置，即時看到成品樣子與金額，當場下單。</p>
+        <a class="go" href="envelope/">立即客製下單 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      </div>
     </div>
-    <p class="quote-note reveal d2">水晶標與現成紙袋燙金可直接線上試算；名片與代工報價工具加 LINE 傳名片即可索取 · 我們會依你的需求給對應的連結</p>
+    <p class="quote-note reveal d2">水晶標、現成紙袋燙金、紅包袋與春聯都可以直接線上試算下單；名片與代工報價工具加 LINE 傳名片即可索取 · 我們會依你的需求給對應的連結</p>
   </div>
 </section>
 

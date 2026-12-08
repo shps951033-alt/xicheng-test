@@ -15,8 +15,20 @@
 <meta property="og:title" content="客製燙金紅包袋・春聯 線上下單｜喜成燙金印刷">
 <meta property="og:description" content="線上即時預覽燙金效果、自動試算價格。紅包袋與春聯客製，高雄工廠直營。">
 <meta property="og:site_name" content="喜成燙金印刷">
-<!-- 上架前補：<link rel="canonical"> 與 og:url、og:image（等網址定案再加） -->
+<!-- 2026-12-08 上正式站，網址定案 /envelope/（老闆選的，跟 /crystal/、/bagfoil/ 同一層
+     ——這三支都是「客人給規格、線上試算」的客製報價工具，不是挑現成款的公版商品）。
+     ⚠️ canonical 一律寫正式站網址：這份正本同時被部署到內測站與正式站，
+        內測站那份指回正式站才不會跟正式站搶 Google 排名。 -->
+<link rel="canonical" href="https://xicheng-print.com/envelope/">
+<meta property="og:url" content="https://xicheng-print.com/envelope/">
+<!-- 這頁會被直接丟進 LINE 群組，沒有預覽圖等於白丟一次曝光 -->
+<meta property="og:image" content="https://xicheng-print.com/envelope/img/works/w1-1.jpg">
 <link id="favicon" rel="icon" href="img/logo-mark.png"><!-- 啟動時改指向內嵌的 Logo，單檔搬走也不會掉 -->
+
+<!-- 首屏照片底先抓（不預載的話，CSS 解析完才開始下載，第一眼會看到一片黑再跳出照片）。
+     手機只抓 800 那張，別讓它去背 1477（2026-12-08）。 -->
+<link rel="preload" as="image" href="img/bg/hero-envelopes.jpg"     media="(min-width:768px)">
+<link rel="preload" as="image" href="img/bg/hero-envelopes-800.jpg" media="(max-width:767px)">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -45,7 +57,10 @@ tailwind.config = {
 <style>
 /* iOS Safari 的自動放大字會撐破即時預覽的版面（見記憶 ios-text-autosizing-gotcha） */
 html{ -webkit-text-size-adjust:100%; text-size-adjust:100%; scroll-behavior:smooth }
-body{ background:#12100C; color:#EDE4D3 }
+/* 底色掛在 html 上、body 透明 —— 整站底紋（.site-bg）是 z-index:-1 的固定層，
+   body 若再蓋一層不透明底色就會把它遮掉（2026-12-08）。 */
+html{ background:#12100C }
+body{ background:transparent; color:#EDE4D3 }
 
 /* ── 喜成 Logo（內嵌，整頁不依賴外部檔案，丟到哪都不會掉圖）──────────────
    下面兩行很長，是 Logo 的 PNG 資料，看程式時直接跳過。
@@ -106,7 +121,64 @@ body{ background:#12100C; color:#EDE4D3 }
 .no-motion .foil-text,.no-motion .foil-mask{ animation:none }
 .no-motion .glare::after{ animation:none; opacity:.35 }
 @media (prefers-reduced-motion:reduce){
-  .foil-text,.foil-mask,.glare::after,.hero-sheen{ animation:none !important }
+  .foil-text,.foil-mask,.glare::after,
+  .hero-sheen::after,.hero-photo,.site-bg{ animation:none !important }
+}
+
+/* ══ 首屏照片底（老闆 2026-12-08 給的實拍燙金紅包袋）══════════════════
+   三層疊起來：
+     ① .hero-photo  照片鋪滿首屏，做極慢的推近位移（Ken Burns），44 秒一趟、來回不跳接
+     ② .hero-veil   深色面紗，左邊幾乎全黑（標題要讀得到）、右邊留照片、下緣收黑接下一區
+     ③ .hero-sheen  一道很寬很淡的斜向掃光，模擬箔面轉到光線的那一下，13 秒一趟
+   ⚠️ 只動 transform／opacity，不動 width/left 這種會觸發重排的東西，手機才不會卡。
+   ⚠️ 不要用 background-attachment:fixed —— iOS Safari 會抖、會破版（桌曆站踩過）。
+   ⚠️ 照片三個尺寸在 img\bg\：手機吃 800、桌機吃 1477、整站底紋吃 420。原圖是老闆拍的實品。 */
+.hero-photo{
+  position:absolute; inset:-7% -5%; z-index:0; pointer-events:none;
+  background:url('img/bg/hero-envelopes-800.jpg') center/cover no-repeat;
+  filter:saturate(.82) brightness(.92) contrast(1.04);
+  transform:scale(1.05);
+  animation:heroDrift 44s ease-in-out infinite alternate;
+  will-change:transform;
+}
+@media (min-width:768px){ .hero-photo{ background-image:url('img/bg/hero-envelopes.jpg') } }
+@keyframes heroDrift{
+  from{ transform:scale(1.05) translate3d(0,0,0) }
+  to  { transform:scale(1.12) translate3d(-1.8%,-1.4%,0) }
+}
+.hero-veil{
+  position:absolute; inset:0; z-index:1; pointer-events:none;
+  background:
+    /* 示意紅包卡後面再壓一圈暗，卡片的金才跳得出來（不然紅對紅會糊在一起） */
+    radial-gradient(62% 58% at 79% 52%, rgba(10,8,6,.5) 0%, rgba(10,8,6,0) 72%),
+    linear-gradient(100deg, rgba(10,8,6,.95) 0%, rgba(10,8,6,.9) 30%, rgba(10,8,6,.66) 58%, rgba(10,8,6,.5) 100%),
+    linear-gradient(to bottom, rgba(10,8,6,.5) 0%, rgba(10,8,6,0) 26%, rgba(10,8,6,0) 58%, rgba(18,16,12,.96) 100%);
+}
+/* 手機是單欄、字直接壓在照片上，面紗要整片均勻壓深，不能只壓左邊 */
+@media (max-width:767px){
+  .hero-veil{ background:
+    linear-gradient(to bottom, rgba(10,8,6,.84) 0%, rgba(10,8,6,.88) 48%, rgba(18,16,12,.97) 100%) }
+}
+.hero-sheen{ position:absolute; inset:0; z-index:2; pointer-events:none; overflow:hidden }
+.hero-sheen::after{
+  content:''; position:absolute; top:-45%; bottom:-45%; left:0; width:34%;
+  background:linear-gradient(100deg,transparent,rgba(255,238,196,.10) 42%,
+             rgba(255,248,226,.17) 52%,rgba(255,238,196,.08) 62%,transparent);
+  transform:translateX(-170%) rotate(13deg);
+  animation:heroSweep 13s cubic-bezier(.35,0,.2,1) infinite;
+}
+/* 55% 之後停住＝掃完要等一下再來，連續掃會很吵 */
+@keyframes heroSweep{
+  0%{ transform:translateX(-170%) rotate(13deg) }
+  55%,100%{ transform:translateX(400%) rotate(13deg) }
+}
+/* 整站底紋：同一張照片、壓很暗又模糊，只讓區塊之間的縫隙透出一點紅金，
+   不是要看清楚照片，是要整頁不再是一片死黑。要調深淺改 opacity 那行就好。
+   ⚠️ 它是 position:fixed + z-index:-1，所以 <html> 要有底色、<body> 不能再蓋一層不透明底色。 */
+.site-bg{
+  position:fixed; inset:0; z-index:-1; pointer-events:none;
+  background:url('img/bg/hero-envelopes-420.jpg') center/cover no-repeat;
+  opacity:.085; filter:blur(3px) saturate(.75);
 }
 
 /* ── 預覽上可拖曳的圖文（老闆 2026-11-18）──────────────────────────── */
@@ -147,7 +219,13 @@ body{ background:#12100C; color:#EDE4D3 }
 .pv-trash-ic{ font-size:15px }
 .pv-trash.hot{ background:rgba(96,26,20,.92); border-color:#E08A78; border-style:solid;
                color:#FFE6DE; transform:scale(1.12) }
-@media (max-width:520px){ .pv-trash-tx{ display:none } }
+/* 手機只剩一個桶子圖示，照原本的 padding 只有 35×31，手指點不太到 ——
+   撐到 44×44（iOS 建議的最小觸控尺寸）。拖放的判定另外還有 8px 寬容（見 overTrash）。 */
+@media (max-width:520px){
+  .pv-trash{ display:grid; place-items:center; min-width:44px; min-height:44px; padding:0 }
+  .pv-trash-tx{ display:none }
+  .pv-trash-ic{ font-size:18px }
+}
 /* 實際尺寸標籤（老闆 2026-11-18：拖放大縮小時要看得出來是幾公分 × 幾公分）。
    只有選中那一筆才顯示；絕對定位在框下面，不佔位子所以不會把圖推歪。 */
 .pv-cm{ display:none; position:absolute; left:50%; top:100%; transform:translate(-50%,10px);
@@ -291,6 +369,9 @@ section[id]{ scroll-margin-top:76px }
 </head>
 <body class="font-sans antialiased">
 
+<!-- 整站底紋：同一張實拍照片，壓很暗＋模糊，固定在視窗後面（老闆 2026-12-08） -->
+<div class="site-bg" aria-hidden="true"></div>
+
 <!-- ══════════ 草稿提示（價格核定後把 DRAFT_PRICING 改成 false，這條會自動消失）══════════ -->
 <div id="draftBar" class="hidden bg-amber-900/40 border-b border-amber-600/40 text-amber-200 text-[13px] text-center py-2 px-4">
   ⚠️ 本頁價格為<strong class="text-amber-100">草稿版（暫估）</strong>，尚未核定，實際金額以喜成回覆為準。
@@ -339,9 +420,14 @@ section[id]{ scroll-margin-top:76px }
 
 <!-- ══════════ HERO ══════════ -->
 <section id="top" class="relative overflow-hidden border-b border-ink-3">
-  <div class="absolute inset-0 bg-[radial-gradient(90%_70%_at_50%_0%,rgba(168,28,28,.42),transparent_70%)]"></div>
-  <div class="absolute inset-0 stage-grid opacity-40"></div>
-  <div class="relative max-w-7xl mx-auto px-4 sm:px-6 py-14 sm:py-20 grid lg:grid-cols-[1.1fr,.9fr] gap-10 items-center">
+  <!-- 首屏照片底（老闆 2026-12-08 實拍的燙金紅包袋）：照片 → 面紗 → 掃光，三層都不吃點擊 -->
+  <div class="hero-photo" aria-hidden="true"></div>
+  <div class="hero-veil"  aria-hidden="true"></div>
+  <div class="hero-sheen" aria-hidden="true"></div>
+  <div class="absolute inset-0 z-[3] bg-[radial-gradient(90%_70%_at_50%_0%,rgba(168,28,28,.30),transparent_70%)]"></div>
+  <div class="absolute inset-0 z-[3] stage-grid opacity-25"></div>
+  <!-- z-[4]：要壓在上面那四層底之上（它們各自指定了 z-index 0～3） -->
+  <div class="relative z-[4] max-w-7xl mx-auto px-4 sm:px-6 py-14 sm:py-20 grid lg:grid-cols-[1.1fr,.9fr] gap-10 items-center">
     <div>
       <p class="text-[11px] tracking-[.4em] text-gold-dim font-bold mb-5">XI CHENG · HOT FOIL STAMPING</p>
       <h1 class="font-serif font-black leading-[1.28] text-[clamp(26px,6.2vw,46px)] tracking-[.03em]">
@@ -1181,11 +1267,13 @@ section[id]{ scroll-margin-top:76px }
 <script src="papers.js"></script>
 <script>
 /* ══════════════════════════════════════════════════════════════════════
-   價格設定（草稿版）
-   ⚠️ 老闆核定前不要對外。核定後：改下面數字 → DRAFT_PRICING 設 false
+   價格設定
+   ✅ 2026-12-08 老闆核定、上正式站 → DRAFT_PRICING 改 false，頂上那條
+      「草稿版（暫估）」紅字與訂單明細裡的「（草稿價，待確認）」都會消失。
+   ⚠️ 之後若又有一批價沒核定，改回 true 再推，不要只口頭講。
    每一項都是「一個數字一行」，方便直接改。
    ══════════════════════════════════════════════════════════════════════ */
-var DRAFT_PRICING = true;
+var DRAFT_PRICING = false;
 
 /* 橫式紅包袋的開關。老闆 2026-11-05：「橫式都先不要」。
    設 false ＝ 版式選擇整區隱藏、一律直式；橫式的尺寸（landscape）與西式蓋型
@@ -2742,6 +2830,20 @@ function addItem(type, txt, extra){
 function removeItem(id){
   S.items = S.items.filter(function(i){ return i.id !== id });
   if(S.sel === id) S.sel = null;
+  dropPlatesOf(id);
+}
+/* ★ 字被刪掉（丟垃圾桶或按刪除），跟著它開的那塊燙印版也要收掉（2026-12-08 手機巡檢抓到）。
+   不收的話：客人明明少燙一塊，製版費還照收、架版次數也還算三次，金額會多收。
+   ‧只收「跟著字走」的版（有 p.src）；客人自己改過長寬的版已經解除連動（沒有 src），不動它。
+   ‧版列表不能空，全刪光就補一塊空白的回去。 */
+function dropPlatesOf(id){
+  if(!id || !S.plates) return;
+  var keep = S.plates.filter(function(p){ return p.src !== id });
+  if(keep.length === S.plates.length) return;          // 沒有版跟著這筆字，不用動
+  if(!keep.length) keep = [ { color: (S.plates[0] || {}).color || 'bright',
+                              w:0, h:0, area:0, full:false } ];
+  S.plates = keep;
+  buildPlateList();
 }
 /* 每一筆圖文各自上色（老闆 2026-11-18：「示意圖那邊除了金色，還可以選擇其他色箔」）。
    沒有做燙金（只有數位印刷）時就跟著印刷色走，不給他挑箔色。 */
