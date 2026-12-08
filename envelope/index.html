@@ -154,10 +154,17 @@ body{ background:transparent; color:#EDE4D3 }
     linear-gradient(100deg, rgba(10,8,6,.95) 0%, rgba(10,8,6,.9) 30%, rgba(10,8,6,.66) 58%, rgba(10,8,6,.5) 100%),
     linear-gradient(to bottom, rgba(10,8,6,.5) 0%, rgba(10,8,6,0) 26%, rgba(10,8,6,0) 58%, rgba(18,16,12,.96) 100%);
 }
-/* 手機是單欄、字直接壓在照片上，面紗要整片均勻壓深，不能只壓左邊 */
+/* 手機是單欄、字直接壓在照片上，面紗不能只壓左邊，但也不要整片壓死（老闆說照片要明顯一點，2026-12-08）。
+   改成「上淡下深」：
+     ‧0～32%  只有小標籤和大標題 → 壓到 .66，紅包袋的金和紅真的看得出來
+       （大標題字大又粗，無障礙門檻只要 3:1，這裡還有 9:1 以上）
+     ‧60%     開始有小灰字 → 壓到 .80 護住可讀性（小字門檻 4.5:1）
+     ‧100%    收黑接下一區
+   ⚠️ 要再調淡請先量對比度（canvas 取照片亮度→疊面紗 alpha→算 WCAG），別只用眼睛看。 */
 @media (max-width:767px){
   .hero-veil{ background:
-    linear-gradient(to bottom, rgba(10,8,6,.84) 0%, rgba(10,8,6,.88) 48%, rgba(18,16,12,.97) 100%) }
+    linear-gradient(to bottom, rgba(10,8,6,.66) 0%, rgba(10,8,6,.74) 32%,
+                               rgba(10,8,6,.80) 60%, rgba(18,16,12,.96) 100%) }
 }
 .hero-sheen{ position:absolute; inset:0; z-index:2; pointer-events:none; overflow:hidden }
 .hero-sheen::after{
