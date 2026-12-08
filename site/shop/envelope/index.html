@@ -1557,11 +1557,13 @@ var PRICE = {
   },
 
   // 斗方四種尺寸（2026-09-15 老闆指定）。係數以 30×30 為 1.0 往下抓。
+  /* cm ＝ 邊長（公分）。2026-12-08 補這一欄：示意圖要照實際公分畫大小，
+     不要再從 name 這個字串去 parseFloat。 */
   dofangSizes: {
-    s10: { name:'10 × 10 cm', spec:'10 × 10 cm 單字', f:0.42 },
-    s12: { name:'12 × 12 cm', spec:'12 × 12 cm 單字', f:0.50 },
-    s15: { name:'15 × 15 cm', spec:'15 × 15 cm 單字', f:0.62 },
-    s30: { name:'30 × 30 cm', spec:'30 × 30 cm 單字', f:1.00 }
+    s10: { name:'10 × 10 cm', spec:'10 × 10 cm 單字', f:0.42, cm:10 },
+    s12: { name:'12 × 12 cm', spec:'12 × 12 cm 單字', f:0.50, cm:12 },
+    s15: { name:'15 × 15 cm', spec:'15 × 15 cm 單字', f:0.62, cm:15 },
+    s30: { name:'30 × 30 cm', spec:'30 × 30 cm 單字', f:1.00, cm:30 }
   },
 
   /* 燙金製版費 —— 沿用喜成自己定案的規則（見 營運部\同行燙金打凸代報價工具 第 859 行）：
@@ -2068,6 +2070,18 @@ function matCfg(){
 }
 function typeCfg(){ return S.product === 'chunlian' ? PRICE.chunlian.types[S.couplet] : null }
 function sizeCfg(){ return PRICE.dofangSizes[S.dofangSize] }
+/* 示意圖的「主紙」實際是幾公分（量尺與落點判定都吃這支）。
+   紅包袋＝袋身正面；春聯＝那張紙，對聯取**一條**（上下聯同尺寸）。
+   2026-12-08 新增：原本 itemCm() 只認紅包袋，春聯拖字量不出公分。 */
+function mainSheetCm(){
+  if(S.product === 'hongbao'){
+    var sz = hbSizeCfg(), land = S.hbLayout === 'landscape';
+    return { w: land ? sz.l : sz.w, h: land ? sz.w : sz.l };
+  }
+  if(S.couplet === 'dofang'){ var n = sizeCfg().cm || 30; return { w:n, h:n } }
+  var c = S.couplet === 'tiaopi' ? PRICE.chunlian.tiaopiCm : PRICE.chunlian.duilianCm;
+  return { w:c.w, h:c.h };
+}
 function sizeF(){ return S.couplet === 'dofang' ? sizeCfg().f : 1 }
 /* 這件品項在報價單與預覽上怎麼寫尺寸 */
 function specText(){
@@ -2674,7 +2688,18 @@ function faceOfItem(id){
   });
   return hit;
 }
-function faceName(f){ return f === 'front' ? '正面' : f === 'back' ? '背面' : '蓋頭／邊上' }
+/* 落點的名稱。春聯跟紅包袋講法不一樣（2026-12-08）：
+   對聯三張各有名字，斗方／條批只有一張紙。 */
+function faceName(f){
+  if(S.product === 'chunlian'){
+    if(f === 'cross') return '橫批';
+    if(f === 'down')  return '下聯';
+    if(f === 'front') return S.couplet === 'duilian' ? '上聯'
+                           : S.couplet === 'tiaopi' ? '條批' : '斗方';
+    return '紙面外';
+  }
+  return f === 'front' ? '正面' : f === 'back' ? '背面' : '蓋頭／邊上';
+}
 
 /* 拖曳：用事件委派掛在舞台上，重繪後不必重新綁。
    位置用「指標在那一面上的百分比」算，所以 fitStage 把舞台縮放過也不受影響
@@ -2773,12 +2798,11 @@ function itemCm(id){
   var face = document.querySelector('.pv-face[data-face="front"]'); if(!face) return null;
   var r = el.getBoundingClientRect(), f = face.getBoundingClientRect();
   if(!f.width || !f.height || !r.width) return null;
-  var sz = S.product === 'hongbao' ? hbSizeCfg() : null;
-  if(!sz) return null;
-  var land = S.hbLayout === 'landscape';
-  var cmW = land ? sz.l : sz.w, cmH = land ? sz.w : sz.l;
-  return { w: Math.round(r.width / f.width * cmW * 10) / 10,
-           h: Math.round(r.height / f.height * cmH * 10) / 10 };
+  // 2026-12-08：改吃 mainSheetCm()，春聯（斗方／條批／對聯）也量得到公分了
+  var cm = mainSheetCm();
+  if(!cm) return null;
+  return { w: Math.round(r.width / f.width * cm.w * 10) / 10,
+           h: Math.round(r.height / f.height * cm.h * 10) / 10 };
 }
 /* 把量到的公分寫進每一筆的小標籤（選中那一筆才看得到） */
 function paintItemCm(){
@@ -3078,35 +3102,70 @@ function renderPreview(){
     }
 
   } else {
-    // 春聯：紙張本體＋可加工範圍，圖案同樣由完稿檔決定
-    var sheet = function(w, h, extra){
-      var p = Math.round(Math.min(w, h) * 0.09);
-      return '<div class="glare relative ' + mat.css + ' paper-shadow rounded-md overflow-hidden" ' +
-               'style="width:' + w + 'px;height:' + h + 'px">' +
-               area(p, p, w - p * 2, h - p * 2, '') +
-               (extra || '') +
-             '</div>';
-    };
-    if(S.couplet === 'dofang'){
-      html = '<div class="' + foilCss() + ' relative grid place-items-center" style="width:510px;height:510px">' +
-               '<div style="transform:rotate(45deg)">' +
-                 sheet(360, 360, logoMain() ? '<div class="absolute inset-0 grid place-items-center" style="transform:rotate(-45deg)">' +
-                   paint(logoArt(160), 'main') + '</div>' : '') +
+    /* ★★ 春聯示意圖重畫（老闆 2026-12-08：「春聯那邊的還沒完整，示意圖都還不夠清楚」）★★
+       改了四件事：
+         ① 每張紙照**實際公分**的比例畫，紙的下面標款式與尺寸，10×10 跟 30×30 大小看得出差別
+         ② 虛線框改畫**客人自己填的燙印尺寸**（跟紅包袋同一支 foilBoxCm），不再是固定的 9% 內縮
+         ③ 跟紅包袋一樣蓋一層 #pvLayer —— 吉祥話與上傳的圖**可以拖到紙上擺位置**
+            （原本春聯沒有這一層，加了字根本看不到，所以老闆說「還沒完整」）
+         ④ 條批改成**直式**：PRICE.chunlian.tiaopiCm 是 28 寬 × 85 高，舊版畫成橫的，對不起來
+       ⚠️ 不要畫假的示範字 —— 老闆 2026-09-15 定的：版面一律由客人完稿，留白處只畫虛線範圍。
+       ⚠️ 斗方畫**正放的正方形**（完稿就是正的），不再轉 45 度：轉過的元素量到的是外接矩形，
+          itemCm 會差 √2 倍；要看菱形的樣子，下面那行小字有寫「張貼時轉 45 度」。 */
+    var fbc = foilBoxCm();
+    // 每公分幾 px。斗方最大才 30 公分，放大一點才看得清楚；條批／對聯 85 公分用小一點的比例。
+    var ppc = S.couplet === 'dofang' ? 12 : 4.6;
+    var CLC = PRICE.chunlian;
+    /* 一張紙。face:true 的那張掛 .pv-face（量尺與落面判定用，整頁只能有一張）。 */
+    /* face ＝ 落點代號：'front' 是量尺那張（整頁只能有一張，itemCm 認它），
+       對聯另外兩張用 'cross'（橫批）／'down'（下聯），faceName() 會翻成中文寫進訂單。
+       ⚠️ 三張用同一個 ppc，所以不管字拖到哪一張，拿 front 當尺規量出來的公分都是對的。 */
+    function clSheet(cmW, cmH, title, face){
+      var w = Math.round(cmW * ppc), h = Math.round(cmH * ppc);
+      var bw = Math.min(w - 10, Math.max(14, Math.round(fbc.w * ppc)));
+      var bh = Math.min(h - 10, Math.max(14, Math.round(fbc.h * ppc)));
+      var bx = Math.round((w - bw) / 2), by = Math.round((h - bh) / 2);
+      return '<div style="width:' + w + 'px">' +
+               '<div class="glare relative ' + mat.css + ' paper-shadow rounded-md' +
+                 (face ? ' pv-face" data-face="' + face + '"' : '"') +
+                 ' style="width:' + w + 'px;height:' + h + 'px">' +
+                 area(bx, by, bw, bh, S.items.length ? '' : (w >= 150 ? fbc.label : '')) +
                '</div>' +
-             '</div>';
-    } else if(S.couplet === 'tiaopi'){
-      // 比例照成品 85 × 28（2026-11-22 縮短後的尺寸）＝ 3.04 : 1
-      html = '<div class="' + foilCss() + '">' +
-               sheet(540, 178, logoMain() ? '<div class="absolute inset-0 grid place-items-center">' + paint(logoArt(180), 'main') + '</div>' : '') +
-             '</div>';
-    } else {
-      // 上下聯比例照成品 85 × 23 ＝ 3.70 : 1（橫批沒給尺寸，維持原來的示意比例）
-      html = '<div class="' + foilCss() + '">' +
-               '<div class="mx-auto mb-4" style="width:300px">' + sheet(300, 86) + '</div>' +
-               '<div class="flex gap-6 justify-center">' + sheet(104, 385) + sheet(104, 385) + '</div>' +
-               '<p class="text-center text-[11px] text-[#7E7565] mt-3 tracking-[.2em]">橫批＋上下聯一對</p>' +
+               '<p class="text-center text-[11px] text-[#7E7565] mt-2 leading-5 tracking-[.1em]">' +
+                 title + '</p>' +
              '</div>';
     }
+    var board = '', foot = '';
+    if(S.couplet === 'dofang'){
+      var dc = sizeCfg().cm || 30;
+      board = '<div class="flex justify-center">' +
+                clSheet(dc, dc, '斗方 ' + dc + ' × ' + dc + ' 公分', 'front') + '</div>';
+      foot = '完稿正放；張貼時轉 45 度掛成菱形';
+    } else if(S.couplet === 'tiaopi'){
+      board = '<div class="flex justify-center">' +
+                clSheet(CLC.tiaopiCm.w, CLC.tiaopiCm.h,
+                        '四字條批 ' + CLC.tiaopiCm.w + ' × ' + CLC.tiaopiCm.h + ' 公分', 'front') + '</div>';
+      foot = '直式一條，四個字由上往下';
+    } else {
+      /* 對聯一組三張：橫批 ＋ 上下聯。上聯在右邊（面對門的右手邊），所以排列是 下聯｜上聯。
+         橫批老闆沒給尺寸 —— 計價本來就是照「一條 23 × 85」收三張（duilianPieces:3），
+         所以這裡就照同一條紙橫過來畫，並在小字講明以實際確認為準。 */
+      var d = CLC.duilianCm;
+      board = '<div class="flex flex-col items-center gap-4">' +
+                clSheet(d.h, d.w, '橫批（同一條紙橫用，尺寸以實際確認為準）', 'cross') +
+                '<div class="flex gap-5 justify-center items-start">' +
+                  clSheet(d.w, d.h, '下聯（貼左）', 'down') +
+                  clSheet(d.w, d.h, '上聯（貼右）' + '　' + d.w + ' × ' + d.h + ' 公分', 'front') +
+                '</div>' +
+              '</div>';
+      foot = '一組三張：橫批＋上下聯，三張都要上機，計價照三張算';
+    }
+    html = '<div id="pvBoard" class="' + foilCss() + ' relative">' + board +
+             // 圖文層蓋在整張示意圖上（跟紅包袋同一套），客人拖到哪張紙上就是哪張
+             '<div id="pvLayer" class="absolute inset-0">' + S.items.map(itemHtml).join('') + '</div>' +
+           '</div>' +
+           '<p class="text-center text-[11px] text-[#7E7565] mt-3 leading-5 tracking-[.12em]">' +
+             esc(foot) + '　虛線內＝您填的加工範圍</p>';
   }
   /* 預覽那張紙要塗成客人選的顏色（老闆 2026-11-18：「客人選什麼色，示意圖就要改成什麼色」）。
      .m-art 的三段漸層讀這三個變數：本色、暗一點、亮一點，這樣還是有紙的立體感。 */
@@ -4198,11 +4257,16 @@ function applyModeUI(){
         '橫式　<span class="text-gold-light">' + CW.dieFront.w + ' × ' + CW.dieFront.h + ' 公分</span>';
     }
   }
-  // 擺字區只有紅包袋有（春聯的預覽沒有正反面可以放）
-  $('placeBox').classList.toggle('hidden', !hb);
+  /* 擺字區：2026-12-08 起**春聯也有**（老闆：「春聯那邊的還沒完整，示意圖都還不夠清楚」）。
+     原本只有紅包袋能擺字（春聯示意圖沒有可拖的那一層），現在春聯示意圖也有 #pvLayer 了。
+     ⚠️ 自備袋仍然沒有（整個預覽欄都收起來）。 */
+  $('placeBox').classList.toggle('hidden', !hb && S.product !== 'chunlian');
   /* 公版只燙正面、範圍固定（老闆 2026-12-03）→ 說明不能再寫「背面、蓋頭都可以拖」 */
   var ph = $('placeHint');
-  if(ph) ph.textContent = stock
+  if(ph) ph.textContent = S.product === 'chunlian'
+    ? '加字放上去，直接用手指或滑鼠拖到紙上想要的位置'
+      + (S.couplet === 'duilian' ? '；橫批、上聯、下聯三張都可以拖' : '')
+    : stock
     ? '加字放上去，直接用手指或滑鼠拖到喜歡的位置；公版只燙正面，請擺在正面虛線框（置中 '
       + PRICE.hongbao.stockFoil.label + '）裡面'
     : '加字放上去，直接用手指或滑鼠拖到喜歡的位置；正面、背面、蓋頭上都可以拖';
