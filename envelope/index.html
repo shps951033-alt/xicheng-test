@@ -1627,13 +1627,16 @@ var PRICE = {
        各自 max(200, 25×4)＝200，合計 400；不是 50㎠×4＝200。老闆 2026-09-15 特別交代。
      ★ 算式不上頁面：那支代工工具原本就註明「版費算式不給同行看」，這裡對客人同理，
        明細只出總額。 */
-  /* ★ 燙金製版費（老闆 2026-10-12 定案，回到依面積計算）：
-       **版費＝max(250, 燙印面積 × 4.4999)**，逐塊各算各的、不加總面積。
-       ‧4.4999 是老闆給的費率（算完四捨五入，例 100㎠ → 449.99 → 450）。
+  /* ★ 燙金製版費（老闆 2026-10-12 定案、2026-12-08 費率確認為 4.5）：
+       **版費＝max(250, 長 × 寬 × 4.5)**，逐塊各算各的、不加總面積。
+       ‧老闆 2026-12-08：「版費直接按照長×寬×4.5 算出來，算法不用顯示出來」
+         → 費率由 4.4999 改成 4.5（四捨五入後幾乎同值），最低 250 先留著，
+           小版（例 5 × 5 ＝ 112 元）收不回開版的工；要取消再說一聲。
        ‧**算式不給客人看**：明細只出總額與塊數，不寫每平方公分多少錢、也不寫最低 250。
+         2026-12-08 起連填寫欄旁邊的「＝ N cm²」與「正常面積／滿版」也拿掉了。
        ‧**備註「依實際燙印面積另行增減費用」要留著** —— 客人填的面積是估的。
        ‧滿版與否不影響版費（只影響工費 3／4 元那兩檔）。 */
-  foilPlate: { rate:4.4999, min:250, note:'依實際燙印面積另行增減費用' },
+  foilPlate: { rate:4.5, min:250, note:'依實際燙印面積另行增減費用' },
   /* ★ 打凸／打凹版費（老闆 2026-10-12 定案，跟燙金同一套寫法、數字不同）：
        **版費＝max(450, 燙印面積 × 8.4999)**，逐處各算各的、不加總面積。
        一樣只出總額、一樣要備註「依實際燙印面積另行增減費用」。
@@ -2180,24 +2183,19 @@ function specText(){
 
 /* ── 建立 UI（箔色／圖樣／材質選單／樣品牆／FAQ）───────────────────── */
 /* ── 一塊版的「長 × 寬」填寫列（老闆 2026-11-18：面積以客人實際圖稿大小為主）──
-   客人填公分，右邊即時顯示換算出來的平方公分與落在哪一檔；
-   平方公分是算給他看的，不給他直接填（以前填 cm² 等於要客人自己乘，還會跟勾勾打架）。 */
+   客人只填公分的長寬，面積我們自己乘（不給他直接填平方公分，會跟勾勾打架）。 */
+/* ⚠️ 老闆 2026-12-08：**算法不要顯示出來** —— 平方公分、「正常面積／滿版」那兩檔
+   通通拿掉，客人只要填長寬，金額直接出現在右邊明細就好。
+   留著的只有兩件事：沒填時提醒他填、填得比機器能燙的還大時警告。 */
 function plateCalcHtml(p){
   if(!p.area){
     return '<span class="text-crimson-soft">請填長寬</span>';
   }
   var m = foilMaxCm();
-  /* 「正常面積／滿版」那兩檔是紅包袋的工費分檔（老闆 2026-10-12 的 3 元／4 元），
-     春聯的工費是看數量級距、不分這兩檔，所以春聯只寫面積，不要誤導。 */
-  var band = S.product === 'hongbao'
-    ? '<span class="' + (p.full ? 'text-gold-light' : 'text-[#8F8674]') + '">・' +
-      (p.full ? '算滿版那一檔' : '正常面積') + '</span>'
+  return plateOver(p) && m
+    ? '<span class="text-crimson-soft">⚠ 比可燙範圍（' + m.w + ' × ' + m.h +
+      ' 公分，' + m.why + '）還大，我們收到單會跟你確認</span>'
     : '';
-  return '＝ <span class="text-[#EDE4D3]">' + p.area + ' cm²</span>' + band +
-         (plateOver(p) && m
-           ? '<span class="block text-crimson-soft mt-0.5">⚠ 比可燙範圍（' + m.w + ' × ' + m.h +
-             ' 公分，' + m.why + '）還大，我們收到單會跟你確認</span>'
-           : '');
 }
 /* key ＝ 'foil:0'／'emboss:0'／'deboss:1'，一支函式服務三種版 */
 function plateByKey(key){
@@ -2239,24 +2237,20 @@ function buildPlateList(){
       : byoMode()
       ? '一個顏色＝一塊版。<span class="text-gold-light">選您要燙的箔色就好</span>，' +
         '尺寸與位置我們收到單之後用官方 LINE 跟您確認；要燙兩色就多加一塊版。'
-      : '一個顏色＝一塊版。兩色疊燙、或正反面圖案不同，都要各算一塊版——請分別新增，' +
-        '<span class="text-gold-light">尺寸填你圖稿實際要燙多大</span>（該塊版自己的，不要把幾塊版加總）。' +
-        /* 紅包袋的 areaHintLine 2026-12-07 起是空的（老闆要求拿掉）→ 不要再留一個空的 <br> */
-        (S.product === 'hongbao' ? '<span id="areaHintLine"></span>' : '<br><span id="areaHintLine"></span>');
+      /* 老闆 2026-12-08：「這邊版費不用太多贅述，直接請客人填上長寬」→ 只留一句。 */
+      : '一個顏色＝一塊版，兩色疊燙請<span class="text-gold-light">分別新增</span>。' +
+        '請填這塊版<span class="text-gold-light">實際要燙的長寬</span>。' +
+        '<span id="areaHintLine"></span>';
   }
   // 公版：每次重畫都把版的尺寸鎖回 6 × 15，免得從全客製切過來時留著舊數字
   if(isStock()) S.plates.forEach(lockStockPlate);
-  /* ⚠️ 老闆 2026-12-07：**紅包袋這行小字整句拿掉**（原本寫「以你實際圖稿的大小為準…
-       在 6 × 15 公分（90 平方公分）以內算正常面積，超過就跳到滿版那一檔。這款最大可以燙到
-       18 × 24.7 公分」）。計價照舊看 foilArea，填得比刀模還大也照舊會跳提醒，只是不寫出來。
-     春聯那句保留（它的工費看數量級距、不分正常／滿版）。 */
+  /* ⚠️ 老闆 2026-12-07 拿掉紅包袋那整句、2026-12-08 連春聯那句也收掉（「不用太多贅述」）。
+     只留「最大能燙多大」—— 這不是算法，是機台／紙張的硬上限，客人需要知道。
+     計價照舊看 foilArea，填得比刀模大一樣會跳警告，只是不把面積寫出來。 */
   var hint = $('areaHintLine'), m = foilMaxCm();
   if(hint){
-    var maxTxt = m ? '這款最大可以燙到 <span class="text-gold-light">' + m.w + ' × ' + m.h +
-                     ' 公分</span>（' + m.why + '）。' : '';
-    hint.innerHTML = S.product === 'hongbao'
-      ? ''
-      : '燙印面積<span class="text-gold-light">以你實際圖稿的大小為準</span>，請直接填長寬（製版費看這個面積算）。' + maxTxt;
+    hint.innerHTML = m ? '　最大 <span class="text-gold-light">' + m.w + ' × ' + m.h +
+                         ' 公分</span>（' + m.why + '）' : '';
   }
   var opts = FOILS.map(function(f){ return f });
   $('plateList').innerHTML = S.plates.map(function(p, i){
@@ -3725,7 +3719,8 @@ function calc(){
       note: foilPlateCount + ' 塊版（' +
             S.plates.map(function(p){
               var f = FOILS.filter(function(x){ return x.k === p.color })[0];
-              return (f ? f.name : p.color) + (p.full ? '・滿版' : '');
+              // 「滿版」是紅包袋工費的分檔，春聯不看這個 → 春聯不要寫出來（會誤導）
+              return (f ? f.name : p.color) + (p.full && S.product === 'hongbao' ? '・滿版' : '');
             }).join('、') + '），每色一塊、各自計價　※ ' +
             (isFormed() ? (isStock() ? '公版版費固定，不依面積增減' : '自備袋版費固定，不依面積增減')
                         : PRICE.foilPlate.note),
