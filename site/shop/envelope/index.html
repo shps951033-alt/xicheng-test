@@ -154,17 +154,46 @@ body{ background:transparent; color:#EDE4D3 }
     linear-gradient(100deg, rgba(10,8,6,.95) 0%, rgba(10,8,6,.9) 30%, rgba(10,8,6,.66) 58%, rgba(10,8,6,.5) 100%),
     linear-gradient(to bottom, rgba(10,8,6,.5) 0%, rgba(10,8,6,0) 26%, rgba(10,8,6,0) 58%, rgba(18,16,12,.96) 100%);
 }
-/* 手機是單欄、字直接壓在照片上，面紗不能只壓左邊，但也不要整片壓死（老闆說照片要明顯一點，2026-12-08）。
-   改成「上淡下深」：
-     ‧0～32%  只有小標籤和大標題 → 壓到 .66，紅包袋的金和紅真的看得出來
-       （大標題字大又粗，無障礙門檻只要 3:1，這裡還有 9:1 以上）
-     ‧60%     開始有小灰字 → 壓到 .80 護住可讀性（小字門檻 4.5:1）
-     ‧100%    收黑接下一區
-   ⚠️ 要再調淡請先量對比度（canvas 取照片亮度→疊面紗 alpha→算 WCAG），別只用眼睛看。 */
+/* ══ 手機版首屏照片（老闆 2026-12-08 第二輪：「再明顯一點，比例要調整，才看得到完整的圖」）══
+   ⚠️ 原本手機沿用桌機的 cover，照片是 4:3 橫的、首屏是直長條，等於把中間切一條出來放大，
+      客人只看到一片紅，看不出那是一排燙金紅包袋。
+   改法：**盒子做成跟照片一樣的比例**（height:75vw ＝ 寬的 0.75 倍，剛好 800×600 的比例），
+         只佔首屏上緣 → cover 不會裁到任何東西，整張完整露出。
+         下緣用遮罩柔化，不然照片底部會出現一條硬邊。
+   ⚠️ 高度要跟著照片比例走：換照片就要改 75vw（新圖高÷寬 × 100vw）。
+   ⚠️ 推近動畫在手機只做到 1.035（桌機是 1.12）—— 再多就會把邊緣裁掉，違背「看到完整的圖」。 */
 @media (max-width:767px){
+  .hero-photo{
+    inset:0 0 auto 0; height:75vw;
+    background-position:center; background-size:cover;
+    /* 比桌機亮一些：手機螢幕小、又隔著面紗，照桌機那組會太悶 */
+    filter:saturate(.95) brightness(1.04) contrast(1.02);
+    transform:none; transform-origin:center top;
+    animation:heroDriftM 40s ease-in-out infinite alternate;
+    -webkit-mask-image:linear-gradient(to bottom, #000 0%, #000 60%, transparent 100%);
+            mask-image:linear-gradient(to bottom, #000 0%, #000 60%, transparent 100%);
+  }
+  @keyframes heroDriftM{
+    from{ transform:scale(1)     translate3d(0,0,0) }
+    to  { transform:scale(1.035) translate3d(0,-0.5%,0) }
+  }
+  /* 面紗跟著改：照片只在上緣那一塊，所以 0～30% 壓很淡（看得到照片），
+     30% 以下照片已經淡出、剩底色，壓多少都無所謂，收黑接下一區就好。
+       ‧0%   .42 ← 小標籤那一帶，照片最清楚
+       ‧18%  .52 ← 大標題上緣（大字門檻只要 3:1，實測還有 7 倍餘裕）
+       ‧30%  .80 ← 照片已淡出
+     ⚠️ 要再調淡請先量對比度（canvas 取照片亮度→套濾鏡→疊面紗 alpha→算 WCAG），別只用眼睛看。 */
   .hero-veil{ background:
-    linear-gradient(to bottom, rgba(10,8,6,.66) 0%, rgba(10,8,6,.74) 32%,
-                               rgba(10,8,6,.80) 60%, rgba(18,16,12,.96) 100%) }
+    linear-gradient(to bottom, rgba(10,8,6,.42) 0%,  rgba(10,8,6,.52) 18%,
+                               rgba(10,8,6,.80) 30%, rgba(18,16,12,.96) 100%) }
+  /* 11px 的金色小標籤壓在照片最亮那一帶，面紗調淡後對比只剩 2.7 → 給它一塊自己的底。
+     做成膠囊狀，看起來像個標籤，不會像補丁。 */
+  .hero-eyebrow{
+    display:inline-block; padding:5px 11px; border-radius:999px;
+    background:rgba(8,6,4,.66); border:1px solid rgba(197,160,89,.22);
+  }
+  /* 紅光暈降一半：照片本身就是整片紅，再蓋 30% 紅會把紅包袋洗成一片糊 */
+  .hero-glow{ opacity:.5 }
 }
 .hero-sheen{ position:absolute; inset:0; z-index:2; pointer-events:none; overflow:hidden }
 .hero-sheen::after{
@@ -431,12 +460,16 @@ section[id]{ scroll-margin-top:76px }
   <div class="hero-photo" aria-hidden="true"></div>
   <div class="hero-veil"  aria-hidden="true"></div>
   <div class="hero-sheen" aria-hidden="true"></div>
-  <div class="absolute inset-0 z-[3] bg-[radial-gradient(90%_70%_at_50%_0%,rgba(168,28,28,.30),transparent_70%)]"></div>
+  <!-- hero-glow：頂部中央的紅光暈。手機版照片整張露出後，這層 30% 的紅會蓋在照片上、
+       紅配紅把紅包袋洗糊，所以手機降到一半（桌機維持原樣）。 -->
+  <div class="hero-glow absolute inset-0 z-[3] bg-[radial-gradient(90%_70%_at_50%_0%,rgba(168,28,28,.30),transparent_70%)]"></div>
   <div class="absolute inset-0 z-[3] stage-grid opacity-25"></div>
   <!-- z-[4]：要壓在上面那四層底之上（它們各自指定了 z-index 0～3） -->
   <div class="relative z-[4] max-w-7xl mx-auto px-4 sm:px-6 py-14 sm:py-20 grid lg:grid-cols-[1.1fr,.9fr] gap-10 items-center">
     <div>
-      <p class="text-[11px] tracking-[.4em] text-gold-dim font-bold mb-5">XI CHENG · HOT FOIL STAMPING</p>
+      <!-- hero-eyebrow：手機版照片調亮後，這行 11px 金字會壓到照片最亮處（實測對比掉到 2.7），
+           所以手機給它一塊自己的深色底（桌機不用，桌機左邊本來就夠暗）。 -->
+      <p class="hero-eyebrow text-[11px] tracking-[.4em] text-gold-dim font-bold mb-5">XI CHENG · HOT FOIL STAMPING</p>
       <h1 class="font-serif font-black leading-[1.28] text-[clamp(26px,6.2vw,46px)] tracking-[.03em]">
         傳遞溫度的<span class="foil-text foil-bright">燙金工藝</span><br>
         為您的佳節增添<span class="foil-text foil-bright">高雅質感</span>
