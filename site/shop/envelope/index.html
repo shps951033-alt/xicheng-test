@@ -1529,7 +1529,12 @@ var PRICE = {
        ❓ 還沒核的：數位印大小張是不是同價、條批／對聯的**打凸**是不是也要上大機器（基本費會不會
           比 1200 高）。待核，別自己推。 */
     labor: {
-      foil:    { one:3.5, twoReg:4.5, min:1500 },
+      /* ★ 斗方燙金（老闆 2026-12-08 改價）：**一張 5 元**，基本費 1500 不變。
+           原本的 3.5／2 色套準 4.5 整組作廢（4.5 比新的一色價還低，留著會算錯）。
+         ‧perColor:true ＝ 多一色就多過一次機 → 每張 5 × 色數（跟公版紅包袋同一套算法）。
+           ⚠️ 老闆只給了「一張 5 元」，2 色 ×2 是照公版 2026-12-07 的規矩推的，待他核。
+         ‧基本費仍是整筆比一次 1500（不是每架版一次收一次）—— 老闆這次沒改它。 */
+      foil:    { one:5, perColor:true, min:1500 },
       emboss:  { unit:3, min:1200 },
       deboss:  { unit:3, min:1200 },
       /* ★ 老闆 2026-11-23 改口：「單字斗方 數位印刷 一樣無基本費，30*30 公分內的大小一律一張 50 元」
@@ -3567,16 +3572,17 @@ function calc(){
         setDone = true;
       } else if(k === 'foil'){
         var nC = S.plates.length;
-        /* ★ 條批／對聯（laborBy 覆蓋，老闆只給一色價）燙 2 色以上 → 另行報價。
-           ⚠️ 不要拿斗方 3.5→4.5 的 +1 差額去推 5 元／50 元的二色價。 */
-        if(nC >= 2 && !CL.twoReg){
+        /* ★ 斗方（2026-12-08 起 5 元／張）：多一色＝多過一次機，每張 5 × 色數。 */
+        if(CL.perColor){
+          perC = CL.one * nC;
+          note = nC >= 2 ? '燙 ' + nC + ' 色（每色各過一次機）' : '燙一色';
+        } else if(nC >= 2 && !CL.twoReg){
+          /* 老闆沒給二色價的款式 → 另行報價（目前沒有款式走到這條，留著當保險）。 */
           procRows.push({ k:k, name:PRICE.processes[k].name, unit:0, quote:true,
                           note:'這個款式燙 2 色以上要套準、架版次數也不同，價格請用官方 LINE 問我們' });
           return;
-        }
-        if(nC >= 2){
-          /* 老闆只給了「2 色套準」的價，所以 2 色一律照 4.5 算（套準本來就是 2 色的常態）。
-             3 色以上他沒給 → 每多一色先 +1，對客只說會再確認。 */
+        } else if(nC >= 2){
+          /* 有給「2 色套準」價的款式：2 色照那個價，3 色以上每多一色先 +1、對客說會再確認。 */
           perC = CL.twoReg + Math.max(0, nC - 2) * 1;
           note = '燙 ' + nC + ' 色＋套準對位' + (nC > 2 ? '（3 色以上的價格我們會再跟您確認）' : '');
         } else {
@@ -5430,13 +5436,12 @@ function orderText(no){
   L.push('■ 費用試算' + (DRAFT_PRICING ? '（草稿價，待確認）' : ''));
   L.push('‧數量：' + q.qty.toLocaleString('en-US') + ' 份（' +
          '套用 ' + q.tier.q + ' 份級距）');
-  /* 自備袋不是我們出紙，放損改成「請客人多寄備品」那一行（下面另有），這裡不重複講 */
-  if(q.spoilQty && !byoMode()) L.push('‧放損：另備 ' + q.spoilQty + ' 張（' + q.layers + ' 層加工，每層 ' +
-                        PRICE.spoil.min + '～' + PRICE.spoil.max + ' 張），客人實拿仍是 ' +
-                        q.qty.toLocaleString('en-US') + ' 份');
+  /* ★ 老闆 2026-12-08：「放損那行也拿掉」→ 訂單明細也不出現，紙材那一行直接含進去
+       （跟頁面上的試算明細同一個作法；備料張數我們自己工單上算，不寫在客人的單子上）。
+     ⚠️ 自備袋不是我們出紙，本來就沒有放損，另有「請客人多寄備品」那一行。 */
   L.push(byoMode()
     ? '‧紙材：NT$ 0（袋子由客人自備寄來，不計紙材費）'
-    : '‧紙材：' + money(q.paperUnit * q.qty));
+    : '‧紙材：' + money(q.paperUnit * q.qty + (q.spoilCost || 0)));
   q.procRows.forEach(function(p){
     if(p.quote){ L.push('‧' + p.name + '：另行報價（' + p.note + '）'); return }
     L.push('‧' + p.name + '工費：' + money(p.unit * q.qty) + '（' + p.note + '）');
