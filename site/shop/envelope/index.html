@@ -1471,7 +1471,9 @@ var PRICE = {
          ‧**多色就直接乘**（老闆 2026-12-07 補確認）：「公版燙 2 色也是直接成 5，
            例如 100 個燙 2 色＝100×(5＋5)＝1000，算基本費 1200 元」
            ⚠️ 不是自備袋那種逐色加碼（5/6/6/7/8），那套只給自備袋用
-         ‧**基本費 1,200**：整筆比一次，工費總額不到 1,200 就以 1,200 計
+         ‧**基本費 1,200**：2026-12-08 起**每塊版各比一次**（走 foilLaborSum）。
+           30 個燙 3 色 ＝ 1,200×3 ＝ 3,600；300 個燙 3 色 ＝ 1,500×3 ＝ 4,500。
+           ⚠️ 12-07 那句「整筆比一次」已作廢，連同它的例子（100 個 2 色 ＝ 1,200 → 現在 2,400）。
          ‧版費 500／塊版**沒有改**（老闆 2026-12-07：「版費 500 元不用改」），別改成自備袋的 750 */
     stockFoil: { plate:500, labor:5, min:1200, w:6, h:15, cm2:90, label:'6 × 15 公分' },
     /* ★★ 自備袋加工（老闆 2026-12-03 當面給的整組價，取代原本沿用公版那套）★★
@@ -1484,8 +1486,9 @@ var PRICE = {
                  （1 色 5｜2 色 11｜3 色 17｜4 色 24｜5 色 32）
                老闆原話：「燙 100 個燙 2 次，100×(5+6)＝1100 不足 1200，一樣用 1200 算；
                            燙 3 次，100×(5+6+6)＝1700 超過 1200，就是 1700 元計費。」
-       ‧**基本上機費 1,200**：整筆比一次，工費總額不到 1,200 就以 1,200 計
-         （不是每上機一次收一次 —— 100 個燙 5 色也只比這一次）
+       ‧**基本上機費 1,200**：2026-12-08 起**每塊版各比一次**（走 foilLaborSum）。
+         ⚠️ 這推翻了上面那個 12-03 的例子：100 個燙 2 色照新規則是 1,200＋1,200 ＝ **2,400**
+            （不是 1,200）。依「同數字衝突取最新」採新的，老闆若要自備袋維持舊算法再改回來。
        ‧一律單面；客人自備袋子，所以沒有紙錢、沒有放損費（備品請他多寄）
        ⚠️ 6 色以上老闆沒給價 → 先暫用第五色的 8 元往上加，小字會提醒客人會再確認。
        ⚠️ 三套價各走各的，不可互套：公版 500／塊版＋工費 3；自備袋 750／塊版＋逐色累加（5/6/6/7/8）；
@@ -1628,7 +1631,8 @@ var PRICE = {
            原本的 3.5／2 色套準 4.5 整組作廢（4.5 比新的一色價還低，留著會算錯）。
          ‧perColor:true ＝ 多一色就多過一次機 → 每張 5 × 色數（跟公版紅包袋同一套算法）。
            ✅ 2026-12-08 老闆確認「可以」：2 色就是 10／張，不是另訂價。
-         ‧基本費仍是整筆比一次 1500（不是每架版一次收一次）—— 老闆這次沒改它。 */
+         ‧基本費 1500 **每塊版各比一次**（老闆 2026-12-08 當天稍晚再改，走 foilLaborSum）。
+           ⚠️ 原本寫的「整筆比一次 1500、不是每架版收一次」已作廢，別照那句改回去。 */
       foil:    { one:5, perColor:true, min:1500 },
       emboss:  { unit:3, min:1200 },
       deboss:  { unit:3, min:1200 },
@@ -1991,6 +1995,34 @@ function unitWord(){ return clPieces() > 1 ? '組' : '份' }
 /* 春聯吃老闆給的固定工費；紅包袋不走這條。
    基底 ＝ PRICE.chunlian.labor（2026-11-19），再被 laborBy[款式] 覆蓋（2026-11-23 條批／對聯燙金）。
    ⚠️ 用 assign 疊出新物件，不要直接改 PRICE 裡的那包（會汙染到下一次試算）。 */
+/* ★★ 燙金基本費怎麼比 —— 老闆 2026-12-08 定案：**每塊版各自比一次** ★★
+     老闆原話：「只要是燙一塊版 不足基本費就是要收一次基本費，燙 2 塊不一樣的版
+                 每趟一次就要重架一次版 所以要收 2 次基本費。」
+     老闆給的例子（公版紅包袋，一色每個 5 元、基本費 1,200）：
+        30 個燙 3 色 → 每色 5×30＝150，三色都不足 1,200 → 1,200×3 ＝ **3,600**
+       300 個燙 3 色 → 每色 5×300＝1,500，三色都超過 → 1,500×3 ＝ **4,500**
+     一塊版 ＝ 一趟上機 ＝ 一次架版，所以基本費跟著塊版數走，不是整筆只比一次。
+   ⚠️ 差別只出現在「少量多色」：舊算法把各色工費先加總（30 個 3 色 ＝ 450）再跟 1,200 比一次
+      ＝ 1,200，等於少收兩次架版。數量大到每一色都超過基本費時，新舊算法結果完全一樣。
+   ⚠️ 這支是全站燙金基本費的**唯一出口**，三個模式（公版／自備袋／斗方）都走它。
+      要再改規則改這裡，不要各自改各自的，不然又會分岔。
+   rates ＝ 每塊版的「每個（每張）單價」，該版的特殊箔材加價要先加進去再傳進來。 */
+function foilLaborSum(rates, qty, min){
+  var total = 0, below = 0;
+  for(var i = 0; i < rates.length; i++){
+    var raw = qty * rates[i];
+    if(raw < min){ below++; total += min } else { total += raw }
+  }
+  return { total:total, below:below, n:rates.length };
+}
+/* 小字說明：講清楚有幾塊版是靠基本費撐起來的，免得客人以為金額算錯。
+   ⚠️ 照老闆 2026-11-19 的規矩，小字只說做了什麼，不寫單價也不寫基本費金額。 */
+function minFeeNote(r){
+  if(!r.below) return '';
+  if(r.n === 1) return '數量少，這筆以基本費計';
+  return r.below === r.n ? '數量少，' + r.n + ' 塊版各以基本費計'
+                         : '數量少，其中 ' + r.below + ' 塊版以基本費計';
+}
 function clLabor(k){
   if(S.product !== 'chunlian') return null;
   var base = PRICE.chunlian.labor[k];
@@ -2023,8 +2055,9 @@ function moq(){
    ⚠️ 不要把 Math.max(moq(), …) 加回來。 */
 function orderQty(){ var q = Math.floor(+S.qty || 0); return q > 0 ? q : 1 }
 /* 這張單算不算「少量」：拿實際填的數量跟這幾道工序原本的建議起印量比。
-   ★ 老闆 2026-12-07：數量開放任意填之後要補一句提醒 —— 版費、基本上機費都是整張單
-     只收一次，數量少就攤不下來，單價會很難看。這裡只是**提醒**，不擋也不改數字。 */
+   ★ 老闆 2026-12-07：數量開放任意填之後要補一句提醒 —— 版費、基本上機費攤不下來，
+     數量少單價會很難看。這裡只是**提醒**，不擋也不改數字。
+   ⚠️ 2026-12-08 起基本上機費是**每塊版各收一次**（不是整張單一次），提醒的文案已跟著改。 */
 function lowQty(){ return orderQty() < moq() }
 function qtySteps(){
   var m = moq();
@@ -3684,11 +3717,21 @@ function calc(){
         }
         setDone = true;
       } else if(k === 'foil'){
-        var nC = S.plates.length;
-        /* ★ 斗方（2026-12-08 起 5 元／張）：多一色＝多過一次機，每張 5 × 色數。 */
+        var nC = S.plates.length, fxDone = false;
+        /* ★ 斗方（2026-12-08 起 5 元／張）：多一色＝多過一次機，每張 5 × 色數。
+           ★★ 同日老闆再改基本費算法：**每塊版各自比一次 1,500**（見 foilLaborSum）。
+               例：30 張燙 2 色 → 每色 5×30＝150，兩色都不足 → 1,500×2 ＝ 3,000。
+               ⚠️ 取代原本「整筆比一次 1500」那條註解，那句已作廢。 */
         if(CL.perColor){
-          perC = CL.one * nC;
-          note = nC >= 2 ? '燙 ' + nC + ' 色（每色各過一次機）' : '燙一色';
+          var ratesK = S.plates.map(function(p){ return CL.one + (PRICE.foilExtra[p.color] || 0) });
+          var rK = foilLaborSum(ratesK, qty, CL.min);
+          // 先算總額、再回推每張單價，後面 unit × qty 乘回去才會剛好等於總額
+          perC  = rK.total / qty;
+          minOv = 0;              // 基本費已經在 foilLaborSum 裡逐版比過，別再比一次
+          fxDone = true;          // 特殊箔材加價也已經算進 ratesK，下面不要再加
+          note = (nC >= 2 ? '燙 ' + nC + ' 色（每色各架一次版）' : '燙一色') +
+                 (rK.below ? '，' + minFeeNote(rK) : '');
+          if(S.plates.some(function(p){ return PRICE.foilExtra[p.color] })) note += '，含特殊箔材加價';
         } else if(nC >= 2 && !CL.twoReg){
           /* 老闆沒給二色價的款式 → 另行報價（目前沒有款式走到這條，留著當保險）。 */
           procRows.push({ k:k, name:PRICE.processes[k].name, unit:0, quote:true,
@@ -3702,8 +3745,8 @@ function calc(){
           perC = CL.one;
           note = '燙一色';
         }
-        // 特殊箔材加價逐版累加（雷射金／玫瑰金等）
-        var fxC = S.plates.reduce(function(s, p){ return s + (PRICE.foilExtra[p.color] || 0) }, 0);
+        // 特殊箔材加價逐版累加（雷射金／玫瑰金等）；斗方那條已經逐版算進 ratesK 了，跳過
+        var fxC = fxDone ? 0 : S.plates.reduce(function(s, p){ return s + (PRICE.foilExtra[p.color] || 0) }, 0);
         if(fxC){ perC += fxC; note += '，含特殊箔材加價' }
       } else if(k === 'emboss' || k === 'deboss'){
         var mC = (k === 'emboss' ? S.embossPlates : S.debossPlates).length;
@@ -3737,38 +3780,48 @@ function calc(){
            **逐色累加** —— 第 1 色 5、第 2 色 6、第 3 色 6、第 4 色 7、第 5 色 8（每個）。
            老闆原話：「燙 100 個燙 2 次，100×(5+6)＝1100 不足 1200，一樣用 1200 算；
                        燙 3 次，100×(5+6+6)＝1700 超過 1200，就是 1700 元計費。」
-           → 每個單價＝steps 前 nb 項相加；整筆再跟基本上機費 1,200 取大（只比一次）。
+           → **單價表（steps）還是用這組**，但基本費的比法 2026-12-08 已改（見下一段）。
          ⚠️ 不要拿公版那組 foilLabor（3／4／10）來算自備袋。 */
-      var BF = PRICE.hongbao.byoFoil, nb = S.plates.length, perB = 0;
-      for(var ib = 0; ib < nb; ib++){
-        perB += BF.steps[ib] !== undefined ? BF.steps[ib] : BF.extra;
-      }
-      // 特殊箔材的加價逐版累加（雷射金／玫瑰金等），跟其他模式同一套
+      /* ★★ 2026-12-08 老闆改基本費算法：**每塊版各自比一次 1,200**（見 foilLaborSum）。
+           每塊版的「每個單價」仍照逐色累加：第 1 色 5、第 2 色 6、第 3 色 6、第 4 色 7、第 5 色 8。
+           ⚠️ 這條**推翻了**老闆 2026-12-03 自備袋的那個例子
+              （「100 個燙 2 次，100×(5+6)＝1100 不足 1200，一樣用 1200 算」）：
+              照新規則是 第1色 100×5＝500→1,200、第2色 100×6＝600→1,200，合計 **2,400**。
+              依「同數字衝突取最新」採新的；老闆若說自備袋要維持舊算法，把這段換回
+              「先加總再比一次」即可（單價表 steps 不用動）。 */
+      var BF = PRICE.hongbao.byoFoil, nb = S.plates.length;
+      var ratesB = S.plates.map(function(p, i){
+        return (BF.steps[i] !== undefined ? BF.steps[i] : BF.extra) + (PRICE.foilExtra[p.color] || 0);
+      });
+      // 特殊箔材的加價算在該塊版頭上（雷射金／玫瑰金等），跟其他模式同一套
       var fxb = S.plates.reduce(function(s, p){ return s + (PRICE.foilExtra[p.color] || 0) }, 0);
-      perB += fxb;
-      rawC = qty * perB;
-      u = Math.max(BF.min, rawC) / qty;
-      note = nb >= 2 ? '燙 ' + nb + ' 色＋套準對位' : '燙一色';
+      var rB = foilLaborSum(ratesB, qty, BF.min);
+      rawC = rB.total;
+      u = rB.total / qty;
+      note = nb >= 2 ? '燙 ' + nb + ' 色（每色各架一次版）＋套準對位' : '燙一色';
       if(fxb) note += '，含特殊箔材加價';
       if(nb > BF.steps.length) note += '，' + nb + ' 色這個組合的價格我們會再跟您確認';
-      if(rawC < BF.min) note += '，數量少，這筆以基本上機費計';
+      if(rB.below) note += '，' + minFeeNote(rB);
     } else if(k === 'foil' && isStock()){
-      /* ★ 公版（現成紅包袋）的燙金工費（老闆 2026-12-07 改，同日再補確認多色算法）：
-           **每色每個 5 元**（2 色就是 5＋5＝10，不像自備袋那樣逐色加碼），
-           整筆再跟**基本費 1,200** 比一次（只比一次，不是每上機一次收一次）。
-           老闆原話：「公版燙 2 色也是直接乘 5，例如 100 個燙 2 色＝100×(5+5)＝1000，算基本費 1200 元」
+      /* ★ 公版（現成紅包袋）的燙金工費：**每色每個 5 元**（2 色就是 5＋5＝10，
+           不像自備袋那樣逐色加碼；老闆 2026-12-07：「公版燙 2 色也是直接乘 5」）。
+         ★★ 2026-12-08 老闆改基本費算法：**每塊版各自比一次 1,200**（見 foilLaborSum）。
+             30 個燙 3 色 → 150／150／150 三色都不足 → 1,200×3 ＝ 3,600
+            300 個燙 3 色 → 1,500×3 ＝ 4,500
+            ⚠️ 取代 2026-12-07 的「整筆比一次」。老闆當時那個例子（100 個燙 2 色 ＝ 1,200）
+               照新算法是 1,200×2 ＝ 2,400，以新的為準。
          ⚠️ 版費仍是一塊 500（老闆 2026-12-07 明講「版費 500 元不用改」），在下面 ④ 版費那段算。
          ⚠️ 套準不另外收（2 色 10 元這個價本來就含套準，regUnit 一直是 0）。 */
       var SF2 = PRICE.hongbao.stockFoil, ns = S.plates.length;
-      var perS = SF2.labor * ns;
-      // 特殊箔材的加價逐版累加（雷射金／玫瑰金等），跟其他模式同一套
+      // 特殊箔材加價（雷射金／玫瑰金等）算在「該塊版」頭上，再跟基本費比
+      var ratesS = S.plates.map(function(p){ return SF2.labor + (PRICE.foilExtra[p.color] || 0) });
       var fxs = S.plates.reduce(function(s, p){ return s + (PRICE.foilExtra[p.color] || 0) }, 0);
-      perS += fxs;
-      rawC = qty * perS;
-      u = Math.max(SF2.min, rawC) / qty;
-      note = ns >= 2 ? '燙 ' + ns + ' 色' + (S.reg ? '＋套準對位' : '') : '燙一色';
+      var rS = foilLaborSum(ratesS, qty, SF2.min);
+      rawC = rS.total;
+      u = rS.total / qty;
+      note = ns >= 2 ? '燙 ' + ns + ' 色（每色各架一次版）' + (S.reg ? '＋套準對位' : '') : '燙一色';
       if(fxs) note += '，含特殊箔材加價';
-      if(rawC < SF2.min) note += '，數量少，這筆以基本費計';
+      if(rS.below) note += '，' + minFeeNote(rS);
     } else if(k === 'foil' && PRICE[S.product].foilLabor){
       /* 老闆 2026-10-12 的固定價：正常一色 3／滿版一色 4／2 色以上且套準 10。
          ⚠️ 10 元那檔已含套準，不要再疊套準費；也不要再乘版數（10 元就是整個的價）。 */
@@ -4216,8 +4269,11 @@ function renderPrice(){
     var low = lowQty() && !q.big;
     lowNote.classList.toggle('hidden', !low);
     if(low){
+      /* ⚠️ 2026-12-08 起基本費是「每塊版各收一次」，不能再寫「整張單只收一次」（會講錯）。
+         燙多色的少量單特別明顯：每多一色就多一次架版、多一次基本費。 */
       lowNote.innerHTML = '※ 這個數量偏少，<span class="text-gold-light">平均每' + unitWord() +
-        '的單價會比較高</span>——製版費與機器的基本費是整張單只收一次，' +
+        '的單價會比較高</span>——製版費按塊版計，機器的基本費也是' +
+        '<span class="text-gold-light">每塊版各收一次</span>（燙幾色就要架幾次版），' +
         '數量少就攤不下來。還是可以照這個數量下單；想抓一個划算的量，' +
         '也歡迎先用官方 LINE 問我們。';
     }
