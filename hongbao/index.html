@@ -1,0 +1,1123 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!--
+  羊年公版紅包袋・套名下單頁（正本）
+  ‧ 2026-12-09 建。老闆需求：給店家老闆／品牌商／公家機關做尾牙、贈品，店名直接套公版羊年樣式。
+  ‧ 規則（老闆 2026-12-09 原話整理）：
+      現成紅包袋六款、袋價跟客製紅包袋頁（/envelope/）一樣；只有單面；最少 300 個起；
+      燙金價跟公版一樣（每個 5 元、基本費 1,200）、只燙一色、箔色可選；
+      主打免費設計：客人自己填名稱、在示意圖自由拖拉排版，截圖傳官方 LINE；免版費；
+      接單：即日起至 2027/1/8；出貨：依下單先後順序，2027/1/13 開始出貨。
+  ‧ 樣式來源：公版套名紅包袋\樣式原始檔-羊年套公版紅包袋.ai（五個工作區域＝五款，每款 9×18 公分）。
+  ‧ 圖片都內嵌在 assets.js（data URI），所以用檔案直接開也能下載示意圖；部署時 index.html＋assets.js 都要帶。
+  ‧ 數字全部集中在下面 <script> 最上方的 CFG / BAGS，改價只改那裡。
+-->
+<title>羊年公版紅包袋・店名燙金｜免設計費・免版費｜喜成燙金印刷</title>
+<meta name="description" content="2027 羊年公版紅包袋，打上店名就能下單：五款羊年樣式、六款現成紅包袋、單面燙金一色，免設計費、免版費，300 個起。接單至 2027/1/8，1/13 起依序出貨。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="羊年公版紅包袋・店名燙金｜免設計費・免版費">
+<meta property="og:description" content="五款羊年樣式任選，打上店名、拖拉排版，截圖傳 LINE 就完成。300 個起，接單至 2027/1/8。">
+<meta property="og:site_name" content="喜成燙金印刷">
+<link rel="canonical" href="https://xicheng-print.com/shop/hongbao/">
+<meta property="og:url" content="https://xicheng-print.com/shop/hongbao/">
+<meta name="theme-color" content="#FFF7EE">
+<link rel="icon" href="img/logo-mark.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@900&family=LXGW+WenKai+TC:wght@700&display=swap">
+<!-- 圓體另外載：這支掛了不會拖累上面那組 -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&display=swap">
+<script src="assets.js"></script>
+<style>
+:root{
+  --cream:#FFF7EE; --cream-2:#FFEFDF; --card:#FFFFFF;
+  --ink:#1E2640; --ink-2:#4A5270; --muted:#7A7F93; --line:#EADFD2;
+  --red:#E3342F; --red-d:#B8211D; --red-soft:#FFE6E0;
+  --gold:#F2B33D; --gold-soft:#FFF1CC;
+  --mint:#23A877; --mint-soft:#DDF5EA;
+  --line-green:#06C755;
+  --r:20px;
+  --shadow:0 10px 30px rgba(30,38,64,.07);
+}
+*{ box-sizing:border-box }
+html{ -webkit-text-size-adjust:100%; text-size-adjust:100%; scroll-behavior:smooth }
+body{ margin:0; background:var(--cream); color:var(--ink);
+  font-family:'Noto Sans TC',system-ui,-apple-system,'Microsoft JhengHei',sans-serif; font-size:16px; line-height:1.65 }
+img{ max-width:100% }
+a{ color:inherit }
+button,input,select{ font:inherit; color:inherit }
+.num,.en{ font-family:'Fredoka','Noto Sans TC',sans-serif }
+.wrap{ max-width:1180px; margin:0 auto; padding:0 16px }
+.sr{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0) }
+
+/* ── 頂欄 ── */
+.top{ position:relative; z-index:30; background:var(--cream) }
+.top .wrap{ display:flex; align-items:center; justify-content:space-between; height:64px }
+.logo{ display:block; width:150px; height:45px; background:var(--ink);
+  -webkit-mask:var(--logo) left center/contain no-repeat; mask:var(--logo) left center/contain no-repeat }
+.btn-line{ display:inline-flex; align-items:center; gap:8px; background:var(--line-green); color:#fff;
+  text-decoration:none; font-weight:700; border-radius:999px; padding:8px 16px; font-size:15px;
+  box-shadow:0 3px 0 #04a045; transition:transform .12s }
+.btn-line:hover{ transform:translateY(-1px) }
+.btn-line svg{ width:18px; height:18px }
+
+/* ── 首屏 ── */
+.hero{ padding:20px 0 40px; position:relative; overflow:hidden }
+.hero .wrap{ display:grid; gap:28px; align-items:center }
+@media (min-width:900px){ .hero .wrap{ grid-template-columns:1.08fr .92fr } .hero{ padding:36px 0 64px } }
+.tag{ display:inline-flex; align-items:center; gap:8px; background:var(--red-soft); color:var(--red-d);
+  font-weight:700; font-size:14px; border-radius:999px; padding:5px 14px 5px 8px }
+.tag i{ font-style:normal; background:var(--red); color:#fff; border-radius:999px; padding:1px 9px; font-size:12px }
+h1{ font-size:clamp(30px,6.4vw,52px); line-height:1.22; margin:14px 0 14px; font-weight:900; letter-spacing:.01em }
+h1 .hl{ color:var(--red); position:relative; white-space:nowrap }
+h1 .hl::after{ content:''; position:absolute; left:-2%; right:-2%; bottom:.04em; height:.28em;
+  background:var(--gold); opacity:.38; border-radius:6px; z-index:-1 }
+.lead{ font-size:17px; color:var(--ink-2); margin:0 0 18px; max-width:34em }
+.perks{ display:flex; flex-wrap:wrap; gap:8px; margin:0 0 22px; padding:0; list-style:none }
+.perks li{ display:inline-flex; align-items:center; gap:6px; background:#fff; border:1.5px solid var(--ink);
+  border-radius:12px; padding:6px 12px; font-weight:700; font-size:15px; box-shadow:0 3px 0 var(--ink) }
+.perks li b{ color:var(--red) }
+.perks svg{ width:16px; height:16px; color:var(--mint) }
+.cta{ display:inline-flex; align-items:center; gap:10px; background:var(--red); color:#fff; text-decoration:none;
+  font-weight:900; font-size:18px; border-radius:16px; padding:14px 26px; box-shadow:0 5px 0 var(--red-d);
+  transition:transform .12s, box-shadow .12s; border:0; cursor:pointer }
+.cta:hover{ transform:translateY(-2px); box-shadow:0 7px 0 var(--red-d) }
+.cta:active{ transform:translateY(3px); box-shadow:0 2px 0 var(--red-d) }
+.dates{ display:grid; grid-template-columns:1fr 1fr auto; gap:0; margin-top:24px; background:#fff;
+  border-radius:18px; box-shadow:var(--shadow); overflow:hidden; border:1px solid var(--line); max-width:520px }
+.dates>div{ padding:12px 14px }
+.dates>div+div{ border-left:1px dashed var(--line) }
+.dates small{ display:block; font-size:12px; color:var(--muted); font-weight:500 }
+.dates b{ font-size:15px }
+.dates .cd{ background:var(--ink); color:#fff; text-align:center; min-width:92px }
+.dates .cd small{ color:#C9CEE0 }
+.dates .cd b{ font-size:28px; line-height:1.1; color:var(--gold) }
+@media (max-width:420px){ .dates{ grid-template-columns:1fr 1fr } .dates .cd{ grid-column:1/-1; border-left:0!important; display:flex; align-items:center; justify-content:center; gap:10px } }
+.who{ margin-top:14px; font-size:14px; color:var(--muted) }
+
+/* 首屏右邊的三個紅包袋 */
+.fan{ position:relative; height:420px; display:flex; justify-content:center; align-items:center }
+.fan .face{ position:absolute; --fh:330px; box-shadow:0 24px 40px rgba(30,38,64,.22) }
+.fan .f1{ transform:translateX(-118px) rotate(-11deg) translateY(16px) }
+.fan .f2{ transform:translateY(-10px); z-index:2; --fh:360px }
+.fan .f3{ transform:translateX(118px) rotate(10deg) translateY(20px) }
+.sticker{ position:absolute; z-index:3; font-weight:900; border-radius:999px; padding:8px 14px;
+  border:2px solid var(--ink); box-shadow:0 4px 0 var(--ink); background:#fff; font-size:15px; white-space:nowrap }
+.sticker.s1{ top:18px; right:4%; background:var(--gold); transform:rotate(8deg); animation:bob 3.2s ease-in-out infinite }
+.sticker.s2{ bottom:20px; left:2%; background:var(--mint-soft); transform:rotate(-7deg); animation:bob 3.6s .4s ease-in-out infinite }
+@keyframes bob{ 50%{ translate:0 -6px } }
+@media (max-width:899px){ .fan{ height:330px } .fan .face{ --fh:250px } .fan .f2{ --fh:275px } .fan .f1{ transform:translateX(-92px) rotate(-11deg) translateY(12px) } .fan .f3{ transform:translateX(92px) rotate(10deg) translateY(14px) } }
+@media (max-width:380px){ .fan .f1{ transform:translateX(-78px) rotate(-11deg) translateY(12px) } .fan .f3{ transform:translateX(78px) rotate(10deg) translateY(14px) } }
+
+/* ── 四步驟 ── */
+.how{ padding:8px 0 40px }
+.how ol{ list-style:none; margin:0; padding:0; display:grid; gap:12px; grid-template-columns:repeat(2,1fr) }
+@media (min-width:900px){ .how ol{ grid-template-columns:repeat(4,1fr); gap:16px } }
+.how li{ background:#fff; border-radius:var(--r); padding:16px; box-shadow:var(--shadow); border:1px solid var(--line); position:relative }
+.how .n{ display:inline-grid; place-items:center; width:38px; height:38px; border-radius:12px; font-weight:700; font-size:20px;
+  color:#fff; background:var(--red); transform:rotate(-6deg); box-shadow:0 3px 0 var(--red-d) }
+.how li:nth-child(2) .n{ background:var(--gold); color:var(--ink); box-shadow:0 3px 0 #C98E1D; transform:rotate(5deg) }
+.how li:nth-child(3) .n{ background:var(--mint); box-shadow:0 3px 0 #17805A; transform:rotate(-3deg) }
+.how li:nth-child(4) .n{ background:var(--line-green); box-shadow:0 3px 0 #04a045; transform:rotate(6deg) }
+.how h3{ margin:10px 0 2px; font-size:17px }
+.how p{ margin:0; font-size:14px; color:var(--ink-2); line-height:1.6 }
+.sec-title{ font-size:clamp(22px,4vw,30px); font-weight:900; margin:0 0 14px; display:flex; align-items:center; gap:10px }
+.sec-title .dot{ width:12px; height:12px; border-radius:4px; background:var(--red); transform:rotate(45deg) }
+
+/* ── 下單區 ── */
+.build-sec{ padding:8px 0 48px }
+.build{ display:flex; flex-direction:column; gap:16px }
+.pv-wrap{ display:contents }
+@media (min-width:980px){
+  .build{ display:grid; grid-template-columns:400px 1fr; gap:28px; align-items:start }
+  .pv-wrap{ display:block; align-self:stretch }
+}
+/* 預覽卡：手機＝橫條 sticky（左袋右資訊）；電腦＝左欄 sticky */
+.pv{ position:sticky; top:0; z-index:20; background:rgba(255,247,238,.96); margin:0 -16px; padding:10px 16px;
+  border-bottom:1px solid var(--line); display:flex; gap:14px; align-items:center;
+  -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px) }
+.pv .stage{ --fh:34vh; flex:none; position:relative; display:grid; place-items:center; padding:6px }
+.pv.mini .stage{ --fh:15vh }
+.pv .info{ min-width:0; flex:1 }
+@media (min-width:980px){
+  .pv{ top:16px; margin:0; padding:20px; flex-direction:column; align-items:stretch; background:#fff;
+    border:1px solid var(--line); border-radius:24px; box-shadow:var(--shadow) }
+  .pv .stage{ --fh:min(60vh,560px); background:repeating-linear-gradient(45deg,#FBF3EA 0 10px,#F7EDE1 10px 20px);
+    border-radius:16px; padding:22px }
+  .pv-toggle{ display:none!important }
+}
+.pv .k{ font-size:12px; color:var(--muted); display:block; line-height:1.4 }
+.pv .v{ font-weight:900; font-size:15px; line-height:1.35; display:block; overflow:hidden; text-overflow:ellipsis }
+.pv .total{ font-size:22px; font-weight:700; color:var(--red); line-height:1.2 }
+.pv .hint{ font-size:12px; color:var(--ink-2); background:var(--gold-soft); border-radius:10px; padding:6px 10px; margin-top:8px; line-height:1.5 }
+.pv .rows{ display:grid; gap:6px }
+@media (min-width:980px){ .pv .rows{ grid-template-columns:1fr 1fr; gap:10px 14px; margin-top:14px } .pv .rows .wide{ grid-column:1/-1 } .pv .total{ font-size:28px } }
+.pv-toggle{ border:1px solid var(--line); background:#fff; border-radius:999px; font-size:12px; padding:3px 10px; margin-top:8px; cursor:pointer }
+.pv .note{ font-size:12px; color:var(--muted); margin:10px 0 0; text-align:center }
+@media (max-width:979px){ .pv .note{ display:none } }
+
+/* 紅包袋本體（所有預覽共用） */
+.face{ --fh:300px; --bh:18; height:var(--fh); width:calc(var(--fh) * 9 / var(--bh)); position:relative;
+  container-type:inline-size; overflow:hidden; border-radius:4px; background-size:cover; background-position:center;
+  box-shadow:0 14px 28px rgba(30,38,64,.18), inset 0 0 0 1px rgba(0,0,0,.06) }
+.face::after{ content:''; position:absolute; inset:0; pointer-events:none;
+  background:linear-gradient(120deg,rgba(255,255,255,.10),rgba(255,255,255,0) 40%,rgba(0,0,0,.06)) }
+.art{ position:absolute; inset:0; background:var(--foil); background-size:240% 100%;
+  -webkit-mask-size:auto 100%; mask-size:auto 100%; -webkit-mask-repeat:no-repeat; mask-repeat:no-repeat;
+  -webkit-mask-position:center; mask-position:center;
+  filter:drop-shadow(0 .5px 0 rgba(0,0,0,.35)); animation:sheen 7s ease-in-out infinite alternate; pointer-events:none }
+.it{ position:absolute; transform:translate(-50%,-50%); white-space:nowrap; line-height:1.15; padding:.08em .1em;
+  font-size:calc(var(--s) * 100cqw); background:var(--foil); background-size:240% 100%;
+  -webkit-background-clip:text; background-clip:text; color:transparent; -webkit-text-fill-color:transparent;
+  filter:drop-shadow(0 .5px 0 rgba(0,0,0,.35)); animation:sheen 7s ease-in-out infinite alternate; user-select:none; -webkit-user-select:none }
+.it.vert{ writing-mode:vertical-rl; text-orientation:upright; line-height:1.05; padding:.1em .08em }
+.edit .it{ cursor:grab; touch-action:none }
+.edit .it.dragging{ cursor:grabbing }
+.edit .it.sel{ outline:2px dashed rgba(255,255,255,.95); outline-offset:3px; box-shadow:0 0 0 1px rgba(30,38,64,.55) }
+@keyframes sheen{ from{ background-position:0% 0 } to{ background-position:100% 0 } }
+@media (prefers-reduced-motion:reduce){ .art,.it,.sticker{ animation:none } }
+
+/* 箔色 */
+.f-matte     { --foil:linear-gradient(115deg,#9C7E32 0%,#C9AC63 30%,#E2CE9B 45%,#C3A45B 60%,#96762C 80%,#C9AC63 100%) }
+.f-bright    { --foil:linear-gradient(115deg,#8A5F16 0%,#E6C35F 28%,#FFF6CE 45%,#E0B94D 60%,#8A5F16 80%,#E6C35F 100%) }
+.f-rose      { --foil:linear-gradient(115deg,#8E4A3C 0%,#DFA18C 30%,#FFE3D7 45%,#D4886F 60%,#8E4A3C 80%,#DFA18C 100%) }
+.f-mattesilver{ --foil:linear-gradient(115deg,#767C82 0%,#A5ADB3 30%,#C6CDD2 45%,#9AA2A8 60%,#727880 80%,#A5ADB3 100%) }
+.f-silver    { --foil:linear-gradient(115deg,#6E7479 0%,#CBD3D9 30%,#FFFFFF 45%,#BCC5CB 60%,#6E7479 80%,#CBD3D9 100%) }
+.f-laser     { --foil:linear-gradient(115deg,#C9A227 0%,#6FD0C6 18%,#9FB0FF 32%,#FFF3B0 46%,#7ED6C1 62%,#E77CB4 80%,#C9A227 100%) }
+.f-lasersilver{ --foil:linear-gradient(115deg,#8E979E 0%,#7FD6E2 18%,#B3A9F2 32%,#FFFFFF 46%,#8FE5D2 62%,#EFA4CE 80%,#8E979E 100%) }
+.f-black     { --foil:linear-gradient(115deg,#080808 0%,#333333 35%,#5E5E5E 48%,#2A2A2A 62%,#070707 100%) }
+
+/* 步驟卡 */
+.steps{ display:grid; gap:16px; min-width:0 }
+.step{ background:#fff; border-radius:var(--r); padding:18px 16px; box-shadow:var(--shadow); border:1px solid var(--line); min-width:0 }
+@media (min-width:600px){ .step{ padding:22px } }
+.step-h{ display:flex; align-items:center; gap:10px; margin:0 0 4px }
+.step-h .n{ flex:none; display:grid; place-items:center; width:30px; height:30px; border-radius:10px; background:var(--ink); color:#fff; font-weight:700; font-size:16px }
+.step-h h3{ margin:0; font-size:19px; font-weight:900 }
+.step-h .aside{ margin-left:auto; font-size:13px; color:var(--muted); text-align:right }
+.sub{ margin:0 0 14px; color:var(--ink-2); font-size:14px }
+
+/* 款式 */
+.styles{ display:flex; gap:10px; overflow-x:auto; padding:4px 2px 10px; margin:0 -2px; scroll-snap-type:x mandatory }
+@media (min-width:600px){ .styles{ display:grid; grid-template-columns:repeat(5,1fr); overflow:visible } }
+.sty{ flex:none; width:118px; scroll-snap-align:start; border:2px solid var(--line); border-radius:16px; background:#FFFBF6;
+  padding:10px 8px 8px; cursor:pointer; text-align:center; transition:transform .12s,border-color .12s }
+@media (min-width:600px){ .sty{ width:auto } }
+.sty:hover{ transform:translateY(-2px) }
+.sty .face{ --fh:150px; margin:0 auto; box-shadow:0 6px 12px rgba(30,38,64,.16) }
+.sty .code{ display:block; font-size:12px; color:var(--muted); margin-top:8px; font-weight:600; letter-spacing:.04em }
+.sty .nm{ display:block; font-weight:900; font-size:15px; line-height:1.3 }
+.sty[aria-pressed="true"]{ border-color:var(--red); background:#fff; box-shadow:0 4px 0 var(--red) }
+.sty[aria-pressed="true"] .code{ color:var(--red) }
+
+/* 紅包袋 */
+.bags{ display:grid; gap:10px; grid-template-columns:repeat(2,1fr) }
+@media (min-width:700px){ .bags{ grid-template-columns:repeat(3,1fr) } }
+.bag{ display:flex; gap:10px; align-items:center; text-align:left; border:2px solid var(--line); border-radius:16px; background:#FFFBF6;
+  padding:10px; cursor:pointer; min-width:0 }
+.bag .sw{ flex:none; width:42px; height:72px; border-radius:5px; background-size:cover; background-position:center; box-shadow:0 3px 8px rgba(0,0,0,.18) }
+.bag .t{ min-width:0 }
+.bag .nm{ display:block; font-weight:900; font-size:15px; line-height:1.3 }
+.bag .sz{ display:block; font-size:12px; color:var(--muted); line-height:1.45 }
+.bag .pr{ display:inline-block; margin-top:3px; font-size:13px; font-weight:700; color:var(--red-d); background:var(--red-soft); border-radius:8px; padding:0 7px }
+.bag[aria-pressed="true"]{ border-color:var(--red); background:#fff; box-shadow:0 4px 0 var(--red) }
+
+/* 箔色 */
+.foils{ display:flex; flex-wrap:wrap; gap:10px }
+.foil{ display:flex; flex-direction:column; align-items:center; gap:4px; border:0; background:none; cursor:pointer; padding:2px; width:62px }
+.foil .dot{ width:44px; height:44px; border-radius:50%; background:var(--foil); box-shadow:inset 0 -3px 6px rgba(0,0,0,.2),0 2px 5px rgba(0,0,0,.15);
+  outline:3px solid transparent; outline-offset:3px; transition:outline-color .12s }
+.foil span{ font-size:13px; font-weight:700 }
+.foil[aria-pressed="true"] .dot{ outline-color:var(--red) }
+.foil[aria-pressed="true"] span{ color:var(--red) }
+
+/* 名稱 */
+.items-bar{ display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px }
+.chip{ border:1.5px solid var(--line); background:#FFFBF6; border-radius:999px; padding:6px 14px; font-size:14px; font-weight:700; cursor:pointer;
+  max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+.chip[aria-pressed="true"]{ border-color:var(--ink); background:var(--ink); color:#fff }
+.chip.add{ border-style:dashed; color:var(--red-d); border-color:#F1B3A9; background:#fff }
+.chip:disabled{ opacity:.45; cursor:not-allowed }
+.fld{ width:100%; border:2px solid var(--line); border-radius:14px; background:#fff; padding:12px 14px; font-size:18px; font-weight:700; outline:none; transition:border-color .12s }
+.fld:focus{ border-color:var(--ink) }
+.lbl{ display:block; font-size:13px; font-weight:700; color:var(--ink-2); margin:14px 0 6px }
+.seg{ display:flex; flex-wrap:wrap; gap:8px }
+.seg .chip{ font-size:15px }
+.fontchip[data-font="kai"]{ font-family:'LXGW WenKai TC',serif }
+.fontchip[data-font="ming"]{ font-family:'Noto Serif TC',serif; font-weight:900 }
+.fontchip[data-font="hei"]{ font-family:'Noto Sans TC',sans-serif; font-weight:900 }
+.fontchip[data-font="yuan"]{ font-family:'Huninn','Noto Sans TC',sans-serif; font-weight:400 }
+.range-row{ display:flex; align-items:center; gap:12px }
+.range-row input{ flex:1; accent-color:var(--red); height:28px }
+.range-row output{ flex:none; font-size:13px; color:var(--ink-2); min-width:86px; text-align:right }
+.tools{ display:flex; flex-wrap:wrap; gap:8px; margin-top:14px }
+.tbtn{ border:1.5px solid var(--line); background:#fff; border-radius:12px; padding:7px 12px; font-size:14px; font-weight:700; cursor:pointer }
+.tbtn:hover{ border-color:var(--ink) }
+.tbtn.danger{ color:var(--red-d) }
+.warn{ margin:12px 0 0; font-size:13px; color:var(--red-d); background:var(--red-soft); border-radius:10px; padding:8px 12px }
+.tip{ margin:12px 0 0; font-size:13px; color:var(--ink-2); background:var(--cream); border-radius:10px; padding:8px 12px }
+
+/* 數量 */
+.qty-row{ display:flex; align-items:center; gap:10px; flex-wrap:wrap }
+.qty-box{ display:flex; align-items:center; border:2px solid var(--ink); border-radius:16px; overflow:hidden; background:#fff }
+.qty-box button{ width:46px; height:52px; border:0; background:#fff; font-size:22px; font-weight:700; cursor:pointer }
+.qty-box button:hover{ background:var(--cream) }
+.qty-box input{ width:110px; height:52px; border:0; text-align:center; font-size:22px; font-weight:700; outline:none; -moz-appearance:textfield }
+.qty-box input::-webkit-outer-spin-button,.qty-box input::-webkit-inner-spin-button{ -webkit-appearance:none; margin:0 }
+.qty-box span{ padding-right:12px; font-weight:700; color:var(--muted) }
+.chk{ display:flex; gap:10px; align-items:flex-start; cursor:pointer; font-size:15px; font-weight:700; margin-top:14px }
+.chk input{ width:20px; height:20px; accent-color:var(--red); margin-top:3px; flex:none }
+.chk small{ display:block; font-weight:400; color:var(--muted); font-size:13px }
+
+/* 價格明細 */
+.price{ background:var(--ink); color:#fff; border-radius:24px; padding:20px 18px; box-shadow:var(--shadow) }
+@media (min-width:600px){ .price{ padding:24px } }
+.price h3{ margin:0 0 10px; font-size:19px; font-weight:900; display:flex; align-items:center; gap:10px }
+.price h3 small{ margin-left:auto; font-size:12px; font-weight:400; color:#AEB4CC }
+.prow{ display:flex; gap:12px; justify-content:space-between; align-items:baseline; padding:10px 0; border-bottom:1px dashed rgba(255,255,255,.16) }
+.prow .l{ min-width:0 }
+.prow .l b{ display:block; font-size:15px }
+.prow .l small{ display:block; font-size:12.5px; color:#AEB4CC; line-height:1.5 }
+.prow .r{ flex:none; font-weight:700; font-size:16px }
+.prow .free{ color:var(--gold) }
+.prow s{ color:#8E94AE; font-weight:400; margin-right:6px; font-size:13px }
+.ptotal{ display:flex; justify-content:space-between; align-items:flex-end; padding-top:14px; gap:12px }
+.ptotal .l{ font-size:14px; color:#C9CEE0 }
+.ptotal .r{ font-size:34px; font-weight:700; color:var(--gold); line-height:1 }
+.ptotal .per{ display:block; font-size:13px; color:#C9CEE0; text-align:right; margin-top:6px }
+.big-note{ margin-top:14px; background:rgba(227,52,47,.18); border:1px solid rgba(255,140,130,.5); border-radius:12px; padding:10px 12px; font-size:14px }
+
+/* 完成 */
+.done-step{ background:linear-gradient(160deg,#fff 0%,#FFF4E6 100%) }
+.finish{ display:grid; gap:10px; margin-top:6px }
+@media (min-width:600px){ .finish{ grid-template-columns:1.2fr 1fr } }
+.fbtn{ display:flex; align-items:center; justify-content:center; gap:10px; border:0; border-radius:16px; padding:15px 16px; font-size:17px;
+  font-weight:900; cursor:pointer; text-decoration:none; transition:transform .12s }
+.fbtn:hover{ transform:translateY(-2px) }
+.fbtn svg{ width:20px; height:20px; flex:none }
+.fbtn.primary{ background:var(--red); color:#fff; box-shadow:0 5px 0 var(--red-d) }
+.fbtn.ghost{ background:#fff; color:var(--ink); border:2px solid var(--ink); box-shadow:0 4px 0 var(--ink) }
+.fbtn.line{ background:var(--line-green); color:#fff; box-shadow:0 5px 0 #04a045; grid-column:1/-1 }
+.fbtn:disabled{ opacity:.5; cursor:not-allowed; transform:none }
+.flow{ list-style:none; margin:16px 0 0; padding:0; display:grid; gap:8px }
+.flow li{ display:flex; gap:10px; font-size:14px; color:var(--ink-2); align-items:flex-start }
+.flow li b{ flex:none; display:grid; place-items:center; width:22px; height:22px; border-radius:50%; background:var(--gold); color:var(--ink); font-size:12px; margin-top:1px }
+.order-no{ font-size:13px; color:var(--muted); margin:12px 0 0 }
+.closed{ background:var(--red-soft); color:var(--red-d); border-radius:12px; padding:10px 14px; font-weight:700; margin-bottom:12px }
+
+/* FAQ */
+.faq-sec{ padding:8px 0 56px }
+.faq{ display:grid; gap:10px; max-width:860px }
+.faq details{ background:#fff; border:1px solid var(--line); border-radius:16px; padding:0 18px; box-shadow:var(--shadow) }
+.faq summary{ cursor:pointer; list-style:none; padding:16px 28px 16px 0; font-weight:900; font-size:16px; position:relative }
+.faq summary::-webkit-details-marker{ display:none }
+.faq summary::after{ content:'+'; position:absolute; right:0; top:50%; transform:translateY(-50%); font-family:'Fredoka',sans-serif; font-size:24px; color:var(--red); transition:transform .15s }
+.faq details[open] summary::after{ transform:translateY(-50%) rotate(45deg) }
+.faq details p{ margin:0 0 16px; color:var(--ink-2); font-size:15px }
+
+footer{ background:var(--ink); color:#C9CEE0; padding:28px 0 calc(28px + env(safe-area-inset-bottom)); font-size:14px }
+footer .wrap{ display:flex; flex-wrap:wrap; gap:10px 24px; align-items:center; justify-content:space-between }
+footer .logo{ background:#fff; width:140px; height:42px }
+footer a{ color:#fff }
+
+/* 示意圖視窗 */
+.modal{ position:fixed; inset:0; z-index:60; background:rgba(20,24,40,.72); display:none; align-items:center; justify-content:center; padding:16px }
+.modal.open{ display:flex }
+.modal .box{ background:#fff; border-radius:22px; width:min(560px,100%); max-height:calc(100vh - 32px); overflow:auto; padding:18px }
+.modal img{ display:block; width:100%; border-radius:12px; border:1px solid var(--line) }
+.modal h3{ margin:0 0 6px; font-size:19px; font-weight:900 }
+.modal p{ margin:0 0 12px; font-size:14px; color:var(--ink-2) }
+.modal .x{ float:right; border:0; background:var(--cream); width:36px; height:36px; border-radius:50%; font-size:20px; cursor:pointer; line-height:1 }
+.toast{ position:fixed; left:50%; bottom:24px; transform:translate(-50%,20px); background:var(--ink); color:#fff; border-radius:999px; padding:10px 18px;
+  font-weight:700; font-size:15px; opacity:0; transition:.2s; z-index:70; pointer-events:none; max-width:calc(100% - 32px); text-align:center }
+.toast.show{ opacity:1; transform:translate(-50%,0) }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-line" viewBox="0 0 24 24"><path fill="currentColor" d="M12 3C6.5 3 2 6.6 2 11c0 3.9 3.5 7.2 8.3 7.9.3.1.8.2.9.5.1.3.1.7 0 1l-.1.9c0 .3-.2 1 .9.5s6-3.5 8.2-6C21.4 14.2 22 12.7 22 11c0-4.4-4.5-8-10-8zM8.3 13.4H6.4c-.3 0-.5-.2-.5-.5V9.1c0-.3.2-.5.5-.5s.5.2.5.5v3.3h1.4c.3 0 .5.2.5.5s-.2.5-.5.5zm2-.5c0 .3-.2.5-.5.5s-.5-.2-.5-.5V9.1c0-.3.2-.5.5-.5s.5.2.5.5v3.8zm4.5 0c0 .2-.1.4-.3.5h-.2c-.2 0-.3-.1-.4-.2l-2-2.7v2.4c0 .3-.2.5-.5.5s-.5-.2-.5-.5V9.1c0-.2.1-.4.3-.5h.2c.2 0 .3.1.4.2l2 2.7V9.1c0-.3.2-.5.5-.5s.5.2.5.5v3.8zm3.1-2.4c.3 0 .5.2.5.5s-.2.5-.5.5h-1.4v.9h1.4c.3 0 .5.2.5.5s-.2.5-.5.5H16c-.3 0-.5-.2-.5-.5V9.1c0-.3.2-.5.5-.5h1.9c.3 0 .5.2.5.5s-.2.5-.5.5h-1.4v.9h1.4z"/></symbol>
+  <symbol id="i-ok" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-dl" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 19.5h14"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></g></symbol>
+</svg>
+
+<header class="top">
+  <div class="wrap">
+    <a href="https://xicheng-print.com/" class="logo" aria-label="喜成燙金印刷 首頁"></a>
+    <a class="btn-line" href="https://line.me/R/ti/p/%40623bfkyg" target="_blank" rel="noopener">
+      <svg><use href="#i-line"/></svg>官方 LINE
+    </a>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap">
+    <div>
+      <span class="tag"><i class="en">2027</i>丁未羊年・限時專案</span>
+      <h1>打上店名就下單<br><span class="hl">羊年燙金紅包袋</span></h1>
+      <p class="lead">五款羊年公版任選，填入店名、在示意圖上自由拖拉排版，截圖傳給官方 LINE 就完成。尾牙、贈品、春節發送都適合。</p>
+      <ul class="perks">
+        <li><svg><use href="#i-ok"/></svg><b>免</b>設計費</li>
+        <li><svg><use href="#i-ok"/></svg><b>免</b>版費</li>
+        <li><svg><use href="#i-ok"/></svg>單面燙金</li>
+        <li><svg><use href="#i-ok"/></svg><span class="num">300</span> 個起</li>
+      </ul>
+      <a class="cta" href="#build">開始套名 <span aria-hidden="true">→</span></a>
+      <div class="dates" id="dates">
+        <div><small>接單期間</small><b>即日起 ～ <span class="num">2027/1/8</span></b></div>
+        <div><small>開始出貨</small><b><span class="num">2027/1/13</span> 起</b><small>依下單先後順序</small></div>
+        <div class="cd"><small id="cdLbl">收單倒數</small><b class="num" id="cdNum">--</b><small id="cdUnit">天</small></div>
+      </div>
+      <p class="who">適合：店家老闆・品牌商・公家機關・社團協會</p>
+    </div>
+    <div class="fan" id="fan" aria-hidden="true">
+      <span class="sticker s1">免版費！</span>
+      <span class="sticker s2">店名自己排</span>
+    </div>
+  </div>
+</section>
+
+<section class="how">
+  <div class="wrap">
+    <ol>
+      <li><span class="n num">1</span><h3>挑款式</h3><p>五款羊年圖樣，可愛、書法、幾何風都有。</p></li>
+      <li><span class="n num">2</span><h3>選紅包袋＋箔色</h3><p>六款現成紅包袋，八種燙金色任選一色。</p></li>
+      <li><span class="n num">3</span><h3>打上名稱、拖拉排版</h3><p>名稱放哪裡、多大、直的橫的，您說了算。</p></li>
+      <li><span class="n num">4</span><h3>截圖傳 LINE</h3><p>下載示意圖傳給我們，確認完稿就開工。</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="build-sec" id="build">
+  <div class="wrap">
+    <h2 class="sec-title"><span class="dot"></span>開始套名</h2>
+    <div class="build">
+
+      <div class="pv-wrap">
+        <div class="pv" id="pv">
+          <div class="stage" id="stage"></div>
+          <div class="info">
+            <div class="rows">
+              <div><span class="k">款式</span><span class="v" id="pvStyle">—</span></div>
+              <div><span class="k">紅包袋</span><span class="v" id="pvBag">—</span></div>
+              <div><span class="k">燙金色</span><span class="v" id="pvFoil">—</span></div>
+              <div><span class="k">數量</span><span class="v num" id="pvQty">—</span></div>
+              <div class="wide"><span class="k">試算合計（未稅）</span><span class="total num" id="pvTotal">—</span></div>
+            </div>
+            <div class="hint">直接拖拉紅包袋上的文字就能移動位置</div>
+            <button type="button" class="pv-toggle" id="pvToggle">縮小預覽</button>
+          </div>
+          <p class="note">示意圖僅供排版參考，燙金色與紙色以實物為準</p>
+        </div>
+      </div>
+
+      <div class="steps">
+
+        <div class="step">
+          <div class="step-h"><span class="n num">1</span><h3>挑一款羊年樣式</h3></div>
+          <p class="sub">圖樣都是燙金，跟您的名稱同一個顏色。</p>
+          <div class="styles" id="styleList"></div>
+        </div>
+
+        <div class="step">
+          <div class="step-h"><span class="n num">2</span><h3>選現成紅包袋</h3><span class="aside">價格為每個空白袋</span></div>
+          <p class="sub">都是直式、寬 9 公分，尺寸不含蓋頭。</p>
+          <div class="bags" id="bagList"></div>
+        </div>
+
+        <div class="step">
+          <div class="step-h"><span class="n num">3</span><h3>選燙金顏色</h3><span class="aside">只燙一色</span></div>
+          <p class="sub">圖樣和名稱都燙這個顏色，挑一個跟紅包袋最搭的。</p>
+          <div class="foils" id="foilList"></div>
+        </div>
+
+        <div class="step" id="stepName">
+          <div class="step-h"><span class="n num">4</span><h3>打上名稱、拖拉排版</h3></div>
+          <p class="sub">店名、品牌名、單位名稱都可以；最多四行，例如加一行「敬賀」。</p>
+          <div class="items-bar" id="itemBar"></div>
+          <label class="lbl" for="txtInp" style="margin-top:0">文字內容</label>
+          <input id="txtInp" class="fld" maxlength="20" autocomplete="off" placeholder="例：福氣小館">
+          <span class="lbl">字體</span>
+          <div class="seg" id="fontSeg">
+            <button type="button" class="chip fontchip" data-font="kai">楷書</button>
+            <button type="button" class="chip fontchip" data-font="ming">明體</button>
+            <button type="button" class="chip fontchip" data-font="hei">黑體</button>
+            <button type="button" class="chip fontchip" data-font="yuan">圓體</button>
+          </div>
+          <label class="lbl" for="sizeInp">字的大小</label>
+          <div class="range-row">
+            <input id="sizeInp" type="range" min="4" max="30" step="0.5">
+            <output id="sizeOut" class="num"></output>
+          </div>
+          <span class="lbl">排列方向</span>
+          <div class="seg" id="dirSeg">
+            <button type="button" class="chip" data-vert="0">橫的</button>
+            <button type="button" class="chip" data-vert="1">直的</button>
+          </div>
+          <div class="tools">
+            <button type="button" class="tbtn" id="btnCenter">左右置中</button>
+            <button type="button" class="tbtn" id="btnReset">放回建議位置</button>
+            <button type="button" class="tbtn danger" id="btnDel">刪除這行</button>
+          </div>
+          <p class="warn" id="outWarn" hidden>有文字超出紅包袋邊緣了，請拖回來或把字縮小一點。</p>
+          <p class="tip">小提醒：字太細小燙金會糊掉，字高建議 <b>0.5 公分</b>以上。</p>
+        </div>
+
+        <div class="step">
+          <div class="step-h"><span class="n num">5</span><h3>數量與收件</h3><span class="aside"><span class="num">300</span> 個起</span></div>
+          <div class="qty-row">
+            <div class="qty-box">
+              <button type="button" id="qtyMinus" aria-label="減少 100 個">−</button>
+              <input id="qtyInp" type="number" inputmode="numeric" min="300" step="1" value="300" aria-label="數量">
+              <span>個</span>
+              <button type="button" id="qtyPlus" aria-label="增加 100 個">＋</button>
+            </div>
+          </div>
+          <div class="seg" id="qtyQuick" style="margin-top:10px"></div>
+          <p class="warn" id="qtyWarn" hidden></p>
+          <span class="lbl">收件方式</span>
+          <div class="seg" id="shipSeg"></div>
+          <label class="chk"><input type="checkbox" id="invChk">
+            <span>需要開統編發票<small>開三聯式發票，金額另加 5% 稅；不需要就照未稅價收。</small></span></label>
+        </div>
+
+        <div class="price" id="priceBox"></div>
+
+        <div class="step done-step" id="stepDone">
+          <div class="step-h"><span class="n num">6</span><h3>完成！傳給官方 LINE</h3></div>
+          <div class="closed" id="closedNote" hidden>本檔羊年專案已截止收單，仍想訂購請直接傳 LINE 詢問。</div>
+          <p class="sub">下載示意圖（直接截圖也可以），連同訂單內容傳到官方 LINE，我們回覆完稿確認後才開始製作。</p>
+          <div class="finish">
+            <button type="button" class="fbtn primary" id="btnImg"><svg><use href="#i-dl"/></svg>產生示意圖</button>
+            <button type="button" class="fbtn ghost" id="btnCopy"><svg><use href="#i-copy"/></svg>複製訂單內容</button>
+            <a class="fbtn line" id="btnLine" href="https://line.me/R/ti/p/%40623bfkyg" target="_blank" rel="noopener"><svg><use href="#i-line"/></svg>開啟官方 LINE ＠623bfkyg</a>
+          </div>
+          <ol class="flow">
+            <li><b class="num">1</b>按「產生示意圖」存下圖片（或直接截圖這個畫面）</li>
+            <li><b class="num">2</b>按「複製訂單內容」，到官方 LINE 貼上並附上圖片</li>
+            <li><b class="num">3</b>我們回覆完稿與付款方式，確認無誤才開工</li>
+          </ol>
+          <p class="order-no">訂單編號：<span class="num" id="orderNo"></span></p>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="faq-sec">
+  <div class="wrap">
+    <h2 class="sec-title"><span class="dot"></span>常見問題</h2>
+    <div class="faq">
+      <details><summary>真的不用設計費、也不用版費嗎？</summary>
+        <p>是的。這個專案是公版樣式加上您的名稱，完稿我們免費處理，燙金版費也不收，您只需要付紅包袋與燙金工費（再加運費）。</p></details>
+      <details><summary>可以放 Logo、燙兩種顏色，或印在背面嗎？</summary>
+        <p>這個專案只做正面單面、燙一色、放文字名稱。想放 Logo、多色或全客製，請改用 <a href="https://xicheng-print.com/envelope/">客製紅包袋下單頁</a>，或直接傳 LINE 問我們。</p></details>
+      <details><summary>名稱可以放幾行？位置可以隨便擺嗎？</summary>
+        <p>最多四行，每一行都能各自拖拉、調大小、改直的或橫的。完稿會照您示意圖上的位置與大小排，排好會先傳給您確認。</p></details>
+      <details><summary>什麼時候會收到？</summary>
+        <p>接單到 2027/1/8 為止，2027/1/13 開始依下單先後順序出貨，越早下單越早出貨。</p></details>
+      <details><summary>價格有含稅、含運嗎？</summary>
+        <p>頁面上的試算都是未稅價。需要開統編發票另加 5%。運費：宅配 160 元、超商 90 元、工廠自取免費；商品金額滿 5,000 元免運。</p></details>
+      <details><summary>超過 5,000 個可以訂嗎？</summary>
+        <p>可以，數量大的請直接傳 LINE，我們由專人幫您報價。</p></details>
+      <details><summary>示意圖的顏色跟實際一樣嗎？</summary>
+        <p>螢幕上的燙金色與紙色只是模擬，實際以紅包袋與箔材的實物為準；排版位置與字的大小會照您的示意圖做。</p></details>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span class="logo" aria-label="喜成燙金印刷"></span>
+    <span>高雄燙金工廠直營・<a href="https://line.me/R/ti/p/%40623bfkyg" target="_blank" rel="noopener">官方 LINE ＠623bfkyg</a>・<a href="https://xicheng-print.com/envelope/">客製紅包袋</a></span>
+  </div>
+</footer>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+  <div class="box">
+    <button type="button" class="x" id="mClose" aria-label="關閉">×</button>
+    <h3 id="mTitle">示意圖完成了</h3>
+    <p id="mTip">按「下載圖片」存起來；手機也可以長按圖片儲存。</p>
+    <img id="mImg" alt="紅包袋示意圖">
+    <div class="finish" style="margin-top:14px">
+      <a class="fbtn primary" id="mDl" download><svg><use href="#i-dl"/></svg>下載圖片</a>
+      <button type="button" class="fbtn ghost" id="mCopy"><svg><use href="#i-copy"/></svg>複製訂單內容</button>
+      <a class="fbtn line" href="https://line.me/R/ti/p/%40623bfkyg" target="_blank" rel="noopener"><svg><use href="#i-line"/></svg>開啟官方 LINE 傳圖</a>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* ════════════════════════════════════════════════════════════════
+   價格與規則（改價只改這一區）
+   ════════════════════════════════════════════════════════════════ */
+var CFG = {
+  deadline:  '2027-01-08T23:59:59+08:00',   // 接單截止（老闆 2026-12-09）
+  shipStart: '2027/1/13',                   // 開始出貨，依下單先後順序
+  moq: 300,                                 // 最少 300 個
+  bigQty: 5000,                             // 超過就不給線上價，請洽 LINE（同客製紅包袋頁）
+  foilUnit: 5,                              // 燙金工費 每個 5 元（＝公版燙一色，老闆 2026-12-07 定價）
+  foilMin: 1200,                            // 燙金基本費 1,200（300 個起，實際碰不到，留著防呆）
+  plateWas: 500,                            // 原本公版版費 500／塊版 → 本專案免收（只用來畫刪除線）
+  ship: { home:160, cvs:90, self:0 },
+  shipName: { home:'宅配到府', cvs:'超商取貨', self:'工廠自取' },
+  freeShipOver: 5000,
+  taxRate: 0.05,
+  lineUrl: 'https://line.me/R/ti/p/%40623bfkyg',
+  lineId: '＠623bfkyg'
+};
+
+/* 現成紅包袋：名稱／單價／尺寸照客製紅包袋頁（紅包袋春聯\訂購網站）的公版六款，數字要兩邊一致。
+   h ＝ 袋身長（公分，不含蓋頭），寬一律 9。 */
+var BAGS = [
+  { k:'fenghua',  name:'鳳花紋',   unit:1.5, h:18,   flap:'平頭蓋',   desc:'紅底鳳花壓紋' },
+  { k:'fangrong', name:'仿絨',     unit:2.5, h:18,   flap:'平頭蓋',   desc:'絨面觸感' },
+  { k:'jsgold',   name:'金沙黃金', unit:4.0, h:17.5, flap:'中式花頭蓋', desc:'金底細閃' },
+  { k:'jsliu',    name:'珠光麥金', unit:5.7, h:17.6, flap:'圓頭蓋',   desc:'麥金珠光' },
+  { k:'jsred',    name:'珠光酒紅', unit:5.7, h:17.6, flap:'圓頭蓋',   desc:'沉穩酒紅' },
+  { k:'mantian',  name:'滿天星紅', unit:5.5, h:17.6, flap:'圓頭蓋',   desc:'經典紅底金點' }
+];
+
+/* 五款樣式（.ai 五個工作區域，順序同原檔）。
+   def ＝ 名稱的建議位置：x／y 是袋面寬／高的比例（中心點），s ＝ 字高佔袋寬的比例，vert ＝ 直書。 */
+var STYLES = [
+  { k:'y1', code:'Y01', name:'仰首迎春', desc:'書法羊年大吉＋仰望綿羊', def:{ x:.5,  y:.555, s:.12, vert:false } },
+  { k:'y2', code:'Y02', name:'躍羊報喜', desc:'奔躍羊＋英文祝福',       def:{ x:.5,  y:.19,  s:.12, vert:false } },
+  { k:'y3', code:'Y03', name:'綿綿快樂', desc:'羊年快樂＋圓滾滾綿羊',   def:{ x:.8,  y:.36,  s:.11, vert:true  } },
+  { k:'y4', code:'Y04', name:'幾何吉羊', desc:'書法題字＋幾何線條羊',   def:{ x:.5,  y:.095, s:.10, vert:false } },
+  { k:'y5', code:'Y05', name:'捲毛福羊', desc:'手寫字＋捲捲毛綿羊',     def:{ x:.5,  y:.89,  s:.11, vert:false } }
+];
+
+var FOILS = [
+  { k:'bright',      name:'亮金',   stops:['#8A5F16','#E6C35F','#FFF6CE','#E0B94D','#8A5F16'] },
+  { k:'matte',       name:'霧金',   stops:['#9C7E32','#C9AC63','#E2CE9B','#C3A45B','#96762C'] },
+  { k:'rose',        name:'玫瑰金', stops:['#8E4A3C','#DFA18C','#FFE3D7','#D4886F','#8E4A3C'] },
+  { k:'silver',      name:'亮銀',   stops:['#6E7479','#CBD3D9','#FFFFFF','#BCC5CB','#6E7479'] },
+  { k:'mattesilver', name:'霧銀',   stops:['#767C82','#A5ADB3','#C6CDD2','#9AA2A8','#727880'] },
+  { k:'laser',       name:'雷射金', stops:['#C9A227','#6FD0C6','#9FB0FF','#FFF3B0','#E77CB4'] },
+  { k:'lasersilver', name:'雷射銀', stops:['#8E979E','#7FD6E2','#B3A9F2','#FFFFFF','#EFA4CE'] },
+  { k:'black',       name:'黑',     stops:['#080808','#333333','#5E5E5E','#2A2A2A','#070707'] }
+];
+
+var FONTS = {
+  kai:  { name:'楷書', css:"'LXGW WenKai TC','DFKai-SB','BiauKai',serif", w:700 },
+  ming: { name:'明體', css:"'Noto Serif TC','PMingLiU',serif", w:900 },
+  hei:  { name:'黑體', css:"'Noto Sans TC','Microsoft JhengHei',sans-serif", w:900 },
+  yuan: { name:'圓體', css:"'Huninn','Noto Sans TC',sans-serif", w:400 }
+};
+
+/* ════════════════════════════════════════════════════════════════ */
+var A = window.ASSETS || {};
+var $ = function(id){ return document.getElementById(id) };
+function bagOf(k){ return BAGS.filter(function(b){ return b.k === k })[0] || BAGS[0] }
+function styleOf(k){ return STYLES.filter(function(s){ return s.k === k })[0] || STYLES[0] }
+function foilOf(k){ return FOILS.filter(function(f){ return f.k === k })[0] || FOILS[0] }
+function money(n){ return 'NT$' + Math.round(n).toLocaleString('en-US') }
+function money1(n){ return 'NT$' + (Math.round(n * 100) / 100).toLocaleString('en-US') }
+function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c] }) }
+
+/* 圖片做成 CSS class（data URI 只寫一次） */
+(function(){
+  var css = ':root{--logo:url("' + (A.logo || 'img/logo-horiz.png') + '")}';
+  STYLES.forEach(function(s){
+    var u = A[s.k] || ('img/styles/' + s.k + '.png');
+    css += '.m-' + s.k + '{-webkit-mask-image:url("' + u + '");mask-image:url("' + u + '")}';
+  });
+  BAGS.forEach(function(b){
+    css += '.p-' + b.k + '{background-image:url("' + (A[b.k] || ('img/paper/paper-' + b.k + '.jpg')) + '")}';
+  });
+  var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
+})();
+
+/* ── 狀態 ── */
+var uid = 0;
+function newItem(txt, st){
+  var d = (st || styleOf(S && S.style)).def;
+  return { id:++uid, txt:txt, font:'kai', s:d.s, x:d.x, y:d.y, vert:d.vert, moved:false };
+}
+var S = { style:'y1', bag:'mantian', foil:'bright', items:[], sel:0, qty:300, ship:'home', inv:false };
+S.items.push(newItem('您的店名', STYLES[0]));
+S.sel = S.items[0].id;
+var ORDER_NO = (function(){
+  var d = new Date(), p = function(n){ return (n < 10 ? '0' : '') + n };
+  return 'YN' + String(d.getFullYear()).slice(2) + p(d.getMonth() + 1) + p(d.getDate()) + '-' +
+         Math.random().toString(36).slice(2, 6).toUpperCase();
+})();
+
+/* ── 畫一個紅包袋（首屏、款式縮圖、主預覽都用這支） ── */
+function faceHTML(o){
+  var b = bagOf(o.bag);
+  var h = '<div class="face p-' + b.k + ' f-' + o.foil + (o.edit ? ' edit' : '') + (o.cls ? ' ' + o.cls : '') +
+          '" style="--bh:' + b.h + '"' + (o.id ? ' id="' + o.id + '"' : '') + '>' +
+          '<div class="art m-' + o.style + '"></div>';
+  (o.items || []).forEach(function(it){
+    if(!it.txt) return;
+    var f = FONTS[it.font] || FONTS.kai;
+    h += '<span class="it' + (it.vert ? ' vert' : '') + (o.edit && it.id === S.sel ? ' sel' : '') + '" data-id="' + it.id +
+         '" style="left:' + (it.x * 100) + '%;top:' + (it.y * 100) + '%;--s:' + it.s +
+         ';font-family:' + f.css.replace(/"/g, "'") + ';font-weight:' + f.w + '">' + esc(it.txt) + '</span>';
+  });
+  return h + '</div>';
+}
+
+function renderHero(){
+  var demo = [
+    { cls:'f1', style:'y1', bag:'jsred',   foil:'bright', items:[{ id:-1, txt:'好運建設', font:'ming', s:.12, x:.5, y:.555 }] },
+    { cls:'f2', style:'y3', bag:'mantian', foil:'bright', items:[{ id:-2, txt:'福氣小館', font:'kai',  s:.11, x:.8, y:.36, vert:true }] },
+    { cls:'f3', style:'y5', bag:'jsliu',   foil:'rose',   items:[{ id:-3, txt:'晨光咖啡', font:'yuan', s:.11, x:.5, y:.89 }] }
+  ];
+  $('fan').insertAdjacentHTML('beforeend', demo.map(faceHTML).join(''));
+}
+
+function renderStyles(){
+  $('styleList').innerHTML = STYLES.map(function(s){
+    return '<button type="button" class="sty" data-style="' + s.k + '" aria-pressed="' + (s.k === S.style) + '">' +
+      faceHTML({ style:s.k, bag:S.bag, foil:S.foil }) +
+      '<span class="code en">' + s.code + '</span><span class="nm">' + s.name + '</span></button>';
+  }).join('');
+}
+function renderBags(){
+  $('bagList').innerHTML = BAGS.map(function(b){
+    return '<button type="button" class="bag" data-bag="' + b.k + '" aria-pressed="' + (b.k === S.bag) + '">' +
+      '<span class="sw p-' + b.k + '"></span><span class="t"><span class="nm">' + b.name + '</span>' +
+      '<span class="sz">' + b.h + ' × 9 公分・' + b.flap + '</span>' +
+      '<span class="pr num">' + money1(b.unit) + ' / 個</span></span></button>';
+  }).join('');
+}
+function renderFoils(){
+  $('foilList').innerHTML = FOILS.map(function(f){
+    return '<button type="button" class="foil f-' + f.k + '" data-foil="' + f.k + '" aria-pressed="' + (f.k === S.foil) + '">' +
+      '<span class="dot"></span><span>' + f.name + '</span></button>';
+  }).join('');
+}
+
+function renderStage(){
+  $('stage').innerHTML = faceHTML({ id:'mainFace', style:S.style, bag:S.bag, foil:S.foil, items:S.items, edit:true });
+  checkBounds();
+}
+
+function curItem(){ return S.items.filter(function(i){ return i.id === S.sel })[0] || S.items[0] }
+
+function renderEditor(){
+  var it = curItem();
+  var bar = S.items.map(function(x, n){
+    return '<button type="button" class="chip" data-item="' + x.id + '" aria-pressed="' + (it && x.id === it.id) + '">' +
+           '①②③④'[n] + ' ' + esc(x.txt || '（空白）') + '</button>';
+  }).join('');
+  bar += '<button type="button" class="chip add" id="btnAdd"' + (S.items.length >= 4 ? ' disabled' : '') + '>＋ 新增一行</button>';
+  $('itemBar').innerHTML = bar;
+  var dis = !it;
+  ['txtInp', 'sizeInp'].forEach(function(id){ $(id).disabled = dis });
+  if(!it){ $('txtInp').value = ''; $('sizeOut').textContent = ''; return }
+  if(document.activeElement !== $('txtInp')) $('txtInp').value = it.txt;
+  $('sizeInp').value = (it.s * 100).toFixed(1);
+  $('sizeOut').textContent = '字高約 ' + (it.s * 9).toFixed(1) + ' 公分';
+  [].forEach.call(document.querySelectorAll('#fontSeg .chip'), function(c){ c.setAttribute('aria-pressed', c.dataset.font === it.font) });
+  [].forEach.call(document.querySelectorAll('#dirSeg .chip'), function(c){ c.setAttribute('aria-pressed', (c.dataset.vert === '1') === !!it.vert) });
+  $('btnDel').disabled = false;
+}
+
+function renderQtyUI(){
+  $('qtyQuick').innerHTML = [300, 500, 1000, 2000, 3000].map(function(q){
+    return '<button type="button" class="chip num" data-q="' + q + '" aria-pressed="' + (S.qty === q) + '">' + q.toLocaleString('en-US') + '</button>';
+  }).join('');
+  $('shipSeg').innerHTML = Object.keys(CFG.ship).map(function(k){
+    var fee = CFG.ship[k];
+    return '<button type="button" class="chip" data-ship="' + k + '" aria-pressed="' + (S.ship === k) + '">' +
+           CFG.shipName[k] + '　' + (fee ? fee + ' 元' : '免費') + '</button>';
+  }).join('');
+}
+
+/* ── 計價 ── */
+function calc(){
+  var q = S.qty, b = bagOf(S.bag);
+  var bagCost = q * b.unit;
+  var foilCost = Math.max(CFG.foilMin, q * CFG.foilUnit);
+  var sub = bagCost + foilCost;
+  var ship = (S.ship === 'self' || sub >= CFG.freeShipOver) ? 0 : CFG.ship[S.ship];
+  var tax = S.inv ? Math.round((sub + ship) * CFG.taxRate) : 0;
+  return { q:q, bag:b, bagCost:bagCost, foilCost:foilCost, foilU:foilCost / q, sub:sub, ship:ship, tax:tax,
+           total:sub + ship + tax, unit:(sub) / q, big:q > CFG.bigQty };
+}
+
+function renderPrice(){
+  var c = calc();
+  var row = function(l, small, r){
+    return '<div class="prow"><div class="l"><b>' + l + '</b>' + (small ? '<small>' + small + '</small>' : '') + '</div><div class="r num">' + r + '</div></div>';
+  };
+  var h = '<h3>價格試算<small>未稅・即時更新</small></h3>';
+  h += row('紅包袋・' + c.bag.name, money1(c.bag.unit) + ' × ' + c.q.toLocaleString('en-US') + ' 個', money(c.bagCost));
+  h += row('燙金工費（單面一色）', money1(c.foilU) + ' × ' + c.q.toLocaleString('en-US') + ' 個', money(c.foilCost));
+  h += row('燙金版費', '本專案免收', '<s>' + money(CFG.plateWas) + '</s><span class="free">免費</span>');
+  h += row('設計完稿', '套名排版我們處理', '<span class="free">免費</span>');
+  var shipSmall = S.ship === 'self' ? '工廠自取（高雄）'
+    : (c.ship === 0 ? '商品金額滿 ' + money(CFG.freeShipOver) + '，免運費' : CFG.shipName[S.ship] + '・滿 ' + money(CFG.freeShipOver) + ' 免運');
+  h += row('運費', shipSmall, c.ship ? money(c.ship) : '<span class="free">免費</span>');
+  if(S.inv) h += row('營業稅 5%', '開三聯式統編發票', money(c.tax));
+  if(c.big){
+    h += '<div class="ptotal"><div class="l">合計</div><div><div class="r">請洽官方 LINE</div></div></div>' +
+         '<div class="big-note">超過 ' + CFG.bigQty.toLocaleString('en-US') + ' 個由專人報價，請把示意圖與數量傳 LINE 給我們。</div>';
+  } else {
+    h += '<div class="ptotal"><div class="l">' + (S.inv ? '合計（含稅）' : '合計（未稅）') + '</div><div><div class="r num">' + money(c.total) + '</div>' +
+         '<span class="per">平均每個 ' + money1(c.total / c.q) + '</span></div></div>';
+  }
+  $('priceBox').innerHTML = h;
+  $('pvTotal').textContent = c.big ? '請洽 LINE' : money(c.total);
+  $('pvQty').textContent = c.q.toLocaleString('en-US') + ' 個';
+}
+
+function renderInfo(){
+  var s = styleOf(S.style), b = bagOf(S.bag), f = foilOf(S.foil);
+  $('pvStyle').textContent = s.code + ' ' + s.name;
+  $('pvBag').textContent = b.name;
+  $('pvFoil').textContent = f.name;
+}
+
+function renderAll(){
+  renderStyles(); renderBags(); renderFoils(); renderStage(); renderEditor(); renderQtyUI(); renderPrice(); renderInfo();
+}
+
+/* 文字超出袋面就提醒 */
+function checkBounds(){
+  var face = $('mainFace'); if(!face) return;
+  var fr = face.getBoundingClientRect(), out = false;
+  [].forEach.call(face.querySelectorAll('.it'), function(el){
+    var r = el.getBoundingClientRect(), pad = 1;
+    if(r.left < fr.left - pad || r.right > fr.right + pad || r.top < fr.top - pad || r.bottom > fr.bottom + pad) out = true;
+  });
+  $('outWarn').hidden = !out;
+}
+
+/* ── 拖拉 ── */
+var drag = null;
+$('stage').addEventListener('pointerdown', function(e){
+  var el = e.target.closest('.it'); if(!el) return;
+  var id = +el.dataset.id, it = S.items.filter(function(i){ return i.id === id })[0]; if(!it) return;
+  e.preventDefault();
+  var fr = $('mainFace').getBoundingClientRect();
+  drag = { el:el, it:it, fr:fr, sx:e.clientX, sy:e.clientY, ox:it.x, oy:it.y, moved:false };
+  el.setPointerCapture(e.pointerId);
+  if(S.sel !== id){
+    S.sel = id;
+    [].forEach.call(document.querySelectorAll('#mainFace .it'), function(x){ x.classList.toggle('sel', x === el) });
+    renderEditor();
+  }
+  el.classList.add('dragging');
+});
+$('stage').addEventListener('pointermove', function(e){
+  if(!drag) return;
+  var dx = (e.clientX - drag.sx) / drag.fr.width, dy = (e.clientY - drag.sy) / drag.fr.height;
+  if(!drag.moved && Math.abs(e.clientX - drag.sx) + Math.abs(e.clientY - drag.sy) < 3) return;
+  drag.moved = true;
+  var x = Math.min(.98, Math.max(.02, drag.ox + dx)), y = Math.min(.98, Math.max(.02, drag.oy + dy));
+  drag.it.x = x; drag.it.y = y; drag.it.moved = true;
+  drag.el.style.left = (x * 100) + '%'; drag.el.style.top = (y * 100) + '%';
+});
+function endDrag(){
+  if(!drag) return;
+  drag.el.classList.remove('dragging'); drag = null; checkBounds();
+}
+$('stage').addEventListener('pointerup', endDrag);
+$('stage').addEventListener('pointercancel', endDrag);
+
+/* ── 點選事件 ── */
+document.addEventListener('click', function(e){
+  var t;
+  if((t = e.target.closest('[data-style]'))){
+    S.style = t.dataset.style;
+    var st = styleOf(S.style);
+    // 客人還沒拖過的第一行，跟著新款式移到建議位置
+    S.items.forEach(function(it, n){ if(n === 0 && !it.moved){ it.x = st.def.x; it.y = st.def.y; it.s = st.def.s; it.vert = st.def.vert } });
+    renderStyles(); renderStage(); renderEditor(); renderInfo(); return;
+  }
+  if((t = e.target.closest('[data-bag]'))){ S.bag = t.dataset.bag; renderStyles(); renderBags(); renderStage(); renderPrice(); renderInfo(); return }
+  if((t = e.target.closest('[data-foil]'))){ S.foil = t.dataset.foil; renderStyles(); renderFoils(); renderStage(); renderInfo(); return }
+  if((t = e.target.closest('[data-item]'))){ S.sel = +t.dataset.item; renderStage(); renderEditor(); return }
+  if((t = e.target.closest('#btnAdd'))){
+    if(S.items.length >= 4) return;
+    var base = curItem(), n = newItem('敬賀');
+    n.font = base ? base.font : 'kai';
+    n.s = .07; n.vert = false; n.x = .5;
+    n.y = base ? Math.min(.95, base.y + (base.vert ? .2 : .08)) : .5;
+    n.moved = true;
+    S.items.push(n); S.sel = n.id;
+    renderStage(); renderEditor();
+    $('txtInp').focus(); $('txtInp').select(); return;
+  }
+  if((t = e.target.closest('#fontSeg .chip'))){ var it = curItem(); if(it){ it.font = t.dataset.font; renderStage(); renderEditor() } return }
+  if((t = e.target.closest('#dirSeg .chip'))){ var it2 = curItem(); if(it2){ it2.vert = t.dataset.vert === '1'; renderStage(); renderEditor() } return }
+  if((t = e.target.closest('[data-q]'))){ setQty(+t.dataset.q); return }
+  if((t = e.target.closest('[data-ship]'))){ S.ship = t.dataset.ship; renderQtyUI(); renderPrice(); return }
+});
+$('txtInp').addEventListener('input', function(){
+  var it = curItem(); if(!it) return;
+  it.txt = this.value; renderStage(); renderEditor();
+});
+$('sizeInp').addEventListener('input', function(){
+  var it = curItem(); if(!it) return;
+  it.s = +this.value / 100;
+  var el = document.querySelector('#mainFace .it[data-id="' + it.id + '"]');
+  if(el) el.style.setProperty('--s', it.s);
+  $('sizeOut').textContent = '字高約 ' + (it.s * 9).toFixed(1) + ' 公分';
+  checkBounds();
+});
+$('btnCenter').addEventListener('click', function(){ var it = curItem(); if(it){ it.x = .5; it.moved = true; renderStage() } });
+$('btnReset').addEventListener('click', function(){
+  var it = curItem(); if(!it) return;
+  var d = styleOf(S.style).def, first = S.items[0] === it;
+  if(first){ it.x = d.x; it.y = d.y; it.s = d.s; it.vert = d.vert; it.moved = false }
+  else { it.x = .5; it.y = Math.min(.95, S.items[0].y + .08) }
+  renderStage(); renderEditor();
+});
+$('btnDel').addEventListener('click', function(){
+  var it = curItem(); if(!it) return;
+  S.items = S.items.filter(function(x){ return x !== it });
+  S.sel = S.items.length ? S.items[S.items.length - 1].id : 0;
+  renderStage(); renderEditor();
+});
+$('pvToggle').addEventListener('click', function(){
+  var m = $('pv').classList.toggle('mini');
+  this.textContent = m ? '放大預覽' : '縮小預覽';
+  setTimeout(checkBounds, 50);
+});
+
+/* ── 數量 ── */
+function setQty(q, keepInput){
+  q = Math.floor(+q || 0);
+  var w = $('qtyWarn');
+  if(q < CFG.moq){ w.hidden = false; w.textContent = '最少 ' + CFG.moq + ' 個起，先幫您以 ' + CFG.moq + ' 個試算。'; q = CFG.moq }
+  else w.hidden = true;
+  S.qty = q;
+  if(!keepInput) $('qtyInp').value = q;
+  renderQtyUI(); renderPrice();
+}
+$('qtyInp').addEventListener('input', function(){ if(+this.value >= CFG.moq) setQty(this.value, true) });
+$('qtyInp').addEventListener('change', function(){ setQty(this.value) });
+$('qtyMinus').addEventListener('click', function(){ setQty(Math.max(CFG.moq, S.qty - 100)) });
+$('qtyPlus').addEventListener('click', function(){ setQty(S.qty + 100) });
+$('invChk').addEventListener('change', function(){ S.inv = this.checked; renderPrice() });
+
+/* ── 倒數與截止 ── */
+var CLOSED = false;
+(function(){
+  var left = new Date(CFG.deadline).getTime() - Date.now();
+  if(left <= 0){
+    CLOSED = true;
+    $('cdLbl').textContent = '本檔'; $('cdNum').textContent = '已截止'; $('cdNum').style.fontSize = '18px'; $('cdUnit').textContent = '';
+    $('closedNote').hidden = false; $('btnImg').disabled = true;
+  } else {
+    var d = Math.ceil(left / 86400000);
+    $('cdNum').textContent = d; $('cdUnit').textContent = d <= 1 ? '今天截止' : '天';
+  }
+})();
+
+/* ════════════════════════════════════════════════════════════════
+   示意圖：自己用 canvas 畫（燙金遮罩、漸層字），不靠截圖套件
+   ════════════════════════════════════════════════════════════════ */
+function loadImg(src){
+  return new Promise(function(res, rej){ var i = new Image(); i.onload = function(){ res(i) }; i.onerror = rej; i.src = src });
+}
+function foilGrad(ctx, x, y, w, h, f){
+  var a = 115 * Math.PI / 180, dx = Math.sin(a), dy = -Math.cos(a);
+  var len = Math.abs(w * dx) + Math.abs(h * dy), cx = x + w / 2, cy = y + h / 2;
+  var g = ctx.createLinearGradient(cx - dx * len / 2, cy - dy * len / 2, cx + dx * len / 2, cy + dy * len / 2);
+  f.stops.forEach(function(c, i){ g.addColorStop(i / (f.stops.length - 1), c) });
+  return g;
+}
+function roundRect(ctx, x, y, w, h, r){
+  ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+}
+/* 畫袋面（paper＋燙金），回傳一張 canvas */
+function drawFace(fw, fh, paper, mask){
+  var b = bagOf(S.bag), f = foilOf(S.foil);
+  var c = document.createElement('canvas'); c.width = fw; c.height = fh;
+  var x = c.getContext('2d');
+  // 紙：cover
+  var sc = Math.max(fw / paper.width, fh / paper.height), pw = paper.width * sc, ph = paper.height * sc;
+  x.drawImage(paper, (fw - pw) / 2, (fh - ph) / 2, pw, ph);
+  var lg = x.createLinearGradient(0, 0, fw, fh);
+  lg.addColorStop(0, 'rgba(255,255,255,.10)'); lg.addColorStop(.4, 'rgba(255,255,255,0)'); lg.addColorStop(1, 'rgba(0,0,0,.06)');
+  x.fillStyle = lg; x.fillRect(0, 0, fw, fh);
+  // 燙金層：圖樣＋文字畫成黑色，再用 source-in 換成箔色漸層
+  var L = document.createElement('canvas'); L.width = fw; L.height = fh;
+  var l = L.getContext('2d');
+  var mh = fh, mw = mask.width * (fh / mask.height);           // 跟 CSS 一樣：高度貼齊、置中
+  l.drawImage(mask, (fw - mw) / 2, 0, mw, mh);
+  S.items.forEach(function(it){
+    if(!it.txt) return;
+    var F = FONTS[it.font] || FONTS.kai, fs = it.s * fw;
+    l.fillStyle = '#000';
+    l.font = F.w + ' ' + fs + 'px ' + F.css;
+    var cx = it.x * fw, cy = it.y * fh;
+    if(it.vert){
+      var chars = Array.from(it.txt), step = fs * 1.0, top = cy - step * chars.length / 2 + step / 2;
+      l.textAlign = 'center'; l.textBaseline = 'middle';
+      chars.forEach(function(ch, i){ l.fillText(ch, cx, top + i * step) });
+    } else {
+      l.textAlign = 'center'; l.textBaseline = 'middle';
+      l.fillText(it.txt, cx, cy);
+    }
+  });
+  l.globalCompositeOperation = 'source-in';
+  l.fillStyle = foilGrad(l, 0, 0, fw, fh, f); l.fillRect(0, 0, fw, fh);
+  x.save(); x.shadowColor = 'rgba(0,0,0,.35)'; x.shadowOffsetY = Math.max(1, fw / 400);
+  x.drawImage(L, 0, 0); x.restore();
+  return c;
+}
+function wrapText(ctx, text, maxW){
+  var out = [], line = '';
+  Array.from(text).forEach(function(ch){
+    if(ch === '\n'){ out.push(line); line = ''; return }
+    if(ctx.measureText(line + ch).width > maxW && line){ out.push(line); line = ch } else line += ch;
+  });
+  if(line) out.push(line);
+  return out;
+}
+function buildImage(){
+  var b = bagOf(S.bag), st = styleOf(S.style), f = foilOf(S.foil), c = calc();
+  var fontsReady = Promise.all(S.items.filter(function(i){ return i.txt }).map(function(i){
+    var F = FONTS[i.font] || FONTS.kai;
+    return document.fonts.load(F.w + ' 40px ' + F.css, i.txt).catch(function(){});
+  }).concat([document.fonts.load('900 40px "Noto Sans TC"', '羊年公版紅包袋'), document.fonts.load('600 40px Fredoka', '0123')]));
+  return Promise.all([
+    loadImg(A[b.k] || ('img/paper/paper-' + b.k + '.jpg')),
+    loadImg(A[st.k] || ('img/styles/' + st.k + '.png')),
+    A.logo ? loadImg(A.logo) : Promise.resolve(null),
+    fontsReady
+  ]).then(function(r){
+    var paper = r[0], mask = r[1], logo = r[2];
+    var W = 1200, H = 1400, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    var x = cv.getContext('2d');
+    x.fillStyle = '#FFF7EE'; x.fillRect(0, 0, W, H);
+    // 頂部：Logo＋編號
+    if(logo){
+      var lh = 54, lw = logo.width * lh / logo.height, T = document.createElement('canvas'); T.width = lw; T.height = lh;
+      var t = T.getContext('2d'); t.drawImage(logo, 0, 0, lw, lh); t.globalCompositeOperation = 'source-in'; t.fillStyle = '#1E2640'; t.fillRect(0, 0, lw, lh);
+      x.drawImage(T, 64, 46);
+    }
+    x.fillStyle = '#7A7F93'; x.font = '500 22px "Noto Sans TC",sans-serif'; x.textAlign = 'right'; x.textBaseline = 'alphabetic';
+    x.fillText('訂單編號 ' + ORDER_NO, W - 64, 70);
+    var d = new Date(); x.fillText(d.getFullYear() + '/' + (d.getMonth() + 1) + '/' + d.getDate(), W - 64, 100);
+    // 袋面
+    var fh = 1080, fw = Math.round(fh * 9 / b.h), fx = 80, fy = 160;
+    x.save(); x.shadowColor = 'rgba(30,38,64,.25)'; x.shadowBlur = 40; x.shadowOffsetY = 18;
+    x.fillStyle = '#ddd'; x.fillRect(fx, fy, fw, fh); x.restore();
+    x.drawImage(drawFace(fw, fh, paper, mask), fx, fy);
+    // 尺寸標
+    x.fillStyle = '#7A7F93'; x.font = '500 20px "Noto Sans TC",sans-serif'; x.textAlign = 'center';
+    x.fillText('9 × ' + b.h + ' 公分（不含蓋頭）・正面單面燙金', fx + fw / 2, fy + fh + 44);
+    // 右側資訊
+    var ix = fx + fw + 64, iw = W - ix - 64, y = 196;
+    x.textAlign = 'left';
+    x.fillStyle = '#E3342F'; x.font = '900 22px "Noto Sans TC",sans-serif'; x.fillText('2027 羊年公版紅包袋・套名', ix, y);
+    y += 52; x.fillStyle = '#1E2640'; x.font = '900 40px "Noto Sans TC",sans-serif';
+    x.fillText(st.code + ' ' + st.name, ix, y);
+    y += 26;
+    var rows = [
+      ['紅包袋', b.name + '（' + b.flap + '）'],
+      ['燙金色', f.name + '・單面燙一色'],
+      ['名稱', S.items.filter(function(i){ return i.txt }).map(function(i){ return i.txt + '（' + FONTS[i.font].name + (i.vert ? '・直' : '・橫') + '）' }).join('\n') || '（未填）'],
+      ['數量', c.q.toLocaleString('en-US') + ' 個'],
+      ['收件', CFG.shipName[S.ship] + (S.inv ? '・開統編發票' : '')],
+      ['合計', c.big ? '請洽官方 LINE 報價' : money(c.total) + (S.inv ? '（含稅）' : '（未稅）')]
+    ];
+    rows.forEach(function(rw){
+      y += 30;
+      x.strokeStyle = '#EADFD2'; x.lineWidth = 2; x.beginPath(); x.moveTo(ix, y); x.lineTo(ix + iw, y); x.stroke();
+      y += 40;
+      x.fillStyle = '#7A7F93'; x.font = '500 22px "Noto Sans TC",sans-serif'; x.fillText(rw[0], ix, y);
+      var big = rw[0] === '合計';
+      x.fillStyle = big ? '#E3342F' : '#1E2640';
+      x.font = (big ? '700 34px Fredoka,"Noto Sans TC",sans-serif' : '700 26px "Noto Sans TC",sans-serif');
+      var lines = wrapText(x, rw[1], iw - 100);
+      lines.forEach(function(ln, i){ x.fillText(ln, ix + 100, y + i * 36) });
+      y += (lines.length - 1) * 36;
+    });
+    // 出貨提示框
+    y += 48;
+    roundRect(x, ix, y, iw, 150, 18); x.fillStyle = '#1E2640'; x.fill();
+    x.fillStyle = '#F2B33D'; x.font = '900 24px "Noto Sans TC",sans-serif'; x.fillText('接單至 2027/1/8', ix + 24, y + 46);
+    x.fillStyle = '#FFFFFF'; x.font = '500 21px "Noto Sans TC",sans-serif';
+    x.fillText(CFG.shipStart + ' 起依下單先後順序出貨', ix + 24, y + 84);
+    x.fillText('請傳官方 LINE ' + CFG.lineId, ix + 24, y + 120);
+    // 底部
+    x.fillStyle = '#7A7F93'; x.font = '500 19px "Noto Sans TC",sans-serif'; x.textAlign = 'center';
+    x.fillText('示意圖僅供排版參考，燙金色與紙色以實物為準；完稿會先傳給您確認。', W / 2, H - 40);
+    return cv;
+  });
+}
+
+function orderText(){
+  var b = bagOf(S.bag), st = styleOf(S.style), f = foilOf(S.foil), c = calc();
+  var t = '【羊年公版紅包袋・套名訂購】\n訂單編號：' + ORDER_NO + '\n' +
+    '款式：' + st.code + ' ' + st.name + '\n' +
+    '紅包袋：' + b.name + '（' + b.h + '×9 公分・' + b.flap + '）\n' +
+    '燙金色：' + f.name + '（正面單面燙一色）\n' +
+    '名稱：\n' + (S.items.filter(function(i){ return i.txt }).map(function(i, n){
+      return '  ' + '①②③④'[n] + '「' + i.txt + '」' + FONTS[i.font].name + '・' + (i.vert ? '直排' : '橫排') +
+             '・字高約 ' + (i.s * 9).toFixed(1) + ' 公分・位置 左右 ' + Math.round(i.x * 100) + '%／上下 ' + Math.round(i.y * 100) + '%';
+    }).join('\n') || '  （未填）') + '\n' +
+    '數量：' + c.q.toLocaleString('en-US') + ' 個\n';
+  if(c.big) t += '合計：數量超過 ' + CFG.bigQty.toLocaleString('en-US') + ' 個，請專人報價\n';
+  else t += '單價：' + money1(b.unit) + '（袋）＋ ' + money1(c.foilU) + '（燙金）＝ ' + money1(c.unit) + ' / 個\n' +
+            '版費、設計費：免費\n' +
+            '運費：' + CFG.shipName[S.ship] + ' ' + (c.ship ? money(c.ship) : '免費') + '\n' +
+            (S.inv ? '發票：開統編三聯式（+5% ' + money(c.tax) + '）\n' : '發票：不需要（未稅）\n') +
+            '合計：' + money(c.total) + '\n';
+  t += '出貨：' + CFG.shipStart + ' 起依下單先後順序\n（示意圖另附）';
+  return t;
+}
+
+function toast(msg){
+  var t = $('toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toast.h); toast.h = setTimeout(function(){ t.classList.remove('show') }, 2200);
+}
+function copyOrder(){
+  var txt = orderText();
+  var done = function(){ toast('訂單內容已複製，到 LINE 貼上就可以') };
+  if(navigator.clipboard && window.isSecureContext){
+    navigator.clipboard.writeText(txt).then(done, fallback);
+  } else fallback();
+  function fallback(){
+    var ta = document.createElement('textarea'); ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try{ document.execCommand('copy'); done() } catch(e){ toast('複製失敗，請手動截圖傳給我們') }
+    document.body.removeChild(ta);
+  }
+}
+$('btnCopy').addEventListener('click', copyOrder);
+$('mCopy').addEventListener('click', copyOrder);
+$('btnImg').addEventListener('click', function(){
+  if(CLOSED) return;
+  var btn = this; btn.disabled = true; btn.lastChild.textContent = '產生中…';
+  buildImage().then(function(cv){
+    var url;
+    try{ url = cv.toDataURL('image/png') } catch(e){ throw e }
+    $('mImg').src = url;
+    $('mDl').href = url;
+    $('mDl').setAttribute('download', '羊年紅包袋示意圖-' + ORDER_NO + '.png');
+    $('modal').classList.add('open'); document.body.style.overflow = 'hidden';
+  }).catch(function(){
+    toast('示意圖產生失敗，請直接截圖這個畫面傳給我們');
+  }).then(function(){ btn.disabled = false; btn.lastChild.textContent = '產生示意圖' });
+});
+function closeModal(){ $('modal').classList.remove('open'); document.body.style.overflow = '' }
+$('mClose').addEventListener('click', closeModal);
+$('modal').addEventListener('click', function(e){ if(e.target === this) closeModal() });
+document.addEventListener('keydown', function(e){ if(e.key === 'Escape') closeModal() });
+
+$('orderNo').textContent = ORDER_NO;
+renderHero();
+renderAll();
+if(document.fonts && document.fonts.ready) document.fonts.ready.then(checkBounds);
+window.addEventListener('resize', checkBounds);
+</script>
+</body>
+</html>
