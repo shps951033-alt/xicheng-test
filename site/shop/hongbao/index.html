@@ -8,18 +8,22 @@
   ‧ 2026-12-09 建。老闆需求：給店家老闆／品牌商／公家機關做尾牙、贈品，店名直接套公版羊年樣式。
   ‧ 規則（老闆 2026-12-09 原話整理）：
       現成紅包袋六款、袋價跟客製紅包袋頁（/envelope/）一樣；只有單面；最少 300 個起；
-      燙金價跟公版一樣（每個 5 元、基本費 1,200）、只燙一色、箔色可選；
-      主打免費設計：客人自己填名稱、在示意圖自由拖拉排版，截圖傳官方 LINE；免版費；
+      燙金只燙一色、箔色可選；免版費；主打免費設計：客人填名稱、示意圖自由拖拉排版、傳官方 LINE；
       接單：即日起至 2027/1/8；出貨：依下單先後順序，2027/1/13 開始出貨。
-  ‧ 樣式來源：公版套名紅包袋\樣式原始檔-羊年套公版紅包袋.ai（五個工作區域＝五款，每款 9×18 公分）。
-  ‧ 圖片都內嵌在 assets.js（data URI），所以用檔案直接開也能下載示意圖；部署時 index.html＋assets.js 都要帶。
+  ‧ 2026-12-09 第二輪（老闆）：
+      燙金每個 5 元 → 6 元（只有這頁，/envelope/ 公版仍是 5 元）；
+      OPP 袋與代裝可加購，價格同 /envelope/（短袋 1.00／長袋 1.25、一袋最多 10 個、代裝每袋 3 元）；
+      字體固定成燙金規範的粗黑體、不給客人選粗細，只選位置、大小（直／橫保留）；
+      明細不列各項金額、紅包袋單價不寫出來（只出合計）；預覽放大；
+      客人填寄件資訊按「送出訂單」→ 自動進訂單後台（Google 試算表＋Apps Script，見 ..\後台\）。
+  ‧ 圖片都內嵌在 assets.js（data URI），所以用檔案直接開也能產生示意圖；部署時 index.html＋assets.js 都要帶。
   ‧ 數字全部集中在下面 <script> 最上方的 CFG / BAGS，改價只改那裡。
 -->
 <title>羊年公版紅包袋・店名燙金｜免設計費・免版費｜喜成燙金印刷</title>
 <meta name="description" content="2027 羊年公版紅包袋，打上店名就能下單：五款羊年樣式、六款現成紅包袋、單面燙金一色，免設計費、免版費，300 個起。接單至 2027/1/8，1/13 起依序出貨。">
 <meta property="og:type" content="website">
 <meta property="og:title" content="羊年公版紅包袋・店名燙金｜免設計費・免版費">
-<meta property="og:description" content="五款羊年樣式任選，打上店名、拖拉排版，截圖傳 LINE 就完成。300 個起，接單至 2027/1/8。">
+<meta property="og:description" content="五款羊年樣式任選，打上店名、拖拉排版，線上送出訂單。300 個起，接單至 2027/1/8。">
 <meta property="og:site_name" content="喜成燙金印刷">
 <link rel="canonical" href="https://xicheng-print.com/shop/hongbao/">
 <meta property="og:url" content="https://xicheng-print.com/shop/hongbao/">
@@ -27,9 +31,7 @@
 <link rel="icon" href="img/logo-mark.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@900&family=LXGW+WenKai+TC:wght@700&display=swap">
-<!-- 圓體另外載：這支掛了不會拖累上面那組 -->
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
 <script src="assets.js"></script>
 <style>
 :root{
@@ -48,10 +50,10 @@ body{ margin:0; background:var(--cream); color:var(--ink);
   font-family:'Noto Sans TC',system-ui,-apple-system,'Microsoft JhengHei',sans-serif; font-size:16px; line-height:1.65 }
 img{ max-width:100% }
 a{ color:inherit }
-button,input,select{ font:inherit; color:inherit }
+button,input,select,textarea{ font:inherit; color:inherit }
 .num,.en{ font-family:'Fredoka','Noto Sans TC',sans-serif }
-.wrap{ max-width:1180px; margin:0 auto; padding:0 16px }
-.sr{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0) }
+.wrap{ max-width:1200px; margin:0 auto; padding:0 16px }
+[hidden]{ display:none!important }
 
 /* ── 頂欄 ── */
 .top{ position:relative; z-index:30; background:var(--cream) }
@@ -108,7 +110,21 @@ h1 .hl::after{ content:''; position:absolute; left:-2%; right:-2%; bottom:.04em;
   border:2px solid var(--ink); box-shadow:0 4px 0 var(--ink); background:#fff; font-size:15px; white-space:nowrap }
 .sticker.s1{ top:18px; right:4%; background:var(--gold); transform:rotate(8deg); animation:bob 3.2s ease-in-out infinite }
 .sticker.s2{ bottom:20px; left:2%; background:var(--mint-soft); transform:rotate(-7deg); animation:bob 3.6s .4s ease-in-out infinite }
+.sticker.s3{ top:26px; left:0; background:#fff; transform:rotate(-6deg); animation:bob 3.4s .8s ease-in-out infinite }
+.sticker.s4{ bottom:30px; right:-18px; background:var(--red-soft); color:var(--red-d); transform:rotate(5deg); animation:bob 3.8s .2s ease-in-out infinite }
+/* 價格章（2026-12-09 老闆：「還可以說 最低只要 xx 起」；數字由 CFG/BAGS 自動算） */
+.pbadge{ position:absolute; z-index:4; right:2%; top:44%; width:104px; height:104px; border-radius:50%; background:var(--red); color:#fff;
+  display:grid; place-items:center; text-align:center; line-height:1.15; border:3px solid #fff; box-shadow:0 0 0 2px var(--red), 0 8px 18px rgba(184,33,29,.35);
+  transform:rotate(-10deg); animation:bob 3s .6s ease-in-out infinite }
+.pbadge small{ display:block; font-size:12px; font-weight:700; opacity:.92 }
+.pbadge b{ display:block; font-size:30px; font-weight:700; color:#FFE9A8; letter-spacing:-.02em }
+.pbadge b i{ font-style:normal; font-size:15px; margin-right:1px }
 @keyframes bob{ 50%{ translate:0 -6px } }
+@media (max-width:899px){
+  .sticker{ font-size:13px; padding:6px 11px }
+  .sticker.s3{ top:6px } .sticker.s1{ top:2px } .sticker.s4{ bottom:-8px; right:-4px } .sticker.s2{ bottom:10px }
+  .pbadge{ width:84px; height:84px; top:38%; right:0 } .pbadge b{ font-size:24px } .pbadge small{ font-size:10.5px }
+}
 @media (max-width:899px){ .fan{ height:330px } .fan .face{ --fh:250px } .fan .f2{ --fh:275px } .fan .f1{ transform:translateX(-92px) rotate(-11deg) translateY(12px) } .fan .f3{ transform:translateX(92px) rotate(10deg) translateY(14px) } }
 @media (max-width:380px){ .fan .f1{ transform:translateX(-78px) rotate(-11deg) translateY(12px) } .fan .f3{ transform:translateX(78px) rotate(10deg) translateY(14px) } }
 
@@ -132,31 +148,36 @@ h1 .hl::after{ content:''; position:absolute; left:-2%; right:-2%; bottom:.04em;
 .build{ display:flex; flex-direction:column; gap:16px }
 .pv-wrap{ display:contents }
 @media (min-width:980px){
-  .build{ display:grid; grid-template-columns:400px 1fr; gap:28px; align-items:start }
+  .build{ display:grid; grid-template-columns:460px 1fr; gap:28px; align-items:start }
   .pv-wrap{ display:block; align-self:stretch }
 }
-/* 預覽卡：手機＝橫條 sticky（左袋右資訊）；電腦＝左欄 sticky */
+/* 預覽卡：手機＝橫條 sticky（左袋右資訊）；電腦＝左欄 sticky、袋子盡量放大（2026-12-09 老闆：預覽再大一點） */
 .pv{ position:sticky; top:0; z-index:20; background:rgba(255,247,238,.96); margin:0 -16px; padding:10px 16px;
   border-bottom:1px solid var(--line); display:flex; gap:14px; align-items:center;
-  -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px) }
-.pv .stage{ --fh:34vh; flex:none; position:relative; display:grid; place-items:center; padding:6px }
-.pv.mini .stage{ --fh:15vh }
+  -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px); transition:padding .15s }
+.pv .stage{ --fh:40vh; flex:none; position:relative; display:grid; place-items:center; padding:4px }
+.pv.mini .stage{ --fh:16vh }
 .pv .info{ min-width:0; flex:1 }
 @media (min-width:980px){
-  .pv{ top:16px; margin:0; padding:20px; flex-direction:column; align-items:stretch; background:#fff;
+  .pv{ top:12px; margin:0; padding:16px; flex-direction:column; align-items:stretch; background:#fff;
     border:1px solid var(--line); border-radius:24px; box-shadow:var(--shadow) }
-  .pv .stage{ --fh:min(60vh,560px); background:repeating-linear-gradient(45deg,#FBF3EA 0 10px,#F7EDE1 10px 20px);
-    border-radius:16px; padding:22px }
+  .pv .stage{ --fh:clamp(440px, calc(100vh - 190px), 780px);
+    background:repeating-linear-gradient(45deg,#FBF3EA 0 10px,#F7EDE1 10px 20px); border-radius:16px; padding:16px }
   .pv-toggle{ display:none!important }
+  .pv .hint{ display:none }
 }
 .pv .k{ font-size:12px; color:var(--muted); display:block; line-height:1.4 }
-.pv .v{ font-weight:900; font-size:15px; line-height:1.35; display:block; overflow:hidden; text-overflow:ellipsis }
+.pv .v{ font-weight:900; font-size:15px; line-height:1.35; display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
 .pv .total{ font-size:22px; font-weight:700; color:var(--red); line-height:1.2 }
 .pv .hint{ font-size:12px; color:var(--ink-2); background:var(--gold-soft); border-radius:10px; padding:6px 10px; margin-top:8px; line-height:1.5 }
 .pv .rows{ display:grid; gap:6px }
-@media (min-width:980px){ .pv .rows{ grid-template-columns:1fr 1fr; gap:10px 14px; margin-top:14px } .pv .rows .wide{ grid-column:1/-1 } .pv .total{ font-size:28px } }
+@media (min-width:980px){
+  .pv .rows{ grid-template-columns:1fr auto; align-items:end; gap:4px 14px; margin-top:12px }
+  .pv .rows .sum{ grid-column:1; } .pv .rows .tot{ grid-column:2; grid-row:1; text-align:right }
+  .pv .total{ font-size:28px }
+}
 .pv-toggle{ border:1px solid var(--line); background:#fff; border-radius:999px; font-size:12px; padding:3px 10px; margin-top:8px; cursor:pointer }
-.pv .note{ font-size:12px; color:var(--muted); margin:10px 0 0; text-align:center }
+.pv .note{ font-size:12px; color:var(--muted); margin:8px 0 0; text-align:center }
 @media (max-width:979px){ .pv .note{ display:none } }
 
 /* 紅包袋本體（所有預覽共用） */
@@ -169,11 +190,13 @@ h1 .hl::after{ content:''; position:absolute; left:-2%; right:-2%; bottom:.04em;
   -webkit-mask-size:auto 100%; mask-size:auto 100%; -webkit-mask-repeat:no-repeat; mask-repeat:no-repeat;
   -webkit-mask-position:center; mask-position:center;
   filter:drop-shadow(0 .5px 0 rgba(0,0,0,.35)); animation:sheen 7s ease-in-out infinite alternate; pointer-events:none }
+/* 名稱字：字體固定（燙金規範，見 FONT），客人只能調位置、大小、直橫 */
 .it{ position:absolute; transform:translate(-50%,-50%); white-space:nowrap; line-height:1.15; padding:.08em .1em;
+  font-family:'Noto Sans TC','Microsoft JhengHei',sans-serif; font-weight:700; letter-spacing:.02em;
   font-size:calc(var(--s) * 100cqw); background:var(--foil); background-size:240% 100%;
   -webkit-background-clip:text; background-clip:text; color:transparent; -webkit-text-fill-color:transparent;
   filter:drop-shadow(0 .5px 0 rgba(0,0,0,.35)); animation:sheen 7s ease-in-out infinite alternate; user-select:none; -webkit-user-select:none }
-.it.vert{ writing-mode:vertical-rl; text-orientation:upright; line-height:1.05; padding:.1em .08em }
+.it.vert{ writing-mode:vertical-rl; text-orientation:upright; line-height:1.05; padding:.1em .08em; letter-spacing:0 }
 .edit .it{ cursor:grab; touch-action:none }
 .edit .it.dragging{ cursor:grabbing }
 .edit .it.sel{ outline:2px dashed rgba(255,255,255,.95); outline-offset:3px; box-shadow:0 0 0 1px rgba(30,38,64,.55) }
@@ -222,7 +245,7 @@ h1 .hl::after{ content:''; position:absolute; left:-2%; right:-2%; bottom:.04em;
 .bag .t{ min-width:0 }
 .bag .nm{ display:block; font-weight:900; font-size:15px; line-height:1.3 }
 .bag .sz{ display:block; font-size:12px; color:var(--muted); line-height:1.45 }
-.bag .pr{ display:inline-block; margin-top:3px; font-size:13px; font-weight:700; color:var(--red-d); background:var(--red-soft); border-radius:8px; padding:0 7px }
+.bag .ds{ display:block; font-size:12px; color:var(--ink-2); line-height:1.45 }
 .bag[aria-pressed="true"]{ border-color:var(--red); background:#fff; box-shadow:0 4px 0 var(--red) }
 
 /* 箔色 */
@@ -241,15 +264,15 @@ h1 .hl::after{ content:''; position:absolute; left:-2%; right:-2%; bottom:.04em;
 .chip[aria-pressed="true"]{ border-color:var(--ink); background:var(--ink); color:#fff }
 .chip.add{ border-style:dashed; color:var(--red-d); border-color:#F1B3A9; background:#fff }
 .chip:disabled{ opacity:.45; cursor:not-allowed }
-.fld{ width:100%; border:2px solid var(--line); border-radius:14px; background:#fff; padding:12px 14px; font-size:18px; font-weight:700; outline:none; transition:border-color .12s }
+.fld{ width:100%; border:2px solid var(--line); border-radius:14px; background:#fff; padding:11px 14px; font-size:16px; font-weight:500; outline:none; transition:border-color .12s }
+.fld.big{ font-size:18px; font-weight:700 }
 .fld:focus{ border-color:var(--ink) }
+.fld.bad{ border-color:var(--red) }
+textarea.fld{ resize:vertical; min-height:84px; line-height:1.6 }
 .lbl{ display:block; font-size:13px; font-weight:700; color:var(--ink-2); margin:14px 0 6px }
+.lbl i{ font-style:normal; color:var(--red) }
 .seg{ display:flex; flex-wrap:wrap; gap:8px }
 .seg .chip{ font-size:15px }
-.fontchip[data-font="kai"]{ font-family:'LXGW WenKai TC',serif }
-.fontchip[data-font="ming"]{ font-family:'Noto Serif TC',serif; font-weight:900 }
-.fontchip[data-font="hei"]{ font-family:'Noto Sans TC',sans-serif; font-weight:900 }
-.fontchip[data-font="yuan"]{ font-family:'Huninn','Noto Sans TC',sans-serif; font-weight:400 }
 .range-row{ display:flex; align-items:center; gap:12px }
 .range-row input{ flex:1; accent-color:var(--red); height:28px }
 .range-row output{ flex:none; font-size:13px; color:var(--ink-2); min-width:86px; text-align:right }
@@ -260,7 +283,7 @@ h1 .hl::after{ content:''; position:absolute; left:-2%; right:-2%; bottom:.04em;
 .warn{ margin:12px 0 0; font-size:13px; color:var(--red-d); background:var(--red-soft); border-radius:10px; padding:8px 12px }
 .tip{ margin:12px 0 0; font-size:13px; color:var(--ink-2); background:var(--cream); border-radius:10px; padding:8px 12px }
 
-/* 數量 */
+/* 數量與加購 */
 .qty-row{ display:flex; align-items:center; gap:10px; flex-wrap:wrap }
 .qty-box{ display:flex; align-items:center; border:2px solid var(--ink); border-radius:16px; overflow:hidden; background:#fff }
 .qty-box button{ width:46px; height:52px; border:0; background:#fff; font-size:22px; font-weight:700; cursor:pointer }
@@ -268,37 +291,50 @@ h1 .hl::after{ content:''; position:absolute; left:-2%; right:-2%; bottom:.04em;
 .qty-box input{ width:110px; height:52px; border:0; text-align:center; font-size:22px; font-weight:700; outline:none; -moz-appearance:textfield }
 .qty-box input::-webkit-outer-spin-button,.qty-box input::-webkit-inner-spin-button{ -webkit-appearance:none; margin:0 }
 .qty-box span{ padding-right:12px; font-weight:700; color:var(--muted) }
-.chk{ display:flex; gap:10px; align-items:flex-start; cursor:pointer; font-size:15px; font-weight:700; margin-top:14px }
+.chk{ display:flex; gap:10px; align-items:flex-start; cursor:pointer; font-size:15px; font-weight:700 }
 .chk input{ width:20px; height:20px; accent-color:var(--red); margin-top:3px; flex:none }
-.chk small{ display:block; font-weight:400; color:var(--muted); font-size:13px }
+.chk small{ display:block; font-weight:400; color:var(--muted); font-size:13px; line-height:1.6 }
+.addon{ margin-top:16px; border:1.5px solid var(--line); border-radius:16px; padding:14px; background:#FFFBF6 }
+.addon + .addon{ margin-top:10px }
+.addon-cfg{ margin:12px 0 0 30px; padding-top:12px; border-top:1px dashed var(--line); font-size:14px; font-weight:700 }
+.inl{ display:flex; flex-wrap:wrap; align-items:center; gap:6px 8px }
+.mini-inp{ width:76px; border:2px solid var(--line); border-radius:10px; padding:6px 8px; font-size:16px; font-weight:700; text-align:center; outline:none; background:#fff }
+.mini-inp:focus{ border-color:var(--ink) }
+.linkbtn{ border:1.5px solid var(--line); background:#fff; border-radius:999px; font-size:12.5px; padding:3px 10px; cursor:pointer; font-weight:700; color:var(--ink-2) }
+.small{ margin:8px 0 0; font-size:13px; font-weight:400; color:var(--muted); line-height:1.6 }
+.small .hl{ color:var(--red-d); font-weight:700 }
+.small .bad{ color:var(--red-d) }
 
-/* 價格明細 */
+/* 寄件資訊 */
+.form{ display:grid; gap:0 14px }
+@media (min-width:640px){ .form{ grid-template-columns:1fr 1fr } .form .full{ grid-column:1/-1 } }
+.err{ display:block; font-size:12.5px; color:var(--red-d); margin-top:4px }
+
+/* 價格明細（2026-12-09 老闆：各項不列金額、只出合計） */
 .price{ background:var(--ink); color:#fff; border-radius:24px; padding:20px 18px; box-shadow:var(--shadow) }
 @media (min-width:600px){ .price{ padding:24px } }
-.price h3{ margin:0 0 10px; font-size:19px; font-weight:900; display:flex; align-items:center; gap:10px }
+.price h3{ margin:0 0 6px; font-size:19px; font-weight:900; display:flex; align-items:center; gap:10px }
 .price h3 small{ margin-left:auto; font-size:12px; font-weight:400; color:#AEB4CC }
-.prow{ display:flex; gap:12px; justify-content:space-between; align-items:baseline; padding:10px 0; border-bottom:1px dashed rgba(255,255,255,.16) }
-.prow .l{ min-width:0 }
-.prow .l b{ display:block; font-size:15px }
-.prow .l small{ display:block; font-size:12.5px; color:#AEB4CC; line-height:1.5 }
-.prow .r{ flex:none; font-weight:700; font-size:16px }
+.prow{ display:flex; gap:12px; justify-content:space-between; align-items:baseline; padding:9px 0; border-bottom:1px dashed rgba(255,255,255,.16) }
+.prow .l{ min-width:0; font-size:15px; font-weight:700 }
+.prow .l small{ display:block; font-size:12.5px; color:#AEB4CC; line-height:1.5; font-weight:400 }
+.prow .r{ flex:none; font-weight:700; font-size:15px; color:#DDE1EF; text-align:right }
 .prow .free{ color:var(--gold) }
-.prow s{ color:#8E94AE; font-weight:400; margin-right:6px; font-size:13px }
 .ptotal{ display:flex; justify-content:space-between; align-items:flex-end; padding-top:14px; gap:12px }
 .ptotal .l{ font-size:14px; color:#C9CEE0 }
 .ptotal .r{ font-size:34px; font-weight:700; color:var(--gold); line-height:1 }
-.ptotal .per{ display:block; font-size:13px; color:#C9CEE0; text-align:right; margin-top:6px }
 .big-note{ margin-top:14px; background:rgba(227,52,47,.18); border:1px solid rgba(255,140,130,.5); border-radius:12px; padding:10px 12px; font-size:14px }
 
-/* 完成 */
+/* 送出 */
 .done-step{ background:linear-gradient(160deg,#fff 0%,#FFF4E6 100%) }
 .finish{ display:grid; gap:10px; margin-top:6px }
-@media (min-width:600px){ .finish{ grid-template-columns:1.2fr 1fr } }
+@media (min-width:600px){ .finish{ grid-template-columns:1fr 1fr } }
 .fbtn{ display:flex; align-items:center; justify-content:center; gap:10px; border:0; border-radius:16px; padding:15px 16px; font-size:17px;
   font-weight:900; cursor:pointer; text-decoration:none; transition:transform .12s }
 .fbtn:hover{ transform:translateY(-2px) }
 .fbtn svg{ width:20px; height:20px; flex:none }
 .fbtn.primary{ background:var(--red); color:#fff; box-shadow:0 5px 0 var(--red-d) }
+.fbtn.wide{ grid-column:1/-1; font-size:19px; padding:17px 16px }
 .fbtn.ghost{ background:#fff; color:var(--ink); border:2px solid var(--ink); box-shadow:0 4px 0 var(--ink) }
 .fbtn.line{ background:var(--line-green); color:#fff; box-shadow:0 5px 0 #04a045; grid-column:1/-1 }
 .fbtn:disabled{ opacity:.5; cursor:not-allowed; transform:none }
@@ -307,6 +343,9 @@ h1 .hl::after{ content:''; position:absolute; left:-2%; right:-2%; bottom:.04em;
 .flow li b{ flex:none; display:grid; place-items:center; width:22px; height:22px; border-radius:50%; background:var(--gold); color:var(--ink); font-size:12px; margin-top:1px }
 .order-no{ font-size:13px; color:var(--muted); margin:12px 0 0 }
 .closed{ background:var(--red-soft); color:var(--red-d); border-radius:12px; padding:10px 14px; font-weight:700; margin-bottom:12px }
+.ok-card{ background:var(--mint-soft); border:2px solid var(--mint); border-radius:16px; padding:14px 16px; margin-bottom:14px }
+.ok-card b{ display:block; font-size:18px; color:#126B4B }
+.ok-card p{ margin:4px 0 0; font-size:14px; color:#245A47 }
 
 /* FAQ */
 .faq-sec{ padding:8px 0 56px }
@@ -334,6 +373,7 @@ footer a{ color:#fff }
 .toast{ position:fixed; left:50%; bottom:24px; transform:translate(-50%,20px); background:var(--ink); color:#fff; border-radius:999px; padding:10px 18px;
   font-weight:700; font-size:15px; opacity:0; transition:.2s; z-index:70; pointer-events:none; max-width:calc(100% - 32px); text-align:center }
 .toast.show{ opacity:1; transform:translate(-50%,0) }
+.hp{ position:absolute; left:-9999px; width:1px; height:1px; overflow:hidden }
 </style>
 </head>
 <body>
@@ -343,6 +383,7 @@ footer a{ color:#fff }
   <symbol id="i-ok" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
   <symbol id="i-dl" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 19.5h14"/></symbol>
   <symbol id="i-copy" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></g></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M4 12l16-8-6 16-3-7-7-1z"/></symbol>
 </svg>
 
 <header class="top">
@@ -359,7 +400,7 @@ footer a{ color:#fff }
     <div>
       <span class="tag"><i class="en">2027</i>丁未羊年・限時專案</span>
       <h1>打上店名就下單<br><span class="hl">羊年燙金紅包袋</span></h1>
-      <p class="lead">五款羊年公版任選，填入店名、在示意圖上自由拖拉排版，截圖傳給官方 LINE 就完成。尾牙、贈品、春節發送都適合。</p>
+      <p class="lead">五款羊年公版任選，填入店名、在示意圖上自由拖拉排版，線上送出訂單就完成。尾牙、贈品、春節發送都適合。</p>
       <ul class="perks">
         <li><svg><use href="#i-ok"/></svg><b>免</b>設計費</li>
         <li><svg><use href="#i-ok"/></svg><b>免</b>版費</li>
@@ -377,6 +418,9 @@ footer a{ color:#fff }
     <div class="fan" id="fan" aria-hidden="true">
       <span class="sticker s1">免版費！</span>
       <span class="sticker s2">店名自己排</span>
+      <span class="sticker s3">不囉嗦直接報價</span>
+      <span class="sticker s4">24小時線上服務</span>
+      <span class="pbadge"><span><small>最低只要</small><b class="num"><i>$</i><span id="minPrice">7.5</span></b><small>／個起</small></span></span>
     </div>
   </div>
 </section>
@@ -387,7 +431,7 @@ footer a{ color:#fff }
       <li><span class="n num">1</span><h3>挑款式</h3><p>五款羊年圖樣，可愛、書法、幾何風都有。</p></li>
       <li><span class="n num">2</span><h3>選紅包袋＋箔色</h3><p>六款現成紅包袋，八種燙金色任選一色。</p></li>
       <li><span class="n num">3</span><h3>打上名稱、拖拉排版</h3><p>名稱放哪裡、多大、直的橫的，您說了算。</p></li>
-      <li><span class="n num">4</span><h3>截圖傳 LINE</h3><p>下載示意圖傳給我們，確認完稿就開工。</p></li>
+      <li><span class="n num">4</span><h3>送出訂單</h3><p>填寄件資訊送出，我們在 LINE 跟您確認完稿就開工。</p></li>
     </ol>
   </div>
 </section>
@@ -402,16 +446,13 @@ footer a{ color:#fff }
           <div class="stage" id="stage"></div>
           <div class="info">
             <div class="rows">
-              <div><span class="k">款式</span><span class="v" id="pvStyle">—</span></div>
-              <div><span class="k">紅包袋</span><span class="v" id="pvBag">—</span></div>
-              <div><span class="k">燙金色</span><span class="v" id="pvFoil">—</span></div>
-              <div><span class="k">數量</span><span class="v num" id="pvQty">—</span></div>
-              <div class="wide"><span class="k">試算合計（未稅）</span><span class="total num" id="pvTotal">—</span></div>
+              <div class="sum"><span class="k">目前選擇</span><span class="v" id="pvSum">—</span></div>
+              <div class="tot"><span class="k">試算合計（未稅）</span><span class="total num" id="pvTotal">—</span></div>
             </div>
             <div class="hint">直接拖拉紅包袋上的文字就能移動位置</div>
             <button type="button" class="pv-toggle" id="pvToggle">縮小預覽</button>
           </div>
-          <p class="note">示意圖僅供排版參考，燙金色與紙色以實物為準</p>
+          <p class="note">直接拖拉袋子上的文字移動位置・示意圖僅供排版參考，燙金色與紙色以實物為準</p>
         </div>
       </div>
 
@@ -424,7 +465,7 @@ footer a{ color:#fff }
         </div>
 
         <div class="step">
-          <div class="step-h"><span class="n num">2</span><h3>選現成紅包袋</h3><span class="aside">價格為每個空白袋</span></div>
+          <div class="step-h"><span class="n num">2</span><h3>選現成紅包袋</h3></div>
           <p class="sub">都是直式、寬 9 公分，尺寸不含蓋頭。</p>
           <div class="bags" id="bagList"></div>
         </div>
@@ -440,17 +481,10 @@ footer a{ color:#fff }
           <p class="sub">店名、品牌名、單位名稱都可以；最多四行，例如加一行「敬賀」。</p>
           <div class="items-bar" id="itemBar"></div>
           <label class="lbl" for="txtInp" style="margin-top:0">文字內容</label>
-          <input id="txtInp" class="fld" maxlength="20" autocomplete="off" placeholder="例：福氣小館">
-          <span class="lbl">字體</span>
-          <div class="seg" id="fontSeg">
-            <button type="button" class="chip fontchip" data-font="kai">楷書</button>
-            <button type="button" class="chip fontchip" data-font="ming">明體</button>
-            <button type="button" class="chip fontchip" data-font="hei">黑體</button>
-            <button type="button" class="chip fontchip" data-font="yuan">圓體</button>
-          </div>
+          <input id="txtInp" class="fld big" maxlength="20" autocomplete="off" placeholder="例：福氣小館">
           <label class="lbl" for="sizeInp">字的大小</label>
           <div class="range-row">
-            <input id="sizeInp" type="range" min="4" max="30" step="0.5">
+            <input id="sizeInp" type="range" step="0.1">
             <output id="sizeOut" class="num"></output>
           </div>
           <span class="lbl">排列方向</span>
@@ -464,11 +498,11 @@ footer a{ color:#fff }
             <button type="button" class="tbtn danger" id="btnDel">刪除這行</button>
           </div>
           <p class="warn" id="outWarn" hidden>有文字超出紅包袋邊緣了，請拖回來或把字縮小一點。</p>
-          <p class="tip">小提醒：字太細小燙金會糊掉，字高建議 <b>0.5 公分</b>以上。</p>
+          <p class="tip">字體已固定成<b>燙金專用的粗黑體</b>，筆畫粗細照燙金規範調好，最小字高 0.7 公分，燙出來清楚不糊。</p>
         </div>
 
         <div class="step">
-          <div class="step-h"><span class="n num">5</span><h3>數量與收件</h3><span class="aside"><span class="num">300</span> 個起</span></div>
+          <div class="step-h"><span class="n num">5</span><h3>數量與加購</h3><span class="aside"><span class="num">300</span> 個起</span></div>
           <div class="qty-row">
             <div class="qty-box">
               <button type="button" id="qtyMinus" aria-label="減少 100 個">−</button>
@@ -479,28 +513,75 @@ footer a{ color:#fff }
           </div>
           <div class="seg" id="qtyQuick" style="margin-top:10px"></div>
           <p class="warn" id="qtyWarn" hidden></p>
-          <span class="lbl">收件方式</span>
-          <div class="seg" id="shipSeg"></div>
-          <label class="chk"><input type="checkbox" id="invChk">
-            <span>需要開統編發票<small>開三聯式發票，金額另加 5% 稅；不需要就照未稅價收。</small></span></label>
+
+          <!-- OPP 透明袋＋代裝（老闆 2026-12-09：價格同 /envelope/）。袋型跟著蓋型自動判斷，不給客人選。
+               ⚠️ 輸入框不可以放進 <label> 裡，點了會連帶把勾選取消掉（/envelope/ 踩過）。 -->
+          <div class="addon">
+            <label class="chk"><input type="checkbox" id="oppChk">
+              <span>加購 OPP 透明包裝袋<small id="oppNote"></small></span></label>
+            <div class="addon-cfg" id="oppCfg" hidden>
+              <div class="inl">每袋裝 <input id="oppPer" class="mini-inp num" type="number" inputmode="numeric" min="1" max="10" step="1"> 個，
+                共要 <input id="oppQty" class="mini-inp num" type="number" inputmode="numeric" min="1" step="1"> 個袋
+                <button type="button" class="linkbtn" id="oppAuto">照數量自動算</button></div>
+              <p class="small" id="oppQtyNote"></p>
+            </div>
+          </div>
+          <div class="addon" id="packBox" hidden>
+            <label class="chk"><input type="checkbox" id="packChk">
+              <span>代裝服務<small>我們幫您裝進 OPP 袋再出貨；不勾就是紅包袋和袋子分開寄給您，自己裝。</small></span></label>
+            <div class="addon-cfg" id="packCfg" hidden>
+              <div class="inl">要裝 <input id="packQty" class="mini-inp num" type="number" inputmode="numeric" min="1" step="1"> 袋
+                <button type="button" class="linkbtn" id="packAuto">跟袋數一樣</button></div>
+              <p class="small" id="packNote"></p>
+            </div>
+          </div>
+        </div>
+
+        <div class="step" id="stepShip">
+          <div class="step-h"><span class="n num">6</span><h3>聯絡與寄件資訊</h3></div>
+          <p class="sub">送出後我們會用這些資料跟您確認完稿與出貨。</p>
+          <div class="form">
+            <div><label class="lbl" for="oName">聯絡人姓名 <i>*</i></label>
+              <input id="oName" class="fld" autocomplete="name" maxlength="30"><span class="err" data-err="oName"></span></div>
+            <div><label class="lbl" for="oPhone">手機 <i>*</i></label>
+              <input id="oPhone" class="fld num" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="09xx-xxx-xxx"><span class="err" data-err="oPhone"></span></div>
+            <div class="full"><label class="lbl" for="oLine">LINE 顯示名稱（選填，方便我們對訊息）</label>
+              <input id="oLine" class="fld" maxlength="40"></div>
+            <div class="full"><span class="lbl">收件方式 <i>*</i></span><div class="seg" id="shipSeg"></div></div>
+            <div class="full" id="addrBox"><label class="lbl" for="oAddr">收件地址 <i>*</i></label>
+              <input id="oAddr" class="fld" autocomplete="street-address" maxlength="120" placeholder="縣市＋區＋路段門牌"><span class="err" data-err="oAddr"></span></div>
+            <div class="full" id="storeBox" hidden><label class="lbl" for="oStore">取貨門市 <i>*</i></label>
+              <input id="oStore" class="fld" maxlength="80" placeholder="例：7-ELEVEN 鳳山門市（店號 123456）"><span class="err" data-err="oStore"></span></div>
+            <div class="full" id="selfBox" hidden><p class="tip" style="margin-top:12px">工廠自取（高雄），出貨前我們會用 LINE 跟您約時間。</p></div>
+            <div class="full" style="margin-top:16px"><label class="chk"><input type="checkbox" id="invChk">
+              <span>需要開統編發票<small>開三聯式發票，金額另加 5% 稅；不需要就照未稅價收。</small></span></label></div>
+            <div id="invBox1" hidden><label class="lbl" for="oTitle">發票抬頭 <i>*</i></label>
+              <input id="oTitle" class="fld" maxlength="60"><span class="err" data-err="oTitle"></span></div>
+            <div id="invBox2" hidden><label class="lbl" for="oVat">統一編號 <i>*</i></label>
+              <input id="oVat" class="fld num" inputmode="numeric" maxlength="8"><span class="err" data-err="oVat"></span></div>
+            <div class="full"><label class="lbl" for="oNote">備註（選填）</label>
+              <textarea id="oNote" class="fld" maxlength="500" placeholder="例：希望 1/15 前收到、收件人不是聯絡人（請寫收件人姓名電話）…"></textarea></div>
+            <div class="hp" aria-hidden="true"><label>公司網站<input id="oWeb" tabindex="-1" autocomplete="off"></label></div>
+          </div>
         </div>
 
         <div class="price" id="priceBox"></div>
 
         <div class="step done-step" id="stepDone">
-          <div class="step-h"><span class="n num">6</span><h3>完成！傳給官方 LINE</h3></div>
+          <div class="step-h"><span class="n num">7</span><h3>送出訂單</h3></div>
           <div class="closed" id="closedNote" hidden>本檔羊年專案已截止收單，仍想訂購請直接傳 LINE 詢問。</div>
-          <p class="sub">下載示意圖（直接截圖也可以），連同訂單內容傳到官方 LINE，我們回覆完稿確認後才開始製作。</p>
+          <div class="ok-card" id="okCard" hidden>
+            <b>訂單已送出！</b>
+            <p>訂單編號 <span class="num" id="okNo"></span>。請加官方 LINE 並傳這個編號，我們會回覆完稿與付款方式，確認後才開始製作。</p>
+          </div>
+          <p class="sub" id="doneSub">確認上面的資料都沒問題就按送出。示意圖會跟著訂單一起送給我們。</p>
           <div class="finish">
-            <button type="button" class="fbtn primary" id="btnImg"><svg><use href="#i-dl"/></svg>產生示意圖</button>
-            <button type="button" class="fbtn ghost" id="btnCopy"><svg><use href="#i-copy"/></svg>複製訂單內容</button>
+            <button type="button" class="fbtn primary wide" id="btnSubmit"><svg><use href="#i-send"/></svg><span>送出訂單</span></button>
+            <button type="button" class="fbtn ghost" id="btnImg"><svg><use href="#i-dl"/></svg><span>下載示意圖</span></button>
+            <button type="button" class="fbtn ghost" id="btnCopy"><svg><use href="#i-copy"/></svg><span>複製訂單內容</span></button>
             <a class="fbtn line" id="btnLine" href="https://line.me/R/ti/p/%40623bfkyg" target="_blank" rel="noopener"><svg><use href="#i-line"/></svg>開啟官方 LINE ＠623bfkyg</a>
           </div>
-          <ol class="flow">
-            <li><b class="num">1</b>按「產生示意圖」存下圖片（或直接截圖這個畫面）</li>
-            <li><b class="num">2</b>按「複製訂單內容」，到官方 LINE 貼上並附上圖片</li>
-            <li><b class="num">3</b>我們回覆完稿與付款方式，確認無誤才開工</li>
-          </ol>
+          <ol class="flow" id="flow"></ol>
           <p class="order-no">訂單編號：<span class="num" id="orderNo"></span></p>
         </div>
 
@@ -514,15 +595,19 @@ footer a{ color:#fff }
     <h2 class="sec-title"><span class="dot"></span>常見問題</h2>
     <div class="faq">
       <details><summary>真的不用設計費、也不用版費嗎？</summary>
-        <p>是的。這個專案是公版樣式加上您的名稱，完稿我們免費處理，燙金版費也不收，您只需要付紅包袋與燙金工費（再加運費）。</p></details>
+        <p>是的。這個專案是公版樣式加上您的名稱，完稿我們免費處理，燙金版費也不收。</p></details>
       <details><summary>可以放 Logo、燙兩種顏色，或印在背面嗎？</summary>
         <p>這個專案只做正面單面、燙一色、放文字名稱。想放 Logo、多色或全客製，請改用 <a href="https://xicheng-print.com/envelope/">客製紅包袋下單頁</a>，或直接傳 LINE 問我們。</p></details>
-      <details><summary>名稱可以放幾行？位置可以隨便擺嗎？</summary>
-        <p>最多四行，每一行都能各自拖拉、調大小、改直的或橫的。完稿會照您示意圖上的位置與大小排，排好會先傳給您確認。</p></details>
+      <details><summary>名稱可以放幾行？字體可以換嗎？</summary>
+        <p>最多四行，每一行都能各自拖拉位置、調大小、改直的或橫的。字體統一用燙金專用的粗黑體，筆畫粗細照燙金規範調好，才不會燙糊或斷線。</p></details>
+      <details><summary>送出訂單之後呢？</summary>
+        <p>我們收到後會在 LINE 跟您確認完稿與付款方式，確認無誤才開始製作。送出後請記得加官方 LINE 並傳訂單編號。</p></details>
       <details><summary>什麼時候會收到？</summary>
         <p>接單到 2027/1/8 為止，2027/1/13 開始依下單先後順序出貨，越早下單越早出貨。</p></details>
       <details><summary>價格有含稅、含運嗎？</summary>
-        <p>頁面上的試算都是未稅價。需要開統編發票另加 5%。運費：宅配 160 元、超商 90 元、工廠自取免費；商品金額滿 5,000 元免運。</p></details>
+        <p>頁面上的試算是未稅價。需要開統編發票另加 5%。運費：宅配 160 元、超商 90 元、工廠自取免費；商品金額滿 5,000 元免運。</p></details>
+      <details><summary>OPP 透明袋和代裝是什麼？</summary>
+        <p>OPP 袋是紅包袋專用的透明包裝袋，一袋最多裝 10 個，整批送人比較挺也不怕壓到；袋子長短我們會照您選的紅包袋配好。加購代裝服務的話，我們幫您裝好再出貨。</p></details>
       <details><summary>超過 5,000 個可以訂嗎？</summary>
         <p>可以，數量大的請直接傳 LINE，我們由專人幫您報價。</p></details>
       <details><summary>示意圖的顏色跟實際一樣嗎？</summary>
@@ -562,9 +647,10 @@ var CFG = {
   shipStart: '2027/1/13',                   // 開始出貨，依下單先後順序
   moq: 300,                                 // 最少 300 個
   bigQty: 5000,                             // 超過就不給線上價，請洽 LINE（同客製紅包袋頁）
-  foilUnit: 5,                              // 燙金工費 每個 5 元（＝公版燙一色，老闆 2026-12-07 定價）
-  foilMin: 1200,                            // 燙金基本費 1,200（300 個起，實際碰不到，留著防呆）
-  plateWas: 500,                            // 原本公版版費 500／塊版 → 本專案免收（只用來畫刪除線）
+  foilUnit: 6,                              // 燙金工費 每個 6 元（老闆 2026-12-09 由 5 改 6；只有這頁，/envelope/ 不動）
+  foilMin: 1200,                            // 燙金基本費 1,200（300 個起＝1,800，實際碰不到，留著防呆）
+  /* OPP 透明袋＋代裝：同 /envelope/ 的 PRICE.opp（老闆 2026-11-18 定價、12-01 一袋改最多 10 個） */
+  opp: { per:10, short:{ name:'短袋', price:1.00 }, long:{ name:'長袋', price:1.25 }, packFee:3 },
   ship: { home:160, cvs:90, self:0 },
   shipName: { home:'宅配到府', cvs:'超商取貨', self:'工廠自取' },
   freeShipOver: 5000,
@@ -572,16 +658,20 @@ var CFG = {
   lineUrl: 'https://line.me/R/ti/p/%40623bfkyg',
   lineId: '＠623bfkyg'
 };
+/* 訂單後台（Google 試算表＋Apps Script，正本 ..\後台\訂單後台-AppsScript.gs）。
+   部署成網頁應用程式後把 /exec 網址填進來；空字串＝還沒接後台，頁面改走「下載示意圖＋複製＋傳 LINE」。 */
+var ORDER_ENDPOINT = '';
 
 /* 現成紅包袋：名稱／單價／尺寸照客製紅包袋頁（紅包袋春聯\訂購網站）的公版六款，數字要兩邊一致。
-   h ＝ 袋身長（公分，不含蓋頭），寬一律 9。 */
+   h ＝ 袋身長（公分，不含蓋頭），寬一律 9。opp ＝ 配哪種 OPP 袋（平頭蓋＝短袋，花頭蓋／圓頭蓋＝長袋）。
+   ⚠️ 2026-12-09 老闆：單價不在頁面上顯示，只用來算合計。 */
 var BAGS = [
-  { k:'fenghua',  name:'鳳花紋',   unit:1.5, h:18,   flap:'平頭蓋',   desc:'紅底鳳花壓紋' },
-  { k:'fangrong', name:'仿絨',     unit:2.5, h:18,   flap:'平頭蓋',   desc:'絨面觸感' },
-  { k:'jsgold',   name:'金沙黃金', unit:4.0, h:17.5, flap:'中式花頭蓋', desc:'金底細閃' },
-  { k:'jsliu',    name:'珠光麥金', unit:5.7, h:17.6, flap:'圓頭蓋',   desc:'麥金珠光' },
-  { k:'jsred',    name:'珠光酒紅', unit:5.7, h:17.6, flap:'圓頭蓋',   desc:'沉穩酒紅' },
-  { k:'mantian',  name:'滿天星紅', unit:5.5, h:17.6, flap:'圓頭蓋',   desc:'經典紅底金點' }
+  { k:'fenghua',  name:'鳳花紋',   unit:1.5, h:18,   flap:'平頭蓋',     opp:'short', desc:'紅底鳳花壓紋' },
+  { k:'fangrong', name:'仿絨',     unit:2.5, h:18,   flap:'平頭蓋',     opp:'short', desc:'絨面觸感' },
+  { k:'jsgold',   name:'金沙黃金', unit:4.0, h:17.5, flap:'中式花頭蓋', opp:'long',  desc:'金底細閃' },
+  { k:'jsliu',    name:'珠光麥金', unit:5.7, h:17.6, flap:'圓頭蓋',     opp:'long',  desc:'麥金珠光' },
+  { k:'jsred',    name:'珠光酒紅', unit:5.7, h:17.6, flap:'圓頭蓋',     opp:'long',  desc:'沉穩酒紅' },
+  { k:'mantian',  name:'滿天星紅', unit:5.5, h:17.6, flap:'圓頭蓋',     opp:'long',  desc:'經典紅底金點' }
 ];
 
 /* 五款樣式（.ai 五個工作區域，順序同原檔）。
@@ -605,12 +695,12 @@ var FOILS = [
   { k:'black',       name:'黑',     stops:['#080808','#333333','#5E5E5E','#2A2A2A','#070707'] }
 ];
 
-var FONTS = {
-  kai:  { name:'楷書', css:"'LXGW WenKai TC','DFKai-SB','BiauKai',serif", w:700 },
-  ming: { name:'明體', css:"'Noto Serif TC','PMingLiU',serif", w:900 },
-  hei:  { name:'黑體', css:"'Noto Sans TC','Microsoft JhengHei',sans-serif", w:900 },
-  yuan: { name:'圓體', css:"'Huninn','Noto Sans TC',sans-serif", w:400 }
-};
+/* 字體固定（老闆 2026-12-09：粗細不給客人選，直接調成可以燙金的規範）。
+   實測 Noto Sans TC Bold 的筆畫約為字高的 0.06 → 字高 0.7 公分時筆畫約 0.42mm，
+   過燙金機台細線下限 0.38mm（2026-11-17 規格）。明體／楷書的細筆畫只有 0.025 字高，太細不給用。
+   minCm ＝ 最小字高（公分），maxCm ＝ 最大字高。 */
+var FONT = { name:'燙金粗黑體', css:"'Noto Sans TC','Microsoft JhengHei',sans-serif", w:700, minCm:0.7, maxCm:2.7 };
+var BAG_W = 9;  // 袋寬（公分）
 
 /* ════════════════════════════════════════════════════════════════ */
 var A = window.ASSETS || {};
@@ -619,8 +709,10 @@ function bagOf(k){ return BAGS.filter(function(b){ return b.k === k })[0] || BAG
 function styleOf(k){ return STYLES.filter(function(s){ return s.k === k })[0] || STYLES[0] }
 function foilOf(k){ return FOILS.filter(function(f){ return f.k === k })[0] || FOILS[0] }
 function money(n){ return 'NT$' + Math.round(n).toLocaleString('en-US') }
-function money1(n){ return 'NT$' + (Math.round(n * 100) / 100).toLocaleString('en-US') }
+function fmt(n){ return Number(n).toLocaleString('en-US') }
 function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c] }) }
+function sMin(){ return FONT.minCm / BAG_W } function sMax(){ return FONT.maxCm / BAG_W }
+function clampS(s){ return Math.min(sMax(), Math.max(sMin(), s)) }
 
 /* 圖片做成 CSS class（data URI 只寫一次） */
 (function(){
@@ -639,9 +731,11 @@ function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return { '&':'
 var uid = 0;
 function newItem(txt, st){
   var d = (st || styleOf(S && S.style)).def;
-  return { id:++uid, txt:txt, font:'kai', s:d.s, x:d.x, y:d.y, vert:d.vert, moved:false };
+  return { id:++uid, txt:txt, s:clampS(d.s), x:d.x, y:d.y, vert:d.vert, moved:false };
 }
-var S = { style:'y1', bag:'mantian', foil:'bright', items:[], sel:0, qty:300, ship:'home', inv:false };
+var S = { style:'y1', bag:'mantian', foil:'bright', items:[], sel:0, qty:300,
+          opp:false, oppPer:null, oppQty:null, pack:false, packQty:null,
+          ship:'home', inv:false, submitted:false };
 S.items.push(newItem('您的店名', STYLES[0]));
 S.sel = S.items[0].id;
 var ORDER_NO = (function(){
@@ -658,21 +752,22 @@ function faceHTML(o){
           '<div class="art m-' + o.style + '"></div>';
   (o.items || []).forEach(function(it){
     if(!it.txt) return;
-    var f = FONTS[it.font] || FONTS.kai;
     h += '<span class="it' + (it.vert ? ' vert' : '') + (o.edit && it.id === S.sel ? ' sel' : '') + '" data-id="' + it.id +
-         '" style="left:' + (it.x * 100) + '%;top:' + (it.y * 100) + '%;--s:' + it.s +
-         ';font-family:' + f.css.replace(/"/g, "'") + ';font-weight:' + f.w + '">' + esc(it.txt) + '</span>';
+         '" style="left:' + (it.x * 100) + '%;top:' + (it.y * 100) + '%;--s:' + it.s + '">' + esc(it.txt) + '</span>';
   });
   return h + '</div>';
 }
 
 function renderHero(){
   var demo = [
-    { cls:'f1', style:'y1', bag:'jsred',   foil:'bright', items:[{ id:-1, txt:'好運建設', font:'ming', s:.12, x:.5, y:.555 }] },
-    { cls:'f2', style:'y3', bag:'mantian', foil:'bright', items:[{ id:-2, txt:'福氣小館', font:'kai',  s:.11, x:.8, y:.36, vert:true }] },
-    { cls:'f3', style:'y5', bag:'jsliu',   foil:'rose',   items:[{ id:-3, txt:'晨光咖啡', font:'yuan', s:.11, x:.5, y:.89 }] }
+    { cls:'f1', style:'y1', bag:'jsred',   foil:'bright', items:[{ id:-1, txt:'好運建設', s:.12, x:.5, y:.555 }] },
+    { cls:'f2', style:'y3', bag:'mantian', foil:'bright', items:[{ id:-2, txt:'福氣小館', s:.11, x:.8, y:.36, vert:true }] },
+    { cls:'f3', style:'y5', bag:'jsliu',   foil:'rose',   items:[{ id:-3, txt:'晨光咖啡', s:.11, x:.5, y:.89 }] }
   ];
   $('fan').insertAdjacentHTML('beforeend', demo.map(faceHTML).join(''));
+  // 最低每個價＝最便宜的袋子＋燙金工費（未稅、不含運），改價會自動跟著變
+  var minU = Math.min.apply(null, BAGS.map(function(b){ return b.unit })) + CFG.foilUnit;
+  $('minPrice').textContent = (Math.round(minU * 10) / 10).toString();
 }
 
 function renderStyles(){
@@ -687,7 +782,7 @@ function renderBags(){
     return '<button type="button" class="bag" data-bag="' + b.k + '" aria-pressed="' + (b.k === S.bag) + '">' +
       '<span class="sw p-' + b.k + '"></span><span class="t"><span class="nm">' + b.name + '</span>' +
       '<span class="sz">' + b.h + ' × 9 公分・' + b.flap + '</span>' +
-      '<span class="pr num">' + money1(b.unit) + ' / 個</span></span></button>';
+      '<span class="ds">' + b.desc + '</span></span></button>';
   }).join('');
 }
 function renderFoils(){
@@ -712,75 +807,111 @@ function renderEditor(){
   }).join('');
   bar += '<button type="button" class="chip add" id="btnAdd"' + (S.items.length >= 4 ? ' disabled' : '') + '>＋ 新增一行</button>';
   $('itemBar').innerHTML = bar;
-  var dis = !it;
-  ['txtInp', 'sizeInp'].forEach(function(id){ $(id).disabled = dis });
+  var si = $('sizeInp');
+  si.min = (sMin() * 100).toFixed(2); si.max = (sMax() * 100).toFixed(2);
+  ['txtInp', 'sizeInp'].forEach(function(id){ $(id).disabled = !it });
+  $('btnDel').disabled = !it;
   if(!it){ $('txtInp').value = ''; $('sizeOut').textContent = ''; return }
   if(document.activeElement !== $('txtInp')) $('txtInp').value = it.txt;
-  $('sizeInp').value = (it.s * 100).toFixed(1);
-  $('sizeOut').textContent = '字高約 ' + (it.s * 9).toFixed(1) + ' 公分';
-  [].forEach.call(document.querySelectorAll('#fontSeg .chip'), function(c){ c.setAttribute('aria-pressed', c.dataset.font === it.font) });
+  si.value = (it.s * 100).toFixed(2);
+  $('sizeOut').textContent = '字高約 ' + (it.s * BAG_W).toFixed(1) + ' 公分';
   [].forEach.call(document.querySelectorAll('#dirSeg .chip'), function(c){ c.setAttribute('aria-pressed', (c.dataset.vert === '1') === !!it.vert) });
-  $('btnDel').disabled = false;
 }
 
 function renderQtyUI(){
   $('qtyQuick').innerHTML = [300, 500, 1000, 2000, 3000].map(function(q){
-    return '<button type="button" class="chip num" data-q="' + q + '" aria-pressed="' + (S.qty === q) + '">' + q.toLocaleString('en-US') + '</button>';
+    return '<button type="button" class="chip num" data-q="' + q + '" aria-pressed="' + (S.qty === q) + '">' + fmt(q) + '</button>';
   }).join('');
   $('shipSeg').innerHTML = Object.keys(CFG.ship).map(function(k){
     var fee = CFG.ship[k];
     return '<button type="button" class="chip" data-ship="' + k + '" aria-pressed="' + (S.ship === k) + '">' +
            CFG.shipName[k] + '　' + (fee ? fee + ' 元' : '免費') + '</button>';
   }).join('');
+  $('addrBox').hidden = S.ship !== 'home';
+  $('storeBox').hidden = S.ship !== 'cvs';
+  $('selfBox').hidden = S.ship !== 'self';
 }
 
-/* ── 計價 ── */
+/* ── OPP 袋與代裝（邏輯同 /envelope/：袋數、每袋幾個、代裝袋數都可自己填，沒填就自動算） ── */
+function oppKind(){ return bagOf(S.bag).opp === 'short' ? 'short' : 'long' }
+function oppPerN(){ var v = parseInt(S.oppPer, 10); return (isFinite(v) && v > 0) ? Math.min(CFG.opp.per, v) : CFG.opp.per }
+function oppAuto(){ return Math.ceil(S.qty / oppPerN()) }
+function oppBagsN(){ var v = parseInt(S.oppQty, 10); return (isFinite(v) && v > 0) ? v : oppAuto() }
+function packBagsN(){ var v = parseInt(S.packQty, 10); return (isFinite(v) && v > 0) ? v : oppBagsN() }
+
+function renderOpp(){
+  var kind = CFG.opp[oppKind()], b = bagOf(S.bag);
+  $('oppChk').checked = S.opp;
+  $('oppNote').innerHTML = '紅包袋專用透明袋，整批送人比較挺、不怕壓到。您選的' + b.name + '（' + b.flap + '）配' +
+    '<b>' + kind.name + '</b>，一袋最多裝 ' + CFG.opp.per + ' 個。';
+  $('oppCfg').hidden = !S.opp;
+  $('packBox').hidden = !S.opp;
+  if(!S.opp){ S.pack = false }
+  var bags = oppBagsN(), auto = oppAuto(), per = oppPerN();
+  if(document.activeElement !== $('oppPer')) $('oppPer').value = per;
+  if(document.activeElement !== $('oppQty')) $('oppQty').value = bags;
+  $('oppQtyNote').innerHTML = (S.oppQty ? '您自己填的袋數。' : '照數量自動算。') + ' ' + fmt(S.qty) + ' 個紅包袋、每袋 ' + per +
+    ' 個，裝得完要 <span class="hl">' + fmt(auto) + ' 個袋</span>。' +
+    (bags < auto ? '<br><span class="bad">比裝得完的少，會有 ' + fmt(S.qty - bags * per) + ' 個紅包袋沒有袋子，確定的話沒問題。</span>' : '');
+  $('packChk').checked = S.pack;
+  $('packCfg').hidden = !S.pack;
+  var pn = packBagsN();
+  if(document.activeElement !== $('packQty')) $('packQty').value = pn;
+  $('packNote').innerHTML = '我們幫您裝 <span class="hl">' + fmt(pn) + ' 袋</span>（每袋 ' + per + ' 個）。' +
+    (pn > bags ? '<br><span class="bad">比您買的袋子（' + fmt(bags) + ' 個）還多，上面的袋數要一起加喔。</span>'
+               : (pn * per < S.qty ? '<br>剩下的 ' + fmt(S.qty - pn * per) + ' 個不裝，直接出貨。' : ''));
+}
+
+/* ── 計價（各項金額只在內部算，頁面只出合計：老闆 2026-12-09） ── */
 function calc(){
   var q = S.qty, b = bagOf(S.bag);
   var bagCost = q * b.unit;
   var foilCost = Math.max(CFG.foilMin, q * CFG.foilUnit);
-  var sub = bagCost + foilCost;
+  var kind = CFG.opp[oppKind()];
+  var oppBags = S.opp ? oppBagsN() : 0, oppCost = oppBags * kind.price;
+  var packBags = (S.opp && S.pack) ? packBagsN() : 0, packCost = packBags * CFG.opp.packFee;
+  var sub = bagCost + foilCost + oppCost + packCost;
   var ship = (S.ship === 'self' || sub >= CFG.freeShipOver) ? 0 : CFG.ship[S.ship];
   var tax = S.inv ? Math.round((sub + ship) * CFG.taxRate) : 0;
-  return { q:q, bag:b, bagCost:bagCost, foilCost:foilCost, foilU:foilCost / q, sub:sub, ship:ship, tax:tax,
-           total:sub + ship + tax, unit:(sub) / q, big:q > CFG.bigQty };
+  return { q:q, bag:b, bagCost:bagCost, foilCost:foilCost, oppKind:kind.name, oppBags:oppBags, oppCost:oppCost,
+           packBags:packBags, packCost:packCost, sub:sub, ship:ship, tax:tax,
+           total:Math.round((sub + ship + tax) * 100) / 100, big:q > CFG.bigQty };
 }
 
 function renderPrice(){
-  var c = calc();
+  renderOpp();
+  var c = calc(), f = foilOf(S.foil);
   var row = function(l, small, r){
-    return '<div class="prow"><div class="l"><b>' + l + '</b>' + (small ? '<small>' + small + '</small>' : '') + '</div><div class="r num">' + r + '</div></div>';
+    return '<div class="prow"><div class="l">' + l + (small ? '<small>' + small + '</small>' : '') + '</div><div class="r">' + r + '</div></div>';
   };
-  var h = '<h3>價格試算<small>未稅・即時更新</small></h3>';
-  h += row('紅包袋・' + c.bag.name, money1(c.bag.unit) + ' × ' + c.q.toLocaleString('en-US') + ' 個', money(c.bagCost));
-  h += row('燙金工費（單面一色）', money1(c.foilU) + ' × ' + c.q.toLocaleString('en-US') + ' 個', money(c.foilCost));
-  h += row('燙金版費', '本專案免收', '<s>' + money(CFG.plateWas) + '</s><span class="free">免費</span>');
+  var h = '<h3>訂單內容<small>未稅・即時更新</small></h3>';
+  h += row('紅包袋・' + c.bag.name, c.bag.h + ' × 9 公分・' + c.bag.flap, '<span class="num">' + fmt(c.q) + '</span> 個');
+  h += row('單面燙金・' + f.name, '圖樣＋名稱同一色', '一色');
+  h += row('燙金版費', '', '<span class="free">免費</span>');
   h += row('設計完稿', '套名排版我們處理', '<span class="free">免費</span>');
-  var shipSmall = S.ship === 'self' ? '工廠自取（高雄）'
-    : (c.ship === 0 ? '商品金額滿 ' + money(CFG.freeShipOver) + '，免運費' : CFG.shipName[S.ship] + '・滿 ' + money(CFG.freeShipOver) + ' 免運');
-  h += row('運費', shipSmall, c.ship ? money(c.ship) : '<span class="free">免費</span>');
-  if(S.inv) h += row('營業稅 5%', '開三聯式統編發票', money(c.tax));
+  if(c.oppBags) h += row('OPP 透明袋（' + c.oppKind + '）', '每袋裝 ' + oppPerN() + ' 個', '<span class="num">' + fmt(c.oppBags) + '</span> 個袋');
+  if(c.packBags) h += row('代裝服務', '我們幫您裝好再出貨', '<span class="num">' + fmt(c.packBags) + '</span> 袋');
+  h += row('運費', CFG.shipName[S.ship], (S.ship === 'self' ? '<span class="free">免費</span>'
+          : (c.ship === 0 ? '<span class="free">免運</span>' : '滿 ' + fmt(CFG.freeShipOver) + ' 免運')));
+  if(S.inv) h += row('發票', '三聯式統編發票', '含 5% 稅');
   if(c.big){
-    h += '<div class="ptotal"><div class="l">合計</div><div><div class="r">請洽官方 LINE</div></div></div>' +
-         '<div class="big-note">超過 ' + CFG.bigQty.toLocaleString('en-US') + ' 個由專人報價，請把示意圖與數量傳 LINE 給我們。</div>';
+    h += '<div class="ptotal"><div class="l">合計</div><div class="r">請洽官方 LINE</div></div>' +
+         '<div class="big-note">超過 ' + fmt(CFG.bigQty) + ' 個由專人報價，送出訂單後我們會在 LINE 跟您報價。</div>';
   } else {
-    h += '<div class="ptotal"><div class="l">' + (S.inv ? '合計（含稅）' : '合計（未稅）') + '</div><div><div class="r num">' + money(c.total) + '</div>' +
-         '<span class="per">平均每個 ' + money1(c.total / c.q) + '</span></div></div>';
+    h += '<div class="ptotal"><div class="l">' + (S.inv ? '合計（含稅）' : '合計（未稅）') + '</div><div class="r num">' + money(c.total) + '</div></div>';
   }
   $('priceBox').innerHTML = h;
   $('pvTotal').textContent = c.big ? '請洽 LINE' : money(c.total);
-  $('pvQty').textContent = c.q.toLocaleString('en-US') + ' 個';
+  renderInfo();
 }
 
 function renderInfo(){
   var s = styleOf(S.style), b = bagOf(S.bag), f = foilOf(S.foil);
-  $('pvStyle').textContent = s.code + ' ' + s.name;
-  $('pvBag').textContent = b.name;
-  $('pvFoil').textContent = f.name;
+  $('pvSum').textContent = s.code + ' ' + s.name + '・' + b.name + '・' + f.name + '・' + fmt(S.qty) + ' 個';
 }
 
 function renderAll(){
-  renderStyles(); renderBags(); renderFoils(); renderStage(); renderEditor(); renderQtyUI(); renderPrice(); renderInfo();
+  renderStyles(); renderBags(); renderFoils(); renderStage(); renderEditor(); renderQtyUI(); renderPrice();
 }
 
 /* 文字超出袋面就提醒 */
@@ -821,7 +952,7 @@ $('stage').addEventListener('pointermove', function(e){
 });
 function endDrag(){
   if(!drag) return;
-  drag.el.classList.remove('dragging'); drag = null; checkBounds();
+  drag.el.classList.remove('dragging'); drag = null; checkBounds(); markDirty();
 }
 $('stage').addEventListener('pointerup', endDrag);
 $('stage').addEventListener('pointercancel', endDrag);
@@ -833,59 +964,64 @@ document.addEventListener('click', function(e){
     S.style = t.dataset.style;
     var st = styleOf(S.style);
     // 客人還沒拖過的第一行，跟著新款式移到建議位置
-    S.items.forEach(function(it, n){ if(n === 0 && !it.moved){ it.x = st.def.x; it.y = st.def.y; it.s = st.def.s; it.vert = st.def.vert } });
-    renderStyles(); renderStage(); renderEditor(); renderInfo(); return;
+    S.items.forEach(function(it, n){ if(n === 0 && !it.moved){ it.x = st.def.x; it.y = st.def.y; it.s = clampS(st.def.s); it.vert = st.def.vert } });
+    renderStyles(); renderStage(); renderEditor(); renderInfo(); markDirty(); return;
   }
-  if((t = e.target.closest('[data-bag]'))){ S.bag = t.dataset.bag; renderStyles(); renderBags(); renderStage(); renderPrice(); renderInfo(); return }
-  if((t = e.target.closest('[data-foil]'))){ S.foil = t.dataset.foil; renderStyles(); renderFoils(); renderStage(); renderInfo(); return }
+  if((t = e.target.closest('[data-bag]'))){ S.bag = t.dataset.bag; renderStyles(); renderBags(); renderStage(); renderPrice(); markDirty(); return }
+  if((t = e.target.closest('[data-foil]'))){ S.foil = t.dataset.foil; renderStyles(); renderFoils(); renderStage(); renderPrice(); markDirty(); return }
   if((t = e.target.closest('[data-item]'))){ S.sel = +t.dataset.item; renderStage(); renderEditor(); return }
   if((t = e.target.closest('#btnAdd'))){
     if(S.items.length >= 4) return;
     var base = curItem(), n = newItem('敬賀');
-    n.font = base ? base.font : 'kai';
-    n.s = .07; n.vert = false; n.x = .5;
+    n.s = clampS(.08); n.vert = false; n.x = .5;
     n.y = base ? Math.min(.95, base.y + (base.vert ? .2 : .08)) : .5;
     n.moved = true;
     S.items.push(n); S.sel = n.id;
-    renderStage(); renderEditor();
+    renderStage(); renderEditor(); markDirty();
     $('txtInp').focus(); $('txtInp').select(); return;
   }
-  if((t = e.target.closest('#fontSeg .chip'))){ var it = curItem(); if(it){ it.font = t.dataset.font; renderStage(); renderEditor() } return }
-  if((t = e.target.closest('#dirSeg .chip'))){ var it2 = curItem(); if(it2){ it2.vert = t.dataset.vert === '1'; renderStage(); renderEditor() } return }
+  if((t = e.target.closest('#dirSeg .chip'))){ var it2 = curItem(); if(it2){ it2.vert = t.dataset.vert === '1'; renderStage(); renderEditor(); markDirty() } return }
   if((t = e.target.closest('[data-q]'))){ setQty(+t.dataset.q); return }
-  if((t = e.target.closest('[data-ship]'))){ S.ship = t.dataset.ship; renderQtyUI(); renderPrice(); return }
+  if((t = e.target.closest('[data-ship]'))){ S.ship = t.dataset.ship; renderQtyUI(); renderPrice(); markDirty(); return }
 });
 $('txtInp').addEventListener('input', function(){
   var it = curItem(); if(!it) return;
-  it.txt = this.value; renderStage(); renderEditor();
+  it.txt = this.value; renderStage(); renderEditor(); markDirty();
 });
 $('sizeInp').addEventListener('input', function(){
   var it = curItem(); if(!it) return;
-  it.s = +this.value / 100;
+  it.s = clampS(+this.value / 100);
   var el = document.querySelector('#mainFace .it[data-id="' + it.id + '"]');
   if(el) el.style.setProperty('--s', it.s);
-  $('sizeOut').textContent = '字高約 ' + (it.s * 9).toFixed(1) + ' 公分';
-  checkBounds();
+  $('sizeOut').textContent = '字高約 ' + (it.s * BAG_W).toFixed(1) + ' 公分';
+  checkBounds(); markDirty();
 });
-$('btnCenter').addEventListener('click', function(){ var it = curItem(); if(it){ it.x = .5; it.moved = true; renderStage() } });
+$('btnCenter').addEventListener('click', function(){ var it = curItem(); if(it){ it.x = .5; it.moved = true; renderStage(); markDirty() } });
 $('btnReset').addEventListener('click', function(){
   var it = curItem(); if(!it) return;
   var d = styleOf(S.style).def, first = S.items[0] === it;
-  if(first){ it.x = d.x; it.y = d.y; it.s = d.s; it.vert = d.vert; it.moved = false }
+  if(first){ it.x = d.x; it.y = d.y; it.s = clampS(d.s); it.vert = d.vert; it.moved = false }
   else { it.x = .5; it.y = Math.min(.95, S.items[0].y + .08) }
-  renderStage(); renderEditor();
+  renderStage(); renderEditor(); markDirty();
 });
 $('btnDel').addEventListener('click', function(){
   var it = curItem(); if(!it) return;
   S.items = S.items.filter(function(x){ return x !== it });
   S.sel = S.items.length ? S.items[S.items.length - 1].id : 0;
-  renderStage(); renderEditor();
+  renderStage(); renderEditor(); markDirty();
 });
-$('pvToggle').addEventListener('click', function(){
-  var m = $('pv').classList.toggle('mini');
-  this.textContent = m ? '放大預覽' : '縮小預覽';
-  setTimeout(checkBounds, 50);
-});
+$('pvToggle').addEventListener('click', function(){ setMini(!$('pv').classList.contains('mini'), true) });
+var userMini = false;
+function setMini(on, byUser){
+  if(byUser) userMini = on;
+  $('pv').classList.toggle('mini', on);
+  $('pvToggle').textContent = on ? '放大預覽' : '縮小預覽';
+  setTimeout(checkBounds, 60);
+}
+/* 手機在填寄件資料時，預覽自動縮小，不擋住輸入框 */
+$('stepShip').addEventListener('focusin', function(){ if(innerWidth < 980) setMini(true) });
+$('stepShip').addEventListener('focusout', function(){ if(innerWidth < 980 && !userMini) setTimeout(function(){
+  if(!$('stepShip').contains(document.activeElement)) setMini(false) }, 80) });
 
 /* ── 數量 ── */
 function setQty(q, keepInput){
@@ -895,13 +1031,25 @@ function setQty(q, keepInput){
   else w.hidden = true;
   S.qty = q;
   if(!keepInput) $('qtyInp').value = q;
-  renderQtyUI(); renderPrice();
+  renderQtyUI(); renderPrice(); markDirty();
 }
 $('qtyInp').addEventListener('input', function(){ if(+this.value >= CFG.moq) setQty(this.value, true) });
 $('qtyInp').addEventListener('change', function(){ setQty(this.value) });
 $('qtyMinus').addEventListener('click', function(){ setQty(Math.max(CFG.moq, S.qty - 100)) });
 $('qtyPlus').addEventListener('click', function(){ setQty(S.qty + 100) });
-$('invChk').addEventListener('change', function(){ S.inv = this.checked; renderPrice() });
+$('invChk').addEventListener('change', function(){
+  S.inv = this.checked; $('invBox1').hidden = $('invBox2').hidden = !S.inv; renderPrice(); markDirty();
+});
+
+/* OPP／代裝 */
+$('oppChk').addEventListener('change', function(){ S.opp = this.checked; renderPrice(); markDirty() });
+$('packChk').addEventListener('change', function(){ S.pack = this.checked; renderPrice(); markDirty() });
+$('oppPer').addEventListener('input', function(){ var v = parseInt(this.value, 10); S.oppPer = (v > 0) ? Math.min(CFG.opp.per, v) : null; renderPrice(); markDirty() });
+$('oppPer').addEventListener('change', function(){ this.value = oppPerN() });
+$('oppQty').addEventListener('input', function(){ var v = parseInt(this.value, 10); S.oppQty = (v > 0) ? v : null; renderPrice(); markDirty() });
+$('oppAuto').addEventListener('click', function(){ S.oppQty = null; S.oppPer = null; $('oppQty').blur(); renderPrice(); markDirty() });
+$('packQty').addEventListener('input', function(){ var v = parseInt(this.value, 10); S.packQty = (v > 0) ? v : null; renderPrice(); markDirty() });
+$('packAuto').addEventListener('click', function(){ S.packQty = null; $('packQty').blur(); renderPrice(); markDirty() });
 
 /* ── 倒數與截止 ── */
 var CLOSED = false;
@@ -910,7 +1058,7 @@ var CLOSED = false;
   if(left <= 0){
     CLOSED = true;
     $('cdLbl').textContent = '本檔'; $('cdNum').textContent = '已截止'; $('cdNum').style.fontSize = '18px'; $('cdUnit').textContent = '';
-    $('closedNote').hidden = false; $('btnImg').disabled = true;
+    $('closedNote').hidden = false; $('btnSubmit').disabled = true;
   } else {
     var d = Math.ceil(left / 86400000);
     $('cdNum').textContent = d; $('cdUnit').textContent = d <= 1 ? '今天截止' : '天';
@@ -936,10 +1084,9 @@ function roundRect(ctx, x, y, w, h, r){
 }
 /* 畫袋面（paper＋燙金），回傳一張 canvas */
 function drawFace(fw, fh, paper, mask){
-  var b = bagOf(S.bag), f = foilOf(S.foil);
+  var f = foilOf(S.foil);
   var c = document.createElement('canvas'); c.width = fw; c.height = fh;
   var x = c.getContext('2d');
-  // 紙：cover
   var sc = Math.max(fw / paper.width, fh / paper.height), pw = paper.width * sc, ph = paper.height * sc;
   x.drawImage(paper, (fw - pw) / 2, (fh - ph) / 2, pw, ph);
   var lg = x.createLinearGradient(0, 0, fw, fh);
@@ -952,17 +1099,18 @@ function drawFace(fw, fh, paper, mask){
   l.drawImage(mask, (fw - mw) / 2, 0, mw, mh);
   S.items.forEach(function(it){
     if(!it.txt) return;
-    var F = FONTS[it.font] || FONTS.kai, fs = it.s * fw;
+    var fs = it.s * fw;
     l.fillStyle = '#000';
-    l.font = F.w + ' ' + fs + 'px ' + F.css;
+    l.font = FONT.w + ' ' + fs + 'px ' + FONT.css;
+    l.textAlign = 'center'; l.textBaseline = 'middle';
     var cx = it.x * fw, cy = it.y * fh;
     if(it.vert){
       var chars = Array.from(it.txt), step = fs * 1.0, top = cy - step * chars.length / 2 + step / 2;
-      l.textAlign = 'center'; l.textBaseline = 'middle';
       chars.forEach(function(ch, i){ l.fillText(ch, cx, top + i * step) });
     } else {
-      l.textAlign = 'center'; l.textBaseline = 'middle';
+      if('letterSpacing' in l) l.letterSpacing = (fs * .02) + 'px';
       l.fillText(it.txt, cx, cy);
+      if('letterSpacing' in l) l.letterSpacing = '0px';
     }
   });
   l.globalCompositeOperation = 'source-in';
@@ -972,20 +1120,27 @@ function drawFace(fw, fh, paper, mask){
   return c;
 }
 function wrapText(ctx, text, maxW){
-  var out = [], line = '';
-  Array.from(text).forEach(function(ch){
-    if(ch === '\n'){ out.push(line); line = ''; return }
-    if(ctx.measureText(line + ch).width > maxW && line){ out.push(line); line = ch } else line += ch;
+  var out = [];
+  String(text).split('\n').forEach(function(para){
+    var line = '';
+    Array.from(para).forEach(function(ch){
+      if(ctx.measureText(line + ch).width > maxW && line){ out.push(line); line = ch } else line += ch;
+    });
+    out.push(line);
   });
-  if(line) out.push(line);
   return out;
+}
+function itemsText(sep){
+  return S.items.filter(function(i){ return i.txt }).map(function(i){
+    return i.txt + '（' + (i.vert ? '直' : '橫') + '・字高 ' + (i.s * BAG_W).toFixed(1) + ' 公分）';
+  }).join(sep) || '（未填）';
 }
 function buildImage(){
   var b = bagOf(S.bag), st = styleOf(S.style), f = foilOf(S.foil), c = calc();
-  var fontsReady = Promise.all(S.items.filter(function(i){ return i.txt }).map(function(i){
-    var F = FONTS[i.font] || FONTS.kai;
-    return document.fonts.load(F.w + ' 40px ' + F.css, i.txt).catch(function(){});
-  }).concat([document.fonts.load('900 40px "Noto Sans TC"', '羊年公版紅包袋'), document.fonts.load('600 40px Fredoka', '0123')]));
+  var fontsReady = Promise.all([
+    document.fonts.load(FONT.w + ' 40px ' + FONT.css, S.items.map(function(i){ return i.txt }).join('') || '字'),
+    document.fonts.load('900 40px "Noto Sans TC"', '羊年公版紅包袋'), document.fonts.load('600 40px Fredoka', '0123')
+  ].map(function(p){ return p.catch(function(){}) }));
   return Promise.all([
     loadImg(A[b.k] || ('img/paper/paper-' + b.k + '.jpg')),
     loadImg(A[st.k] || ('img/styles/' + st.k + '.png')),
@@ -996,7 +1151,6 @@ function buildImage(){
     var W = 1200, H = 1400, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
     var x = cv.getContext('2d');
     x.fillStyle = '#FFF7EE'; x.fillRect(0, 0, W, H);
-    // 頂部：Logo＋編號
     if(logo){
       var lh = 54, lw = logo.width * lh / logo.height, T = document.createElement('canvas'); T.width = lw; T.height = lh;
       var t = T.getContext('2d'); t.drawImage(logo, 0, 0, lw, lh); t.globalCompositeOperation = 'source-in'; t.fillStyle = '#1E2640'; t.fillRect(0, 0, lw, lh);
@@ -1005,79 +1159,135 @@ function buildImage(){
     x.fillStyle = '#7A7F93'; x.font = '500 22px "Noto Sans TC",sans-serif'; x.textAlign = 'right'; x.textBaseline = 'alphabetic';
     x.fillText('訂單編號 ' + ORDER_NO, W - 64, 70);
     var d = new Date(); x.fillText(d.getFullYear() + '/' + (d.getMonth() + 1) + '/' + d.getDate(), W - 64, 100);
-    // 袋面
     var fh = 1080, fw = Math.round(fh * 9 / b.h), fx = 80, fy = 160;
     x.save(); x.shadowColor = 'rgba(30,38,64,.25)'; x.shadowBlur = 40; x.shadowOffsetY = 18;
     x.fillStyle = '#ddd'; x.fillRect(fx, fy, fw, fh); x.restore();
     x.drawImage(drawFace(fw, fh, paper, mask), fx, fy);
-    // 尺寸標
     x.fillStyle = '#7A7F93'; x.font = '500 20px "Noto Sans TC",sans-serif'; x.textAlign = 'center';
     x.fillText('9 × ' + b.h + ' 公分（不含蓋頭）・正面單面燙金', fx + fw / 2, fy + fh + 44);
-    // 右側資訊
     var ix = fx + fw + 64, iw = W - ix - 64, y = 196;
     x.textAlign = 'left';
     x.fillStyle = '#E3342F'; x.font = '900 22px "Noto Sans TC",sans-serif'; x.fillText('2027 羊年公版紅包袋・套名', ix, y);
     y += 52; x.fillStyle = '#1E2640'; x.font = '900 40px "Noto Sans TC",sans-serif';
     x.fillText(st.code + ' ' + st.name, ix, y);
-    y += 26;
+    y += 14;
     var rows = [
       ['紅包袋', b.name + '（' + b.flap + '）'],
       ['燙金色', f.name + '・單面燙一色'],
-      ['名稱', S.items.filter(function(i){ return i.txt }).map(function(i){ return i.txt + '（' + FONTS[i.font].name + (i.vert ? '・直' : '・橫') + '）' }).join('\n') || '（未填）'],
-      ['數量', c.q.toLocaleString('en-US') + ' 個'],
+      ['名稱', S.items.filter(function(i){ return i.txt }).map(function(i){ return i.txt + '（' + (i.vert ? '直' : '橫') + '）' }).join('\n') || '（未填）'],
+      ['數量', fmt(c.q) + ' 個'],
+      ['加購', (c.oppBags ? 'OPP ' + c.oppKind + ' ' + fmt(c.oppBags) + ' 個' + (c.packBags ? '・代裝 ' + fmt(c.packBags) + ' 袋' : '') : '無')],
       ['收件', CFG.shipName[S.ship] + (S.inv ? '・開統編發票' : '')],
       ['合計', c.big ? '請洽官方 LINE 報價' : money(c.total) + (S.inv ? '（含稅）' : '（未稅）')]
     ];
     rows.forEach(function(rw){
-      y += 30;
+      y += 26;
       x.strokeStyle = '#EADFD2'; x.lineWidth = 2; x.beginPath(); x.moveTo(ix, y); x.lineTo(ix + iw, y); x.stroke();
-      y += 40;
+      y += 38;
       x.fillStyle = '#7A7F93'; x.font = '500 22px "Noto Sans TC",sans-serif'; x.fillText(rw[0], ix, y);
       var big = rw[0] === '合計';
       x.fillStyle = big ? '#E3342F' : '#1E2640';
-      x.font = (big ? '700 34px Fredoka,"Noto Sans TC",sans-serif' : '700 26px "Noto Sans TC",sans-serif');
+      x.font = (big ? '700 32px Fredoka,"Noto Sans TC",sans-serif' : '700 25px "Noto Sans TC",sans-serif');
       var lines = wrapText(x, rw[1], iw - 100);
-      lines.forEach(function(ln, i){ x.fillText(ln, ix + 100, y + i * 36) });
-      y += (lines.length - 1) * 36;
+      lines.forEach(function(ln, i){ x.fillText(ln, ix + 100, y + i * 34) });
+      y += (lines.length - 1) * 34;
     });
-    // 出貨提示框
-    y += 48;
+    y += 40;
     roundRect(x, ix, y, iw, 150, 18); x.fillStyle = '#1E2640'; x.fill();
     x.fillStyle = '#F2B33D'; x.font = '900 24px "Noto Sans TC",sans-serif'; x.fillText('接單至 2027/1/8', ix + 24, y + 46);
     x.fillStyle = '#FFFFFF'; x.font = '500 21px "Noto Sans TC",sans-serif';
     x.fillText(CFG.shipStart + ' 起依下單先後順序出貨', ix + 24, y + 84);
-    x.fillText('請傳官方 LINE ' + CFG.lineId, ix + 24, y + 120);
-    // 底部
+    x.fillText('官方 LINE ' + CFG.lineId, ix + 24, y + 120);
     x.fillStyle = '#7A7F93'; x.font = '500 19px "Noto Sans TC",sans-serif'; x.textAlign = 'center';
     x.fillText('示意圖僅供排版參考，燙金色與紙色以實物為準；完稿會先傳給您確認。', W / 2, H - 40);
     return cv;
   });
 }
 
+/* ── 寄件資料 ── */
+function val(id){ return $(id).value.trim() }
+function contact(){
+  return { name:val('oName'), phone:val('oPhone'), line:val('oLine'),
+           addr:S.ship === 'home' ? val('oAddr') : '', store:S.ship === 'cvs' ? val('oStore') : '',
+           title:S.inv ? val('oTitle') : '', vat:S.inv ? val('oVat') : '', note:val('oNote') };
+}
+function validate(){
+  var errs = {}, k = contact();
+  // 名稱還是預設字、或整個空白：先叫客人回去填
+  var real = S.items.filter(function(i){ return i.txt.trim() && i.txt.trim() !== '您的店名' });
+  if(!real.length || S.items.some(function(i){ return i.txt.trim() === '您的店名' })){
+    var bad = S.items.filter(function(i){ return i.txt.trim() === '您的店名' })[0];
+    if(bad){ S.sel = bad.id; renderStage(); renderEditor() }
+    $('stepName').scrollIntoView({ block:'start', behavior:'smooth' });
+    setTimeout(function(){ $('txtInp').focus(); $('txtInp').select() }, 400);
+    toast('請先把「您的店名」改成您要燙的名稱');
+    return false;
+  }
+  if(!k.name) errs.oName = '請填聯絡人姓名';
+  var digits = k.phone.replace(/\D/g, '');
+  if(!digits) errs.oPhone = '請填手機';
+  else if(!/^09\d{8}$/.test(digits) && digits.length < 9) errs.oPhone = '手機號碼好像不太對';
+  if(S.ship === 'home' && k.addr.length < 6) errs.oAddr = '請填完整收件地址';
+  if(S.ship === 'cvs' && k.store.length < 2) errs.oStore = '請填取貨門市';
+  if(S.inv){
+    if(!k.title) errs.oTitle = '請填發票抬頭';
+    if(!/^\d{8}$/.test(k.vat)) errs.oVat = '統一編號是 8 碼數字';
+  }
+  [].forEach.call(document.querySelectorAll('[data-err]'), function(el){
+    var id = el.getAttribute('data-err'); el.textContent = errs[id] || ''; $(id).classList.toggle('bad', !!errs[id]);
+  });
+  var first = Object.keys(errs)[0];
+  if(first){ $(first).focus(); $(first).scrollIntoView({ block:'center', behavior:'smooth' }); toast('還有資料沒填好，請看紅字') }
+  return !first;
+}
+
 function orderText(){
-  var b = bagOf(S.bag), st = styleOf(S.style), f = foilOf(S.foil), c = calc();
+  var b = bagOf(S.bag), st = styleOf(S.style), f = foilOf(S.foil), c = calc(), k = contact();
   var t = '【羊年公版紅包袋・套名訂購】\n訂單編號：' + ORDER_NO + '\n' +
     '款式：' + st.code + ' ' + st.name + '\n' +
     '紅包袋：' + b.name + '（' + b.h + '×9 公分・' + b.flap + '）\n' +
     '燙金色：' + f.name + '（正面單面燙一色）\n' +
     '名稱：\n' + (S.items.filter(function(i){ return i.txt }).map(function(i, n){
-      return '  ' + '①②③④'[n] + '「' + i.txt + '」' + FONTS[i.font].name + '・' + (i.vert ? '直排' : '橫排') +
-             '・字高約 ' + (i.s * 9).toFixed(1) + ' 公分・位置 左右 ' + Math.round(i.x * 100) + '%／上下 ' + Math.round(i.y * 100) + '%';
+      return '  ' + '①②③④'[n] + '「' + i.txt + '」' + (i.vert ? '直排' : '橫排') +
+             '・字高約 ' + (i.s * BAG_W).toFixed(1) + ' 公分・位置 左右 ' + Math.round(i.x * 100) + '%／上下 ' + Math.round(i.y * 100) + '%';
     }).join('\n') || '  （未填）') + '\n' +
-    '數量：' + c.q.toLocaleString('en-US') + ' 個\n';
-  if(c.big) t += '合計：數量超過 ' + CFG.bigQty.toLocaleString('en-US') + ' 個，請專人報價\n';
-  else t += '單價：' + money1(b.unit) + '（袋）＋ ' + money1(c.foilU) + '（燙金）＝ ' + money1(c.unit) + ' / 個\n' +
-            '版費、設計費：免費\n' +
-            '運費：' + CFG.shipName[S.ship] + ' ' + (c.ship ? money(c.ship) : '免費') + '\n' +
-            (S.inv ? '發票：開統編三聯式（+5% ' + money(c.tax) + '）\n' : '發票：不需要（未稅）\n') +
-            '合計：' + money(c.total) + '\n';
-  t += '出貨：' + CFG.shipStart + ' 起依下單先後順序\n（示意圖另附）';
+    '數量：' + fmt(c.q) + ' 個\n';
+  if(c.oppBags) t += '加購：OPP ' + c.oppKind + ' ' + fmt(c.oppBags) + ' 個（每袋 ' + oppPerN() + ' 個）' + (c.packBags ? '＋代裝 ' + fmt(c.packBags) + ' 袋' : '') + '\n';
+  t += '版費、設計費：免費\n';
+  t += '收件：' + CFG.shipName[S.ship] + (k.addr ? '　' + k.addr : '') + (k.store ? '　' + k.store : '') + '\n';
+  if(k.name || k.phone) t += '聯絡人：' + k.name + '　' + k.phone + (k.line ? '　LINE：' + k.line : '') + '\n';
+  t += S.inv ? '發票：三聯式　' + k.title + '　' + k.vat + '\n' : '發票：不需要（未稅）\n';
+  t += c.big ? '合計：數量超過 ' + fmt(CFG.bigQty) + ' 個，請專人報價\n' : '合計：' + money(c.total) + (S.inv ? '（含稅）' : '（未稅）') + '\n';
+  if(k.note) t += '備註：' + k.note + '\n';
+  t += '出貨：' + CFG.shipStart + ' 起依下單先後順序';
   return t;
+}
+
+/* 送到後台的資料（欄位名稱要跟 ..\後台\訂單後台-AppsScript.gs 的 createOrder_ 對得上） */
+function orderPayload(imgData){
+  var b = bagOf(S.bag), st = styleOf(S.style), f = foilOf(S.foil), c = calc(), k = contact();
+  return {
+    action:'create', hp:val('oWeb'),
+    order:{
+      no:ORDER_NO, style:st.code + ' ' + st.name, bag:b.name + '（' + b.flap + '）', foil:f.name,
+      names:itemsText('\n'), qty:c.q,
+      opp:c.oppBags ? ('OPP ' + c.oppKind + ' ' + c.oppBags + ' 個（每袋 ' + oppPerN() + ' 個）') : '',
+      pack:c.packBags ? (c.packBags + ' 袋') : '',
+      ship:CFG.shipName[S.ship], addr:k.addr || k.store || (S.ship === 'self' ? '工廠自取' : ''),
+      name:k.name, phone:k.phone, line:k.line,
+      invoice:S.inv ? '三聯式' : '不需要', title:k.title, vat:k.vat,
+      total:c.big ? '' : c.total, big:c.big, note:k.note,
+      layout:JSON.stringify({ style:S.style, bag:S.bag, foil:S.foil, items:S.items.map(function(i){
+        return { txt:i.txt, x:+i.x.toFixed(4), y:+i.y.toFixed(4), cm:+(i.s * BAG_W).toFixed(2), vert:!!i.vert } }) }),
+      text:orderText()
+    },
+    image:imgData || ''
+  };
 }
 
 function toast(msg){
   var t = $('toast'); t.textContent = msg; t.classList.add('show');
-  clearTimeout(toast.h); toast.h = setTimeout(function(){ t.classList.remove('show') }, 2200);
+  clearTimeout(toast.h); toast.h = setTimeout(function(){ t.classList.remove('show') }, 2600);
 }
 function copyOrder(){
   var txt = orderText();
@@ -1094,28 +1304,69 @@ function copyOrder(){
 }
 $('btnCopy').addEventListener('click', copyOrder);
 $('mCopy').addEventListener('click', copyOrder);
+function btnBusy(btn, on, label){ btn.disabled = on; btn.querySelector('span').textContent = label }
 $('btnImg').addEventListener('click', function(){
-  if(CLOSED) return;
-  var btn = this; btn.disabled = true; btn.lastChild.textContent = '產生中…';
+  var btn = this; btnBusy(btn, true, '產生中…');
   buildImage().then(function(cv){
-    var url;
-    try{ url = cv.toDataURL('image/png') } catch(e){ throw e }
-    $('mImg').src = url;
-    $('mDl').href = url;
+    var url = cv.toDataURL('image/png');
+    $('mImg').src = url; $('mDl').href = url;
     $('mDl').setAttribute('download', '羊年紅包袋示意圖-' + ORDER_NO + '.png');
     $('modal').classList.add('open'); document.body.style.overflow = 'hidden';
-  }).catch(function(){
-    toast('示意圖產生失敗，請直接截圖這個畫面傳給我們');
-  }).then(function(){ btn.disabled = false; btn.lastChild.textContent = '產生示意圖' });
+  }).catch(function(){ toast('示意圖產生失敗，請直接截圖這個畫面傳給我們') })
+    .then(function(){ btnBusy(btn, false, '下載示意圖') });
 });
+
+/* ── 送出訂單 ── */
+function markDirty(){
+  if(S.submitted){ S.submitted = 'dirty'; renderDone() }
+}
+function renderDone(){
+  var hasApi = !!ORDER_ENDPOINT;
+  $('btnSubmit').hidden = !hasApi;
+  $('okCard').hidden = !S.submitted;
+  $('okNo').textContent = ORDER_NO;
+  var label = S.submitted === 'dirty' ? '更新訂單內容' : (S.submitted ? '已送出 ✓' : '送出訂單');
+  $('btnSubmit').querySelector('span').textContent = label;
+  $('btnSubmit').disabled = CLOSED || S.submitted === true;
+  $('doneSub').textContent = hasApi
+    ? (S.submitted === 'dirty' ? '您改了內容，按「更新訂單內容」就會用同一個編號更新。' :
+       S.submitted ? '想再改的話直接改上面，再按一次就會更新。' :
+       '確認上面的資料都沒問題就按送出，示意圖會跟著訂單一起送給我們。')
+    : '下載示意圖（直接截圖也可以），連同訂單內容傳到官方 LINE，我們回覆完稿確認後才開始製作。';
+  var steps = hasApi
+    ? ['按「送出訂單」，訂單與示意圖會直接送到我們這邊', '加官方 LINE 並傳訂單編號 <span class="num">' + ORDER_NO + '</span>', '我們回覆完稿與付款方式，確認無誤才開工']
+    : ['按「下載示意圖」存下圖片（或直接截圖這個畫面）', '按「複製訂單內容」，到官方 LINE 貼上並附上圖片', '我們回覆完稿與付款方式，確認無誤才開工'];
+  $('flow').innerHTML = steps.map(function(s, i){ return '<li><b class="num">' + (i + 1) + '</b><span>' + s + '</span></li>' }).join('');
+}
+$('btnSubmit').addEventListener('click', function(){
+  if(CLOSED || !ORDER_ENDPOINT) return;
+  if(!validate()) return;
+  var btn = this, again = S.submitted === 'dirty';
+  btnBusy(btn, true, '送出中…');
+  buildImage().then(function(cv){
+    var img = ''; try{ img = cv.toDataURL('image/jpeg', .85) } catch(e){}
+    return fetch(ORDER_ENDPOINT, { method:'POST', body:JSON.stringify(orderPayload(img)) });   // text/plain：不觸發 CORS 預檢
+  }).then(function(r){ return r.json() }).then(function(res){
+    if(!res || !res.ok) throw new Error(res && res.error || '送出失敗');
+    S.submitted = true; renderDone();
+    toast(again ? '訂單已更新' : '訂單已送出，記得加官方 LINE 喔');
+    $('okCard').scrollIntoView({ block:'center', behavior:'smooth' });
+  }).catch(function(err){
+    toast('送出失敗：' + (err && err.message || '網路問題') + '，請改用「複製訂單內容」傳 LINE');
+    btn.disabled = false; renderDone();
+  });
+});
+
 function closeModal(){ $('modal').classList.remove('open'); document.body.style.overflow = '' }
 $('mClose').addEventListener('click', closeModal);
 $('modal').addEventListener('click', function(e){ if(e.target === this) closeModal() });
 document.addEventListener('keydown', function(e){ if(e.key === 'Escape') closeModal() });
+['oName','oPhone','oLine','oAddr','oStore','oTitle','oVat','oNote'].forEach(function(id){ $(id).addEventListener('input', markDirty) });
 
 $('orderNo').textContent = ORDER_NO;
 renderHero();
 renderAll();
+renderDone();
 if(document.fonts && document.fonts.ready) document.fonts.ready.then(checkBounds);
 window.addEventListener('resize', checkBounds);
 </script>
