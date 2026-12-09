@@ -343,9 +343,24 @@ textarea.fld{ resize:vertical; min-height:84px; line-height:1.6 }
 .flow li b{ flex:none; display:grid; place-items:center; width:22px; height:22px; border-radius:50%; background:var(--gold); color:var(--ink); font-size:12px; margin-top:1px }
 .order-no{ font-size:13px; color:var(--muted); margin:12px 0 0 }
 .closed{ background:var(--red-soft); color:var(--red-d); border-radius:12px; padding:10px 14px; font-weight:700; margin-bottom:12px }
-.ok-card{ background:var(--mint-soft); border:2px solid var(--mint); border-radius:16px; padding:14px 16px; margin-bottom:14px }
-.ok-card b{ display:block; font-size:18px; color:#126B4B }
-.ok-card p{ margin:4px 0 0; font-size:14px; color:#245A47 }
+/* 送出後的「還差一步：加 LINE 傳編號」（老闆 2026-12-09：沒加 LINE 我們傳不了匯款資訊） */
+.ok-card{ background:#FFF8E1; border:2.5px solid var(--gold); border-radius:18px; padding:16px; margin-bottom:14px }
+.ok-card .ok-h{ display:flex; align-items:center; gap:8px; font-size:15px; font-weight:900; color:#126B4B }
+.ok-card .ok-h svg{ width:20px; height:20px; color:var(--mint) }
+.ok-card .ok-big{ display:block; margin:8px 0 4px; font-size:20px; font-weight:900; color:var(--red-d); line-height:1.4 }
+.ok-card p{ margin:0 0 12px; font-size:14.5px; color:var(--ink-2) }
+.ok-no{ display:flex; align-items:center; justify-content:space-between; gap:10px; background:#fff; border:2px dashed var(--ink); border-radius:14px; padding:10px 14px; margin-bottom:12px }
+.ok-no small{ display:block; font-size:12px; color:var(--muted) }
+.ok-no b{ font-size:24px; letter-spacing:.04em; color:var(--ink) }
+.ok-no button{ flex:none; border:1.5px solid var(--ink); background:var(--cream); border-radius:10px; padding:7px 12px; font-weight:700; font-size:14px; cursor:pointer }
+.ok-btns{ display:grid; gap:8px }
+.ok-btns .fbtn{ font-size:17px }
+.ok-btns .fbtn.line{ grid-column:auto }
+.ok-steps{ list-style:none; margin:12px 0 0; padding:0; display:grid; gap:6px; font-size:13.5px; color:var(--ink-2) }
+.ok-steps li{ display:flex; gap:8px; align-items:flex-start }
+.ok-steps li b{ flex:none; display:grid; place-items:center; width:20px; height:20px; border-radius:50%; background:var(--line-green); color:#fff; font-size:11.5px; margin-top:1px }
+#lineModal .box{ text-align:left }
+#lineModal .ok-card{ margin:0; border:0; padding:4px 0 0; background:none }
 
 /* FAQ */
 .faq-sec{ padding:8px 0 56px }
@@ -570,10 +585,7 @@ footer a{ color:#fff }
         <div class="step done-step" id="stepDone">
           <div class="step-h"><span class="n num">7</span><h3>送出訂單</h3></div>
           <div class="closed" id="closedNote" hidden>本檔羊年專案已截止收單，仍想訂購請直接傳 LINE 詢問。</div>
-          <div class="ok-card" id="okCard" hidden>
-            <b>訂單已送出！</b>
-            <p>訂單編號 <span class="num" id="okNo"></span>。請加官方 LINE 並傳這個編號，我們會回覆完稿與付款方式，確認後才開始製作。</p>
-          </div>
+          <div class="ok-card" id="okCard" hidden></div>
           <p class="sub" id="doneSub">確認上面的資料都沒問題就按送出。示意圖會跟著訂單一起送給我們。</p>
           <div class="finish">
             <button type="button" class="fbtn primary wide" id="btnSubmit"><svg><use href="#i-send"/></svg><span>送出訂單</span></button>
@@ -634,6 +646,13 @@ footer a{ color:#fff }
       <button type="button" class="fbtn ghost" id="mCopy"><svg><use href="#i-copy"/></svg>複製訂單內容</button>
       <a class="fbtn line" href="https://line.me/R/ti/p/%40623bfkyg" target="_blank" rel="noopener"><svg><use href="#i-line"/></svg>開啟官方 LINE 傳圖</a>
     </div>
+  </div>
+</div>
+<!-- 送出成功後跳出：提醒加官方 LINE 傳訂單編號（不加我們就傳不了匯款資訊）。內容跟 #okCard 同一份，由 okHTML() 產生 -->
+<div class="modal" id="lineModal" role="dialog" aria-modal="true" aria-labelledby="lmTitle">
+  <div class="box">
+    <button type="button" class="x" id="lmClose" aria-label="關閉">×</button>
+    <div id="lmBody" class="ok-card"></div>
   </div>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -1320,21 +1339,57 @@ $('btnImg').addEventListener('click', function(){
 function markDirty(){
   if(S.submitted){ S.submitted = 'dirty'; renderDone() }
 }
+/* 開 LINE 並預先帶好訊息（oaMessage：還沒加好友的客人，LINE 會先帶到加好友畫面） */
+function lineMsgUrl(){
+  var t = '您好，我在官網送出了羊年紅包袋訂單\n訂單編號：' + ORDER_NO + '\n麻煩提供匯款資訊，謝謝！';
+  return 'https://line.me/R/oaMessage/' + encodeURIComponent('@623bfkyg') + '/?' + encodeURIComponent(t);
+}
+function okHTML(titleId){
+  return '<div class="ok-h"' + (titleId ? ' id="' + titleId + '"' : '') + '><svg><use href="#i-ok"/></svg>訂單已送出！</div>' +
+    '<span class="ok-big">還差最後一步：請加入官方 LINE，傳送訂單編號</span>' +
+    '<p>我們要在 LINE 上才能把<b>匯款資訊</b>傳給您，並跟您確認完稿。沒加 LINE 的話，我們聯絡不到您喔！</p>' +
+    '<div class="ok-no"><span><small>您的訂單編號</small><b class="num">' + ORDER_NO + '</b></span>' +
+      '<button type="button" data-copyno>複製編號</button></div>' +
+    '<div class="ok-btns">' +
+      '<a class="fbtn line" href="' + lineMsgUrl() + '" target="_blank" rel="noopener" data-lineopen><svg><use href="#i-line"/></svg>加入官方 LINE 並傳送訂單編號</a>' +
+    '</div>' +
+    '<ol class="ok-steps">' +
+      '<li><b class="num">1</b><span>按上面的綠色按鈕，打開 LINE（還沒加好友會先請您加入 ＠623bfkyg）</span></li>' +
+      '<li><b class="num">2</b><span>訊息已經幫您打好訂單編號，直接按送出</span></li>' +
+      '<li><b class="num">3</b><span>我們回覆匯款資訊與完稿，確認後開始製作</span></li>' +
+    '</ol>' +
+    '<p style="margin:10px 0 0;font-size:12.5px;color:var(--muted)">按鈕打不開？在 LINE 搜尋 ID「＠623bfkyg」加入，再傳上面的訂單編號給我們。</p>';
+}
+function openLineModal(){
+  $('lmBody').innerHTML = okHTML('lmTitle');
+  $('lineModal').classList.add('open'); document.body.style.overflow = 'hidden';
+}
+function closeLineModal(){ $('lineModal').classList.remove('open'); document.body.style.overflow = '' }
+$('lmClose').addEventListener('click', closeLineModal);
+$('lineModal').addEventListener('click', function(e){ if(e.target === this) closeLineModal() });
+document.addEventListener('click', function(e){
+  if(e.target.closest('[data-copyno]')){
+    var done = function(){ toast('訂單編號已複製：' + ORDER_NO) };
+    if(navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(ORDER_NO).then(done, function(){ toast('訂單編號：' + ORDER_NO) });
+    else toast('訂單編號：' + ORDER_NO);
+  }
+});
+
 function renderDone(){
   var hasApi = !!ORDER_ENDPOINT;
   $('btnSubmit').hidden = !hasApi;
   $('okCard').hidden = !S.submitted;
-  $('okNo').textContent = ORDER_NO;
+  if(S.submitted && !$('okCard').innerHTML) $('okCard').innerHTML = okHTML();
   var label = S.submitted === 'dirty' ? '更新訂單內容' : (S.submitted ? '已送出 ✓' : '送出訂單');
   $('btnSubmit').querySelector('span').textContent = label;
   $('btnSubmit').disabled = CLOSED || S.submitted === true;
   $('doneSub').textContent = hasApi
     ? (S.submitted === 'dirty' ? '您改了內容，按「更新訂單內容」就會用同一個編號更新。' :
        S.submitted ? '想再改的話直接改上面，再按一次就會更新。' :
-       '確認上面的資料都沒問題就按送出，示意圖會跟著訂單一起送給我們。')
+       '確認上面的資料都沒問題就按送出，示意圖會跟著訂單一起送給我們。送出後請加入官方 LINE 傳訂單編號，我們才能把匯款資訊傳給您。')
     : '下載示意圖（直接截圖也可以），連同訂單內容傳到官方 LINE，我們回覆完稿確認後才開始製作。';
   var steps = hasApi
-    ? ['按「送出訂單」，訂單與示意圖會直接送到我們這邊', '加官方 LINE 並傳訂單編號 <span class="num">' + ORDER_NO + '</span>', '我們回覆完稿與付款方式，確認無誤才開工']
+    ? ['按「送出訂單」，訂單與示意圖會直接送到我們這邊', '<b>一定要</b>加入官方 LINE 並傳訂單編號 <span class="num">' + ORDER_NO + '</span>（沒加 LINE 我們傳不了匯款資訊）', '我們在 LINE 回覆匯款資訊與完稿，確認無誤才開工']
     : ['按「下載示意圖」存下圖片（或直接截圖這個畫面）', '按「複製訂單內容」，到官方 LINE 貼上並附上圖片', '我們回覆完稿與付款方式，確認無誤才開工'];
   $('flow').innerHTML = steps.map(function(s, i){ return '<li><b class="num">' + (i + 1) + '</b><span>' + s + '</span></li>' }).join('');
 }
@@ -1349,8 +1404,8 @@ $('btnSubmit').addEventListener('click', function(){
   }).then(function(r){ return r.json() }).then(function(res){
     if(!res || !res.ok) throw new Error(res && res.error || '送出失敗');
     S.submitted = true; renderDone();
-    toast(again ? '訂單已更新' : '訂單已送出，記得加官方 LINE 喔');
-    $('okCard').scrollIntoView({ block:'center', behavior:'smooth' });
+    if(again){ toast('訂單已更新'); $('okCard').scrollIntoView({ block:'center', behavior:'smooth' }) }
+    else openLineModal();   // 第一次送出：直接跳出「加 LINE 傳編號」，客人一定看得到
   }).catch(function(err){
     toast('送出失敗：' + (err && err.message || '網路問題') + '，請改用「複製訂單內容」傳 LINE');
     btn.disabled = false; renderDone();
@@ -1360,7 +1415,7 @@ $('btnSubmit').addEventListener('click', function(){
 function closeModal(){ $('modal').classList.remove('open'); document.body.style.overflow = '' }
 $('mClose').addEventListener('click', closeModal);
 $('modal').addEventListener('click', function(e){ if(e.target === this) closeModal() });
-document.addEventListener('keydown', function(e){ if(e.key === 'Escape') closeModal() });
+document.addEventListener('keydown', function(e){ if(e.key === 'Escape'){ closeModal(); closeLineModal() } });
 ['oName','oPhone','oLine','oAddr','oStore','oTitle','oVat','oNote'].forEach(function(id){ $(id).addEventListener('input', markDirty) });
 
 $('orderNo').textContent = ORDER_NO;
