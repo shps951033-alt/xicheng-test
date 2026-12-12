@@ -308,6 +308,9 @@ textarea.fld{ resize:vertical; min-height:84px; line-height:1.6 }
 /* 寄件資訊 */
 .form{ display:grid; gap:0 14px }
 @media (min-width:640px){ .form{ grid-template-columns:1fr 1fr } .form .full{ grid-column:1/-1 } }
+.addr-row{ display:grid; grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr); gap:10px }
+select.fld{ appearance:none; -webkit-appearance:none; padding-right:34px; cursor:pointer;
+  background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%231E2640' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 14px center }
 .err{ display:block; font-size:12.5px; color:var(--red-d); margin-top:4px }
 
 /* 價格明細（2026-12-09 老闆：各項不列金額、只出合計） */
@@ -563,8 +566,13 @@ footer a{ color:#fff }
             <div class="full"><label class="lbl" for="oLine">LINE 顯示名稱（選填，方便我們對訊息）</label>
               <input id="oLine" class="fld" maxlength="40"></div>
             <div class="full"><span class="lbl">收件方式 <i>*</i></span><div class="seg" id="shipSeg"></div></div>
-            <div class="full" id="addrBox"><label class="lbl" for="oAddr">收件地址 <i>*</i></label>
-              <input id="oAddr" class="fld" autocomplete="street-address" maxlength="120" placeholder="縣市＋區＋路段門牌"><span class="err" data-err="oAddr"></span></div>
+            <!-- 2026-12-12 老闆：客人只填「中正路一段289號」沒縣市 → 拆成 縣市（下拉）＋鄉鎮市區＋路街門牌，三格都必填 -->
+            <div class="full addr" id="addrBox"><span class="lbl">收件地址 <i>*</i></span>
+              <div class="addr-row">
+                <div><select id="oCity" class="fld" autocomplete="address-level1" aria-label="縣市"><option value="">選縣市</option></select><span class="err" data-err="oCity"></span></div>
+                <div><input id="oDist" class="fld" autocomplete="address-level2" maxlength="10" placeholder="鄉鎮市區（例：鳳山區）" aria-label="鄉鎮市區"><span class="err" data-err="oDist"></span></div>
+              </div>
+              <input id="oAddr" class="fld" autocomplete="address-line1" maxlength="100" placeholder="路街＋巷弄＋門牌號（例：中正路一段 289 號 3 樓）" aria-label="路街門牌" style="margin-top:10px"><span class="err" data-err="oAddr"></span></div>
             <div class="full" id="storeBox" hidden><label class="lbl" for="oStore">取貨門市 <i>*</i></label>
               <input id="oStore" class="fld" maxlength="80" placeholder="例：7-ELEVEN 鳳山門市（店號 123456）"><span class="err" data-err="oStore"></span></div>
             <div class="full" id="selfBox" hidden><p class="tip" style="margin-top:12px">工廠自取（高雄），出貨前我們會用 LINE 跟您約時間。</p></div>
@@ -1225,9 +1233,20 @@ function buildImage(){
 
 /* ── 寄件資料 ── */
 function val(id){ return $(id).value.trim() }
+var CITIES = ['基隆市','臺北市','新北市','桃園市','新竹市','新竹縣','苗栗縣','臺中市','彰化縣','南投縣','雲林縣',
+              '嘉義市','嘉義縣','臺南市','高雄市','屏東縣','宜蘭縣','花蓮縣','臺東縣','澎湖縣','金門縣','連江縣'];
+$('oCity').insertAdjacentHTML('beforeend', CITIES.map(function(c){ return '<option>' + c + '</option>' }).join(''));
+/* 合成完整地址；客人在門牌格又打了一次縣市／區，就把重複的剪掉 */
+function addrParts(){
+  var city = val('oCity'), dist = val('oDist').replace(/\s+/g, ''), road = val('oAddr').replace(/^\d{3,6}\s*/, '');
+  var cityAlt = city.replace('臺', '台');
+  [city, cityAlt].forEach(function(c){ if(c && road.indexOf(c) === 0) road = road.slice(c.length).trim() });
+  if(dist && road.indexOf(dist) === 0) road = road.slice(dist.length).trim();
+  return { city:city, dist:dist, road:road, full:city + dist + road };
+}
 function contact(){
   return { name:val('oName'), phone:val('oPhone'), line:val('oLine'),
-           addr:S.ship === 'home' ? val('oAddr') : '', store:S.ship === 'cvs' ? val('oStore') : '',
+           addr:S.ship === 'home' ? addrParts().full : '', store:S.ship === 'cvs' ? val('oStore') : '',
            title:S.inv ? val('oTitle') : '', vat:S.inv ? val('oVat') : '', note:val('oNote') };
 }
 function validate(){
@@ -1246,7 +1265,13 @@ function validate(){
   var digits = k.phone.replace(/\D/g, '');
   if(!digits) errs.oPhone = '請填手機';
   else if(!/^09\d{8}$/.test(digits) && digits.length < 9) errs.oPhone = '手機號碼好像不太對';
-  if(S.ship === 'home' && k.addr.length < 6) errs.oAddr = '請填完整收件地址';
+  if(S.ship === 'home'){
+    var ap = addrParts();
+    if(!ap.city) errs.oCity = '請選縣市';
+    if(!/^.{1,4}[區鄉鎮市]$/.test(ap.dist)) errs.oDist = '請填鄉鎮市區（例：鳳山區）';
+    if(ap.road.length < 4) errs.oAddr = '請填路街與門牌號';
+    else if(!/[路街道巷弄村里段]/.test(ap.road) || !/[號号]/.test(ap.road)) errs.oAddr = '要有路街名稱和門牌「號」（例：中正路一段 289 號）';
+  }
   if(S.ship === 'cvs' && k.store.length < 2) errs.oStore = '請填取貨門市';
   if(S.inv){
     if(!k.title) errs.oTitle = '請填發票抬頭';
@@ -1416,7 +1441,7 @@ function closeModal(){ $('modal').classList.remove('open'); document.body.style.
 $('mClose').addEventListener('click', closeModal);
 $('modal').addEventListener('click', function(e){ if(e.target === this) closeModal() });
 document.addEventListener('keydown', function(e){ if(e.key === 'Escape'){ closeModal(); closeLineModal() } });
-['oName','oPhone','oLine','oAddr','oStore','oTitle','oVat','oNote'].forEach(function(id){ $(id).addEventListener('input', markDirty) });
+['oName','oPhone','oLine','oCity','oDist','oAddr','oStore','oTitle','oVat','oNote'].forEach(function(id){ $(id).addEventListener('input', markDirty); $(id).addEventListener('change', markDirty) });
 
 $('orderNo').textContent = ORDER_NO;
 renderHero();
