@@ -25,6 +25,14 @@
 <meta property="og:title" content="羊年公版紅包袋・店名燙金｜免設計費・免版費">
 <meta property="og:description" content="五款羊年樣式任選，打上店名、拖拉排版，線上送出訂單。300 個起，接單至 2027/1/8。">
 <meta property="og:site_name" content="喜成燙金印刷">
+<!-- 2026-12-14 補分享圖（SEO 健檢）：原本沒有 og:image，貼到 LINE／FB 不會出圖。
+     img/og-share.jpg（1200×630）由本頁自己的素材合成：紅紙 paper-jsred＋y1/y3/y5 樣式轉金箔色＋logo。
+     要換字（例如接單截止日）就重跑合成腳本，或直接換這張圖，網址不變。 -->
+<meta property="og:image" content="https://xicheng-print.com/shop/hongbao/img/og-share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="2027 羊年公版紅包袋 燙金樣式三款">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://xicheng-print.com/shop/hongbao/">
 <meta property="og:url" content="https://xicheng-print.com/shop/hongbao/">
 <meta name="theme-color" content="#FFF7EE">
@@ -140,6 +148,19 @@ h1 .hl::after{ content:''; position:absolute; left:-2%; right:-2%; bottom:.04em;
 .how li:nth-child(4) .n{ background:var(--line-green); box-shadow:0 3px 0 #04a045; transform:rotate(6deg) }
 .how h3{ margin:10px 0 2px; font-size:17px }
 .how p{ margin:0; font-size:14px; color:var(--ink-2); line-height:1.6 }
+/* 實品照（2026-12-14 加）：示意圖之外，讓客人看到真的燙出來長怎樣。照片原檔在 Vault 行銷部/社群素材/紅包袋-20261214/ */
+.real{ padding:0 0 40px }
+.real .box{ background:#fff; border:1px solid var(--line); border-radius:var(--r); box-shadow:var(--shadow); overflow:hidden;
+  display:grid; grid-template-columns:1fr }
+@media (min-width:760px){ .real .box{ grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr); align-items:center } }
+.real figure{ margin:0; background:#1b1b1f }
+.real img{ display:block; width:100%; height:auto; max-height:560px; object-fit:cover; object-position:50% 0 } /* 手機會被 max-height 裁切：靠上對齊，「羊年大吉」字才不會被切掉 */
+.real .txt{ padding:20px 20px 24px }
+@media (min-width:760px){ .real .txt{ padding:28px 34px } }
+.real .badge{ display:inline-block; font-size:13px; font-weight:700; color:var(--red-d); background:var(--red-soft); border-radius:999px; padding:4px 12px; margin-bottom:10px }
+.real h2{ margin:0 0 10px; font-size:clamp(20px,3.4vw,26px); font-weight:900; line-height:1.35 }
+.real p{ margin:0 0 10px; color:var(--ink-2); line-height:1.75; font-size:15px }
+.real .cta{ margin-top:8px }
 .sec-title{ font-size:clamp(22px,4vw,30px); font-weight:900; margin:0 0 14px; display:flex; align-items:center; gap:10px }
 .sec-title .dot{ width:12px; height:12px; border-radius:4px; background:var(--red); transform:rotate(45deg) }
 
@@ -451,6 +472,21 @@ footer a{ color:#fff }
       <li><span class="n num">3</span><h3>打上名稱、拖拉排版</h3><p>名稱放哪裡、多大、直的橫的，您說了算。</p></li>
       <li><span class="n num">4</span><h3>送出訂單</h3><p>填寄件資訊送出，我們在 LINE 跟您確認完稿就開工。</p></li>
     </ol>
+  </div>
+</section>
+
+<section class="real">
+  <div class="wrap">
+    <div class="box">
+      <figure><img src="img/photo/real-y1.jpg" alt="羊年大吉公版紅包袋燙金實品照：紅色壓紋紅包袋上燙亮金書法字與羊圖" width="900" height="1200" loading="lazy" decoding="async"></figure>
+      <div class="txt">
+        <span class="badge">實品照・不是示意圖</span>
+        <h2>真的燙出來，就是這個樣子</h2>
+        <p>這是款式①「羊年大吉」的實品：書法字和羊的線條都是真的金屬箔，光線一轉就會閃。</p>
+        <p>紅包袋本身的壓紋，加上燙金的亮面，拿在手上比照片更有質感。店名會燙在您排好的位置，跟圖樣一樣亮。</p>
+        <a class="cta" href="#build">我也要做一款 <span aria-hidden="true">→</span></a>
+      </div>
+    </div>
   </div>
 </section>
 
