@@ -6,6 +6,10 @@
      387 款 → 463 款（七家紙廠）。下拉改成**依廠商分組**，跟名片工具一致。
      ⚠️ 名片工具第一筆「自備紙張」（紙料 0 元）**沒有**搬過來 —— 紅包袋自備是另一個模式
         （byoMode，連蓋型尺寸都不問），混進紙單會變成「紙錢 0 元照算工資」。再同步時一樣要濾掉。
+   ★ 2026-12-14 再同步（老闆：「全客製紅包袋那邊 怎麼還沒更新」）：名片工具 12-14 併入承德紙業 48 款
+     → 463 款 → 511 款（八家紙廠，承德排最後）。SHEET_BY_PERBIG 補 168（88×119，承德牛皮厚卡）。
+     ⚠️ 名片工具每次加紙廠，這份要跟著重同步（同步法：整段 ART_PAPERS 複製過來、去掉第一筆自備紙張；
+        新的 perBig 值要補進 SHEET_BY_PERBIG，否則那個克數會被濾掉）。
 
    ★ 這份是從名片報價工具整包搬過來的，**不要在這裡改數字**。
      正本＝營運部\喜成名片報價工具-原始碼-20260624.html 的 ART_PAPERS
@@ -1412,6 +1416,152 @@ var ART_PAPERS = [
   ]},
   { v:"鑫天力紙業", grp:"和紙", name:"抗菌和紙", t:"日本和紙（ZEO MIRAI），抗菌除臭", d:1, f:"W", grades:[ // 鑫天力 item=293,234
     {g:"50g",price:52,perBig:90},{g:"80g",price:70,perBig:90}
+  ]},
+  // ===== 承德紙業網路商店牌價（2026-12-14 全抓 cd666.com.tw 常用紙張區 137 品、收 48 款／160 克數檔：全開整包價÷張數＝每張、每克數取最高色號價、同品多尺寸自動選每張名片最省；停產／僅 A3A4／無克數／<100g 不收）=====
+  // 正本：營運部/紙張牌價-承德紙業.md；id＝官網 product_d.php?id= 編號（逗號＝同品多頁）
+  { v:"承德紙業", grp:"珠光紙", name:"星幻紙／炫光紙", t:"珠光塗佈；星幻不閃色、炫光左右搖會閃黃光，同價", d:0, f:"M", grades:[ // 承德 id=8202,817
+    {g:"120g",price:32.5,perBig:143},{g:"150g",price:37.5,perBig:143},{g:"190g",price:45,perBig:143},{g:"230g",price:50,perBig:143},{g:"270g",price:60,perBig:143},{g:"300g",price:75,perBig:143}
+  ]},
+  { v:"承德紙業", grp:"珠光紙", name:"彩色星幻紙", t:"彩色珠光，三層塗工不掉粉", d:0, f:"M", grades:[ // 承德 id=941,945
+    {g:"120g",price:50,perBig:143},{g:"250g",price:90,perBig:143}
+  ]},
+  { v:"承德紙業", grp:"珠光紙", name:"銀星紙", t:"有色星幻（銀星紙）", d:0, f:"M", grades:[ // 承德 id=6095
+    {g:"120g",price:28,perBig:143},{g:"250g",price:64,perBig:143}
+  ]},
+  { v:"承德紙業", grp:"珠光紙", name:"義大利星幻紙", t:"歐規 72×102；120g 單面、200g／285g 雙面塗佈", d:0, f:"M", grades:[ // 承德 id=957,961,965
+    {g:"120g",price:60,perBig:120},{g:"200g",price:80,perBig:120},{g:"250g",price:120,perBig:120},{g:"285g",price:100,perBig:120}
+  ]},
+  { v:"承德紙業", grp:"卡紙", name:"白色西卡紙", t:"純白多用途，硬度適中", d:0, f:"", grades:[ // 承德 id=821
+    {g:"150g",price:15,perBig:143},{g:"200g",price:16,perBig:143},{g:"250g",price:18,perBig:143}
+  ]},
+  { v:"承德紙業", grp:"卡紙", name:"象牙卡紙", t:"本色白象牙卡，無酸紙", d:0, f:"", grades:[ // 承德 id=6423,7450
+    {g:"105g",price:8.5,perBig:143},{g:"120g",price:10,perBig:143},{g:"150g",price:14,perBig:143},{g:"180g",price:22,perBig:143},{g:"220g",price:26,perBig:143},{g:"270g",price:32,perBig:143},{g:"300g",price:35,perBig:143},{g:"340g",price:40,perBig:143},{g:"430g",price:55,perBig:143},{g:"470g",price:58,perBig:143}
+  ]},
+  { v:"承德紙業", grp:"卡紙", name:"淺米色象牙卡", t:"100% 純木漿，紙色微米、手感細膩", d:0, f:"", grades:[ // 承德 id=1041
+    {g:"120g",price:14,perBig:143},{g:"150g",price:16,perBig:143},{g:"180g",price:20,perBig:143},{g:"220g",price:24,perBig:143},{g:"270g",price:32,perBig:143},{g:"300g",price:36,perBig:143},{g:"340g",price:40,perBig:143}
+  ]},
+  { v:"承德紙業", grp:"卡紙", name:"歐洲象牙厚卡", t:"紙面平滑、硬挺（63.5×88.9）", d:0, f:"", grades:[ // 承德 id=1045
+    {g:"250g",price:24,perBig:90},{g:"320g",price:30,perBig:90},{g:"370g",price:40,perBig:90},{g:"500g",price:54,perBig:90},{g:"650g",price:70,perBig:90}
+  ]},
+  { v:"承德紙業", grp:"卡紙", name:"高白鬆厚象牙卡", t:"高蓬鬆比、高白；可燙金打凸軋型（大紙尺寸兩種未分，以 63.5×88.9 保守計）", d:0, f:"", grades:[ // 承德 id=8222
+    {g:"120g",price:15,perBig:90},{g:"180g",price:23,perBig:90},{g:"230g",price:29,perBig:90},{g:"300g",price:39,perBig:90},{g:"350g",price:45,perBig:90}
+  ]},
+  { v:"承德紙業", grp:"卡紙", name:"璀璨卡", t:"2026 專業美術紙（200g 官網標「全開20張300元」疑為10張之誤，取保守值）", d:0, f:"", grades:[ // 承德 id=8217
+    {g:"120g",price:17,perBig:143},{g:"160g",price:23,perBig:143},{g:"180g",price:26,perBig:143},{g:"200g",price:30,perBig:143},{g:"230g",price:35,perBig:143},{g:"250g",price:38,perBig:143}
+  ]},
+  { v:"承德紙業", grp:"卡紙", name:"雪柔象牙卡", t:"白／米兩色", d:0, f:"", grades:[ // 承德 id=8217
+    {g:"120g",price:16,perBig:143},{g:"150g",price:20,perBig:143},{g:"190g",price:24,perBig:143},{g:"230g",price:31,perBig:143}
+  ]},
+  { v:"承德紙業", grp:"再生紙", name:"日本100%再生卡（灰紙板）", t:"100% 再生、紙質純淨堅挺，官網註明適合名片／吊卡（80×110）", d:1, f:"", grades:[ // 承德 id=6545
+    {g:"310g",price:25,perBig:143},{g:"350g",price:28,perBig:143},{g:"400g",price:32,perBig:143},{g:"450g",price:35,perBig:143},{g:"500g",price:40,perBig:143},{g:"550g",price:43,perBig:143},{g:"600g",price:48,perBig:143},{g:"650g",price:53,perBig:143},{g:"700g",price:58,perBig:143},{g:"750g",price:60,perBig:143},{g:"800g",price:65,perBig:143},{g:"850g",price:70,perBig:143},{g:"950g",price:75,perBig:143}
+  ]},
+  { v:"承德紙業", grp:"卡紙", name:"黑卡", t:"100% 原色紙漿，不掉色不沾手", d:0, f:"", grades:[ // 承德 id=1089
+    {g:"120g",price:19,perBig:143},{g:"160g",price:24,perBig:143},{g:"200g",price:30,perBig:143},{g:"240g",price:36,perBig:143},{g:"360g",price:50,perBig:143},{g:"480g",price:60,perBig:143}
+  ]},
+  { v:"承德紙業", grp:"卡紙", name:"紅卡（鮮紅／暗紅）", t:"100% 原色紙漿，不掉色不沾手", d:0, f:"", grades:[ // 承德 id=1097,1101
+    {g:"120g",price:19,perBig:143},{g:"180g",price:29,perBig:143},{g:"240g",price:38,perBig:143},{g:"360g",price:50,perBig:143}
+  ]},
+  { v:"承德紙業", grp:"卡紙", name:"咖啡色卡紙", t:"100% 純木漿，手感細膩", d:0, f:"", grades:[ // 承德 id=1061
+    {g:"120g",price:19,perBig:143},{g:"180g",price:24,perBig:143},{g:"240g",price:38,perBig:143},{g:"360g",price:50,perBig:143}
+  ]},
+  { v:"承德紙業", grp:"色紙", name:"厚磅色紙", t:"台灣製原色不退色；墨綠／橘紅較貴，取最高價", d:0, f:"", grades:[ // 承德 id=7513
+    {g:"120g",price:20,perBig:143},{g:"240g",price:64,perBig:143},{g:"360g",price:90,perBig:143}
+  ]},
+  { v:"承德紙業", grp:"色紙", name:"色紙（160／250磅）", t:"全館美術紙可混搭", d:0, f:"", grades:[ // 承德 id=6827
+    {g:"160g",price:33.6,perBig:143},{g:"250g",price:53.6,perBig:143}
+  ]},
+  { v:"承德紙業", grp:"色紙", name:"麗彩象牙色紙（315／410磅）", t:"31×43 吋（787×1092）厚磅色紙", d:0, f:"", grades:[ // 承德 id=6833
+    {g:"315g",price:70,perBig:143},{g:"410g",price:88,perBig:143}
+  ]},
+  { v:"承德紙業", grp:"色紙", name:"書面紙", t:"原色不退色", d:0, f:"", grades:[ // 承德 id=893,897
+    {g:"120g",price:15,perBig:143},{g:"142g",price:18,perBig:143}
+  ]},
+  { v:"承德紙業", grp:"色紙", name:"色西卡", t:"原色不退色", d:0, f:"", grades:[ // 承德 id=901
+    {g:"200g",price:25,perBig:143}
+  ]},
+  { v:"承德紙業", grp:"色紙", name:"英國色紙", t:"55 色、原生紙漿、FSC、無塗佈霧面（63.5×96.5）；350g 22 色", d:1, f:"", grades:[ // 承德 id=7464,7469,7474,7479,7484,7489
+    {g:"135g",price:52,perBig:100},{g:"270g",price:86,perBig:100},{g:"350g",price:116,perBig:100}
+  ]},
+  { v:"承德紙業", grp:"再生紙", name:"英國再生色紙 100%", t:"100% 再生漿、10 色、無塗佈霧面（官網未註大紙尺寸，以 63.5×96.5 保守計）", d:1, f:"", grades:[ // 承德 id=7454,7494
+    {g:"135g",price:56,perBig:100},{g:"270g",price:100,perBig:100}
+  ]},
+  { v:"承德紙業", grp:"再生紙", name:"英國再生色紙 50%", t:"50% 再生漿、6 色冷色系（72×102）", d:1, f:"", grades:[ // 承德 id=7459,7499
+    {g:"120g",price:56,perBig:120},{g:"310g",price:124,perBig:120}
+  ]},
+  { v:"承德紙業", grp:"色紙", name:"日本色紙", t:"日本進口色紙", d:0, f:"", grades:[ // 承德 id=1221,1225
+    {g:"125g",price:24,perBig:143},{g:"155g",price:25,perBig:143}
+  ]},
+  { v:"承德紙業", grp:"美術紙", name:"雲彩紙（承德）", t:"原色不退色；150g 25 色、185g 18 色", d:1, f:"", grades:[ // 承德 id=8207,8212
+    {g:"150g",price:27,perBig:143},{g:"185g",price:37.5,perBig:143}
+  ]},
+  { v:"承德紙業", grp:"美術紙", name:"丹迪紙", t:"150g 25 色，原色不退色", d:1, f:"", grades:[ // 承德 id=8022
+    {g:"150g",price:27,perBig:143}
+  ]},
+  { v:"承德紙業", grp:"美術紙", name:"粉彩紙", t:"150g 25 色，原色不退色", d:1, f:"", grades:[ // 承德 id=8032
+    {g:"150g",price:27,perBig:143}
+  ]},
+  { v:"承德紙業", grp:"美術紙", name:"彩色萊妮紙", t:"萊妮直紋、原色不退色（120g 薄厚兩款取較高價）", d:2, f:"", grades:[ // 承德 id=849,933,1577
+    {g:"120g",price:25,perBig:143},{g:"200g",price:35,perBig:143},{g:"240g",price:40,perBig:143}
+  ]},
+  { v:"承德紙業", grp:"美術紙", name:"義大利水彩紙", t:"畫圖用水彩紙，白／米，無酸耐久", d:2, f:"", grades:[ // 承德 id=8227
+    {g:"140g",price:42,perBig:143},{g:"200g",price:60,perBig:143},{g:"250g",price:74,perBig:143},{g:"300g",price:90,perBig:143},{g:"350g",price:106,perBig:143}
+  ]},
+  { v:"承德紙業", grp:"美術紙", name:"瑪芬紙", t:"表面毛糙、原色不退色（官網未註大紙尺寸，以 64×90 保守計）", d:2, f:"", grades:[ // 承德 id=921
+    {g:"120g",price:48,perBig:90},{g:"210g",price:80,perBig:90}
+  ]},
+  { v:"承德紙業", grp:"美術紙", name:"木紋紙", t:"木紋壓紋", d:2, f:"", grades:[ // 承德 id=1265
+    {g:"120g",price:21,perBig:143},{g:"240g",price:42,perBig:143}
+  ]},
+  { v:"承德紙業", grp:"美術紙", name:"白銀點紙", t:"白底銀點", d:1, f:"", grades:[ // 承德 id=1269
+    {g:"120g",price:20,perBig:143},{g:"240g",price:40,perBig:143}
+  ]},
+  { v:"承德紙業", grp:"美術紙", name:"紅黑銀點紙", t:"紅銀點／黑色（黑只有 120g）", d:1, f:"", grades:[ // 承德 id=1273
+    {g:"120g",price:26,perBig:143},{g:"180g",price:32,perBig:143},{g:"240g",price:52,perBig:143}
+  ]},
+  { v:"承德紙業", grp:"美術紙", name:"漢風紙", t:"漢風紋理、10 色", d:1, f:"", grades:[ // 承德 id=1281
+    {g:"120g",price:33,perBig:143},{g:"250g",price:60,perBig:143}
+  ]},
+  { v:"承德紙業", grp:"卡紙", name:"原色卡紙", t:"原色厚卡", d:0, f:"", grades:[ // 承德 id=1281
+    {g:"270g",price:60,perBig:143},{g:"298g",price:65,perBig:143},{g:"325g",price:55,perBig:143}
+  ]},
+  { v:"承德紙業", grp:"和紙", name:"雲龍紙", t:"雲龍纖維紋（75g 太薄未收）", d:2, f:"W", grades:[ // 承德 id=1285
+    {g:"120g",price:48,perBig:143}
+  ]},
+  { v:"承德紙業", grp:"和紙", name:"金莎紙", t:"日本紙專區，紙中帶金點", d:1, f:"W", grades:[ // 承德 id=1245
+    {g:"100g",price:55,perBig:143},{g:"190g",price:95,perBig:143}
+  ]},
+  { v:"承德紙業", grp:"和紙", name:"日本金莎紙", t:"抄紙時加入金點／銀點（非印刷）", d:1, f:"W", grades:[ // 承德 id=7364
+    {g:"240g",price:86,perBig:143}
+  ]},
+  { v:"承德紙業", grp:"和紙", name:"日本金龍紙", t:"抄紙時加入金色紙絲（非印刷）", d:1, f:"W", grades:[ // 承德 id=7354
+    {g:"240g",price:86,perBig:143}
+  ]},
+  { v:"承德紙業", grp:"牛皮紙", name:"牛皮厚卡", t:"牛皮厚卡（需加 LINE 下單）；有 78×109／88×119 兩尺寸，自動取較省", d:1, f:"", grades:[ // 承德 id=993,7523
+    {g:"280g",price:35,perBig:168},{g:"320g",price:38,perBig:168},{g:"350g",price:39,perBig:168},{g:"380g",price:42,perBig:168},{g:"420g",price:38,perBig:143},{g:"460g",price:40,perBig:143},{g:"500g",price:50,perBig:168}
+  ]},
+  { v:"承德紙業", grp:"牛皮紙", name:"赤牛皮紙", t:"赤牛皮（85g 以下太薄未收）", d:1, f:"", grades:[ // 承德 id=1001
+    {g:"100g",price:8,perBig:143},{g:"120g",price:9,perBig:143},{g:"160g",price:11,perBig:143}
+  ]},
+  { v:"承德紙業", grp:"牛皮紙", name:"白牛皮紙", t:"白牛皮", d:1, f:"", grades:[ // 承德 id=1005
+    {g:"100g",price:8,perBig:143},{g:"120g",price:9,perBig:143},{g:"140g",price:10,perBig:143},{g:"160g",price:11,perBig:143}
+  ]},
+  { v:"承德紙業", grp:"牛皮紙", name:"佶黃牛皮紙", t:"佶黃色牛皮", d:1, f:"", grades:[ // 承德 id=1009
+    {g:"120g",price:12,perBig:143}
+  ]},
+  { v:"承德紙業", grp:"再生紙", name:"環保再生紙", t:"添加再生漿", d:0, f:"", grades:[ // 承德 id=1129
+    {g:"100g",price:6,perBig:143},{g:"120g",price:7,perBig:143},{g:"147g",price:9,perBig:143}
+  ]},
+  { v:"承德紙業", grp:"再生紙", name:"再生棉絮紙", t:"50% 再生漿、棉絮感", d:1, f:"", grades:[ // 承德 id=1133
+    {g:"120g",price:29,perBig:143},{g:"200g",price:55,perBig:143},{g:"300g",price:68,perBig:143}
+  ]},
+  { v:"承德紙業", grp:"美術紙", name:"骨紋紙", t:"骨紋壓紋，白／米／粉紅", d:1, f:"", grades:[ // 承德 id=6179
+    {g:"100g",price:7,perBig:143},{g:"120g",price:8.5,perBig:143}
+  ]},
+  { v:"承德紙業", grp:"美術紙", name:"棉絲紙", t:"葡萄牙製、無氯漂白無酸", d:1, f:"", grades:[ // 承德 id=6845
+    {g:"180g",price:36,perBig:143},{g:"240g",price:50,perBig:143},{g:"280g",price:60,perBig:143}
+  ]},
+  { v:"承德紙業", grp:"描圖紙", name:"英國描圖紙（承德）", t:"半透明，FDA 食品接觸認證（112g 以下偏薄）", d:0, f:"T", grades:[ // 承德 id=8232,6893
+    {g:"112g",price:37,perBig:143},{g:"145g",price:48,perBig:143},{g:"180g",price:66,perBig:143}
   ]}
 ];
 
@@ -1432,6 +1582,7 @@ var ART_PAPERS = [
    ══════════════════════════════════════════════════════════════════════ */
 var SHEET_BY_PERBIG = {
   180: [1200, 900, '90 × 120 cm'],
+  168: [1190, 880, '88 × 119 cm'],   // 2026-12-14 承德牛皮厚卡大尺寸
   143: [1092, 787, '31" × 43"'],     // 最常見；80×110cm 也落在這格，落數一樣
   120: [1020, 720, '72 × 102 cm'],
   112: [ 991, 686, '27" × 39"'],
