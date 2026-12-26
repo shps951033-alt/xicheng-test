@@ -8,6 +8,7 @@
         （byoMode，連蓋型尺寸都不問），混進紙單會變成「紙錢 0 元照算工資」。再同步時一樣要濾掉。
    ★ 2026-12-14 再同步（老闆：「全客製紅包袋那邊 怎麼還沒更新」）：名片工具 12-14 併入承德紙業 48 款
      → 463 款 → 511 款（八家紙廠，承德排最後）。SHEET_BY_PERBIG 補 168（88×119，承德牛皮厚卡）。
+   ★ 2026-12-26 再同步：名片工具併入亮明紙品 82 款 → 593 款（九家紙廠，亮明排最後）。perBig 都在既有表內，不用補。
      ⚠️ 名片工具每次加紙廠，這份要跟著重同步（同步法：整段 ART_PAPERS 複製過來、去掉第一筆自備紙張；
         新的 perBig 值要補進 SHEET_BY_PERBIG，否則那個克數會被濾掉）。
 
@@ -1562,6 +1563,254 @@ var ART_PAPERS = [
   ]},
   { v:"承德紙業", grp:"描圖紙", name:"英國描圖紙（承德）", t:"半透明，FDA 食品接觸認證（112g 以下偏薄）", d:0, f:"T", grades:[ // 承德 id=8232,6893
     {g:"112g",price:37,perBig:143},{g:"145g",price:48,perBig:143},{g:"180g",price:66,perBig:143}
+  ]},
+  // ===== 亮明紙品價目表（2026-12-26 老闆提供，表定日期 115.07.26；收 82 款／247 克數檔）=====
+  // 正本：營運部/紙張牌價-亮明紙品.md
+  { v:"亮明紙品", grp:"美術紙", name:"原粹", t:"美術紙，表面質感以紙樣為準", d:1, f:"", grades:[ // 亮明 價目表頁數 1
+    {g:"120g",price:67,perBig:120},{g:"180g",price:103,perBig:120},{g:"250g",price:138,perBig:120}
+  ]},
+  { v:"亮明紙品", grp:"美術紙", name:"夏綠蒂（亮明）", t:"壓紋美術紙，實際以紙樣為準", d:2, f:"", grades:[ // 亮明 價目表頁數 2
+    {g:"110g",price:59,perBig:143}
+  ]},
+  { v:"亮明紙品", grp:"美術紙", name:"藍眼淚", t:"美術紙，表面質感以紙樣為準", d:1, f:"", grades:[ // 亮明 價目表頁數 3
+    {g:"130g",price:17,perBig:90},{g:"170g",price:23,perBig:90},{g:"250g",price:34,perBig:90},{g:"300g",price:48,perBig:90}
+  ]},
+  { v:"亮明紙品", grp:"美術紙", name:"芙蕾雅", t:"美術紙，表面質感以紙樣為準", d:1, f:"", grades:[ // 亮明 價目表頁數 3
+    {g:"120g",price:36,perBig:143},{g:"200g",price:61,perBig:143},{g:"240g",price:73,perBig:143},{g:"300g",price:94,perBig:143}
+  ]},
+  { v:"亮明紙品", grp:"卡紙", name:"米蘭卡", t:"卡紙，表面質感以紙樣為準", d:0, f:"", grades:[ // 亮明 價目表頁數 4
+    {g:"120g",price:48,perBig:120},{g:"180g",price:73,perBig:120},{g:"250g",price:113,perBig:120},{g:"360g",price:163,perBig:120}
+  ]},
+  { v:"亮明紙品", grp:"美術紙", name:"月嬋紙", t:"美術紙，表面質感以紙樣為準", d:1, f:"", grades:[ // 亮明 價目表頁數 5
+    {g:"115g",price:73,perBig:143}
+  ]},
+  { v:"亮明紙品", grp:"美術紙", name:"絪彩紙", t:"美術紙，表面質感以紙樣為準", d:1, f:"", grades:[ // 亮明 價目表頁數 5
+    {g:"110g",price:61,perBig:143},{g:"180g",price:82,perBig:143}
+  ]},
+  { v:"亮明紙品", grp:"美術紙", name:"凡賽斯（亮明）", t:"壓紋美術紙，實際以紙樣為準", d:2, f:"", grades:[ // 亮明 價目表頁數 6
+    {g:"130g",price:44,perBig:110},{g:"190g",price:63,perBig:110},{g:"250g",price:84,perBig:110},{g:"300g",price:100,perBig:110},{g:"350g",price:117,perBig:110}
+  ]},
+  { v:"亮明紙品", grp:"美術紙", name:"美琳紙", t:"美術紙，表面質感以紙樣為準", d:1, f:"", grades:[ // 亮明 價目表頁數 6
+    {g:"120g",price:34,perBig:120},{g:"170g",price:48,perBig:120},{g:"210g",price:61,perBig:120},{g:"260g",price:75,perBig:120},{g:"350g",price:103,perBig:120}
+  ]},
+  { v:"亮明紙品", grp:"美術紙", name:"莎瑪特", t:"美術紙，表面質感以紙樣為準", d:1, f:"", grades:[ // 亮明 價目表頁數 7
+    {g:"115g",price:21,perBig:90},{g:"150g",price:28,perBig:90},{g:"230g",price:53,perBig:90},{g:"300g",price:65,perBig:90}
+  ]},
+  { v:"亮明紙品", grp:"美術紙", name:"淳紙", t:"美術紙，表面質感以紙樣為準", d:1, f:"", grades:[ // 亮明 價目表頁數 7
+    {g:"120g",price:50,perBig:143},{g:"210g",price:90,perBig:143}
+  ]},
+  { v:"亮明紙品", grp:"描圖紙", name:"英國描圖紙（亮明）", t:"半透明描圖紙，實際以紙樣為準", d:0, f:"T", grades:[ // 亮明 價目表頁數 8
+    {g:"112g",price:50,perBig:143},{g:"145g",price:71,perBig:143},{g:"180g",price:90,perBig:143},{g:"220g",price:173,perBig:143}
+  ]},
+  { v:"亮明紙品", grp:"描圖紙", name:"特殊描圖紙", t:"半透明描圖紙，特殊款，實際以紙樣為準", d:0, f:"T", grades:[ // 亮明 價目表頁數 8
+    {g:"110g",price:82,perBig:110},{g:"160g",price:117,perBig:110},{g:"230g",price:167,perBig:110}
+  ]},
+  { v:"亮明紙品", grp:"美術紙", name:"雪芙紙", t:"美術紙，表面質感以紙樣為準", d:1, f:"", grades:[ // 亮明 價目表頁數 9
+    {g:"120g",price:25,perBig:90},{g:"150g",price:30,perBig:90},{g:"200g",price:46,perBig:90},{g:"240g",price:55,perBig:90},{g:"300g",price:67,perBig:90}
+  ]},
+  { v:"亮明紙品", grp:"美術紙", name:"語蝶", t:"美術紙，表面質感以紙樣為準", d:1, f:"", grades:[ // 亮明 價目表頁數 9
+    {g:"120g",price:107,perBig:143},{g:"150g",price:132,perBig:143}
+  ]},
+  { v:"亮明紙品", grp:"卡紙", name:"如意卡", t:"卡紙，表面質感以紙樣為準", d:0, f:"", grades:[ // 亮明 價目表頁數 10
+    {g:"270g",price:109,perBig:143},{g:"330g",price:132,perBig:143}
+  ]},
+  { v:"亮明紙品", grp:"美術紙", name:"米絲緹", t:"美術紙，表面質感以紙樣為準", d:1, f:"", grades:[ // 亮明 價目表頁數 11
+    {g:"120g",price:48,perBig:143},{g:"150g",price:61,perBig:143},{g:"210g",price:84,perBig:143},{g:"320g",price:132,perBig:143}
+  ]},
+  { v:"亮明紙品", grp:"美術紙", name:"芙蓉紙（亮明）", t:"美術紙，表面質感以紙樣為準", d:1, f:"", grades:[ // 亮明 價目表頁數 12
+    {g:"100g",price:17,perBig:143},{g:"120g",price:21,perBig:143},{g:"150g",price:25,perBig:143},{g:"180g",price:30,perBig:143},{g:"200g",price:34,perBig:143},{g:"250g",price:42,perBig:143},{g:"300g",price:50,perBig:143},{g:"360g",price:69,perBig:143},{g:"400g",price:78,perBig:143}
+  ]},
+  { v:"亮明紙品", grp:"美術紙", name:"棉絮紙", t:"棉絮感美術紙，實際以紙樣為準", d:1, f:"", grades:[ // 亮明 價目表頁數 13
+    {g:"120g",price:46,perBig:143},{g:"180g",price:57,perBig:143},{g:"220g",price:80,perBig:143},{g:"240g",price:75,perBig:143},{g:"280g",price:88,perBig:143},{g:"300g",price:109,perBig:143}
+  ]},
+  { v:"亮明紙品", grp:"美術紙", name:"高階彩印", t:"彩色印刷用紙，實際以紙樣為準", d:0, f:"", grades:[ // 亮明 價目表頁數 14
+    {g:"105g",price:25,perBig:143},{g:"130g",price:32,perBig:143},{g:"160g",price:34,perBig:143},{g:"190g",price:40,perBig:143},{g:"210g",price:42,perBig:143},{g:"230g",price:46,perBig:143},{g:"270g",price:57,perBig:143}
+  ]},
+  { v:"亮明紙品", grp:"美術紙", name:"鴛鴦", t:"美術紙，表面質感以紙樣為準", d:1, f:"", grades:[ // 亮明 價目表頁數 15
+    {g:"120g",price:55,perBig:143}
+  ]},
+  { v:"亮明紙品", grp:"美術紙", name:"霓彩紙", t:"美術紙，表面質感以紙樣為準", d:1, f:"", grades:[ // 亮明 價目表頁數 16
+    {g:"105g",price:63,perBig:143},{g:"128g",price:75,perBig:143},{g:"157g",price:94,perBig:143},{g:"209g",price:125,perBig:143}
+  ]},
+  { v:"亮明紙品", grp:"美術紙", name:"凝雪紙", t:"美術紙，表面質感以紙樣為準", d:1, f:"", grades:[ // 亮明 價目表頁數 16
+    {g:"105g",price:63,perBig:143},{g:"128g",price:75,perBig:143},{g:"157g",price:94,perBig:143},{g:"209g",price:125,perBig:143}
+  ]},
+  { v:"亮明紙品", grp:"美術紙", name:"彩虹萊妮紙", t:"萊妮紋色紙，實際以紙樣為準", d:2, f:"", grades:[ // 亮明 價目表頁數 －
+    {g:"120g",price:40,perBig:143},{g:"240g",price:80,perBig:143}
+  ]},
+  { v:"亮明紙品", grp:"美術紙", name:"竹紙", t:"美術紙，表面質感以紙樣為準", d:1, f:"", grades:[ // 亮明 價目表頁數 －
+    {g:"180g",price:42,perBig:143},{g:"210g",price:50,perBig:143},{g:"240g",price:57,perBig:143},{g:"270g",price:65,perBig:143},{g:"330g",price:80,perBig:143}
+  ]},
+  { v:"亮明紙品", grp:"美術紙", name:"晶彩紙（亮明）", t:"美術紙，表面質感以紙樣為準", d:1, f:"", grades:[ // 亮明 價目表頁數 －
+    {g:"115g",price:32,perBig:110},{g:"170g",price:46,perBig:110},{g:"200g",price:53,perBig:110},{g:"250g",price:65,perBig:110}
+  ]},
+  { v:"亮明紙品", grp:"美術紙", name:"水彩紙（亮明）", t:"水彩紋理，實際以紙樣為準", d:2, f:"", grades:[ // 亮明 價目表頁數 －
+    {g:"140g",price:59,perBig:143},{g:"200g",price:84,perBig:143},{g:"250g",price:103,perBig:143},{g:"300g",price:123,perBig:143},{g:"350g",price:121,perBig:120}
+  ]},
+  { v:"亮明紙品", grp:"美術紙", name:"雪綿紙", t:"美術紙，表面質感以紙樣為準", d:1, f:"", grades:[ // 亮明 價目表頁數 －
+    {g:"120g",price:88,perBig:110},{g:"250g",price:180,perBig:110},{g:"350g",price:250,perBig:110}
+  ]},
+  { v:"亮明紙品", grp:"美術紙", name:"麗仕萊妮紙", t:"萊妮紋，實際以紙樣為準", d:2, f:"", grades:[ // 亮明 價目表頁數 20
+    {g:"120g",price:25,perBig:90},{g:"200g",price:61,perBig:143},{g:"240g",price:73,perBig:143},{g:"300g",price:90,perBig:143}
+  ]},
+  { v:"亮明紙品", grp:"美術紙", name:"麗仕安格紙", t:"安格紋（直條紋），實際以紙樣為準", d:2, f:"", grades:[ // 亮明 價目表頁數 21
+    {g:"120g",price:40,perBig:143},{g:"200g",price:61,perBig:143},{g:"300g",price:90,perBig:143}
+  ]},
+  { v:"亮明紙品", grp:"美術紙", name:"麗仕雲波紙", t:"雲波壓紋，實際以紙樣為準", d:2, f:"", grades:[ // 亮明 價目表頁數 21
+    {g:"120g",price:40,perBig:143},{g:"200g",price:61,perBig:143},{g:"300g",price:90,perBig:143}
+  ]},
+  { v:"亮明紙品", grp:"卡紙", name:"璀璨卡（亮明）", t:"卡紙，表面質感以紙樣為準", d:0, f:"", grades:[ // 亮明 價目表頁數 22
+    {g:"120g",price:23,perBig:143},{g:"160g",price:30,perBig:143},{g:"180g",price:34,perBig:143},{g:"200g",price:36,perBig:143},{g:"230g",price:42,perBig:143},{g:"250g",price:46,perBig:143}
+  ]},
+  { v:"亮明紙品", grp:"卡紙", name:"雪柔象牙紙", t:"卡紙，表面質感以紙樣為準", d:0, f:"", grades:[ // 亮明 價目表頁數 22
+    {g:"120g",price:25,perBig:143},{g:"150g",price:32,perBig:143},{g:"190g",price:38,perBig:143},{g:"230g",price:48,perBig:143}
+  ]},
+  { v:"亮明紙品", grp:"卡紙", name:"白雪3號紙", t:"卡紙，表面質感以紙樣為準", d:0, f:"", grades:[ // 亮明 價目表頁數 23
+    {g:"120g",price:25,perBig:90},{g:"180g",price:55,perBig:143},{g:"250g",price:73,perBig:143},{g:"315g",price:63,perBig:90},{g:"370g",price:88,perBig:90},{g:"490g",price:115,perBig:90},{g:"640g",price:140,perBig:90}
+  ]},
+  { v:"亮明紙品", grp:"環保紙", name:"環保萊雅紙", t:"環保紙，表面質感以紙樣為準", d:1, f:"", grades:[ // 亮明 價目表頁數 24
+    {g:"240g",price:88,perBig:143},{g:"270g",price:98,perBig:143},{g:"300g",price:109,perBig:143},{g:"350g",price:125,perBig:143}
+  ]},
+  { v:"亮明紙品", grp:"卡紙", name:"白雪2號紙", t:"卡紙，表面質感以紙樣為準", d:0, f:"", grades:[ // 亮明 價目表頁數 24
+    {g:"160g",price:48,perBig:143},{g:"180g",price:53,perBig:143},{g:"210g",price:61,perBig:143},{g:"240g",price:70,perBig:143},{g:"315g",price:92,perBig:143}
+  ]},
+  { v:"亮明紙品", grp:"美術紙", name:"皓月", t:"美術紙，表面質感以紙樣為準", d:1, f:"", grades:[ // 亮明 價目表頁數 25
+    {g:"120g",price:25,perBig:143},{g:"150g",price:32,perBig:143},{g:"190g",price:38,perBig:143},{g:"230g",price:46,perBig:143},{g:"270g",price:55,perBig:143}
+  ]},
+  { v:"亮明紙品", grp:"美術紙", name:"新儷紋紙", t:"壓紋紙，實際以紙樣為準", d:2, f:"", grades:[ // 亮明 價目表頁數 25
+    {g:"115g",price:28,perBig:143}
+  ]},
+  { v:"亮明紙品", grp:"卡紙", name:"荷蘭卡", t:"卡紙，表面質感以紙樣為準", d:0, f:"", grades:[ // 亮明 價目表頁數 25
+    {g:"160g",price:23,perBig:143},{g:"210g",price:30,perBig:143},{g:"230g",price:36,perBig:143}
+  ]},
+  { v:"亮明紙品", grp:"美術紙", name:"海洋之心", t:"美術紙，表面質感以紙樣為準", d:1, f:"", grades:[ // 亮明 價目表頁數 26
+    {g:"120g",price:71,perBig:143},{g:"240g",price:138,perBig:143}
+  ]},
+  { v:"亮明紙品", grp:"珠光紙", name:"星影", t:"珠光／金屬感紙，表面質感以紙樣為準", d:0, f:"M", grades:[ // 亮明 價目表頁數 27
+    {g:"120g",price:46,perBig:143},{g:"150g",price:50,perBig:143},{g:"190g",price:57,perBig:143},{g:"230g",price:63,perBig:143},{g:"270g",price:71,perBig:143}
+  ]},
+  { v:"亮明紙品", grp:"珠光紙", name:"銀星紙（亮明）", t:"珠光／金屬感紙，表面質感以紙樣為準", d:0, f:"M", grades:[ // 亮明 價目表頁數 28
+    {g:"120g",price:44,perBig:143},{g:"250g",price:96,perBig:143}
+  ]},
+  { v:"亮明紙品", grp:"珠光紙", name:"星鑽紙", t:"珠光／金屬感紙，表面質感以紙樣為準", d:0, f:"M", grades:[ // 亮明 價目表頁數 29
+    {g:"120g",price:65,perBig:143},{g:"150g",price:71,perBig:143},{g:"200g",price:86,perBig:143},{g:"240g",price:80,perBig:110},{g:"300g",price:107,perBig:143}
+  ]},
+  { v:"亮明紙品", grp:"珠光紙", name:"金星紙", t:"珠光／金屬感紙，表面質感以紙樣為準", d:0, f:"M", grades:[ // 亮明 價目表頁數 30
+    {g:"120g",price:88,perBig:143},{g:"240g",price:142,perBig:143}
+  ]},
+  { v:"亮明紙品", grp:"珠光紙", name:"星塵紙", t:"珠光／金屬感紙，表面質感以紙樣為準", d:0, f:"M", grades:[ // 亮明 價目表頁數 30
+    {g:"120g",price:63,perBig:143},{g:"240g",price:109,perBig:143}
+  ]},
+  { v:"亮明紙品", grp:"美術紙", name:"華絨紙", t:"美術紙，表面質感以紙樣為準", d:1, f:"", grades:[ // 亮明 價目表頁數 31
+    {g:"130g",price:73,perBig:143}
+  ]},
+  { v:"亮明紙品", grp:"美術紙", name:"紙風車", t:"美術紙，表面質感以紙樣為準", d:1, f:"", grades:[ // 亮明 價目表頁數 32
+    {g:"120g",price:61,perBig:143}
+  ]},
+  { v:"亮明紙品", grp:"美術紙", name:"彩絲紙", t:"美術紙，表面質感以紙樣為準", d:1, f:"", grades:[ // 亮明 價目表頁數 32
+    {g:"110g",price:67,perBig:143}
+  ]},
+  { v:"亮明紙品", grp:"珠光紙", name:"珍珠萊妮", t:"萊妮紋，實際以紙樣為準", d:2, f:"M", grades:[ // 亮明 價目表頁數 33
+    {g:"120g",price:50,perBig:143}
+  ]},
+  { v:"亮明紙品", grp:"美術紙", name:"斜織紋", t:"斜織壓紋，實際以紙樣為準", d:2, f:"", grades:[ // 亮明 價目表頁數 33
+    {g:"120g",price:50,perBig:143}
+  ]},
+  { v:"亮明紙品", grp:"美術紙", name:"帕絲紋", t:"壓紋紙，實際以紙樣為準", d:2, f:"", grades:[ // 亮明 價目表頁數 34
+    {g:"120g",price:50,perBig:90}
+  ]},
+  { v:"亮明紙品", grp:"美術紙", name:"拉絲紋", t:"拉絲壓紋，實際以紙樣為準", d:2, f:"", grades:[ // 亮明 價目表頁數 34
+    {g:"120g",price:50,perBig:143}
+  ]},
+  { v:"亮明紙品", grp:"美術紙", name:"麗絲紋", t:"壓紋紙，實際以紙樣為準", d:2, f:"", grades:[ // 亮明 價目表頁數 35
+    {g:"120g",price:50,perBig:143}
+  ]},
+  { v:"亮明紙品", grp:"美術紙", name:"牛津紙（亮明）", t:"布紋質感，實際以紙樣為準", d:2, f:"", grades:[ // 亮明 價目表頁數 35
+    {g:"120g",price:50,perBig:90}
+  ]},
+  { v:"亮明紙品", grp:"美術紙", name:"宙斯紙", t:"美術紙，表面質感以紙樣為準", d:1, f:"", grades:[ // 亮明 價目表頁數 36
+    {g:"120g",price:53,perBig:143}
+  ]},
+  { v:"亮明紙品", grp:"美術紙", name:"彩藝紙", t:"美術紙，表面質感以紙樣為準", d:1, f:"", grades:[ // 亮明 價目表頁數 37
+    {g:"120g",price:38,perBig:143},{g:"240g",price:73,perBig:143}
+  ]},
+  { v:"亮明紙品", grp:"美術紙", name:"星語紙", t:"美術紙，表面質感以紙樣為準", d:1, f:"", grades:[ // 亮明 價目表頁數 37
+    {g:"110g",price:61,perBig:143}
+  ]},
+  { v:"亮明紙品", grp:"美術紙", name:"進口羊皮紙", t:"仿羊皮紙，實際以紙樣為準", d:1, f:"", grades:[ // 亮明 價目表頁數 38
+    {g:"180g",price:50,perBig:90}
+  ]},
+  { v:"亮明紙品", grp:"美術紙", name:"香草紙（亮明）", t:"美術紙，表面質感以紙樣為準", d:1, f:"", grades:[ // 亮明 價目表頁數 38
+    {g:"116g",price:75,perBig:143},{g:"209g",price:132,perBig:143}
+  ]},
+  { v:"亮明紙品", grp:"美術紙", name:"雲絲紙（亮明）", t:"絲紋美術紙，實際以紙樣為準", d:2, f:"", grades:[ // 亮明 價目表頁數 39
+    {g:"160g",price:61,perBig:120},{g:"200g",price:75,perBig:120},{g:"215g",price:107,perBig:120},{g:"240g",price:90,perBig:120},{g:"280g",price:144,perBig:120},{g:"360g",price:180,perBig:120}
+  ]},
+  { v:"亮明紙品", grp:"美術紙", name:"美術紙（亮明）", t:"美術紙，表面質感以紙樣為準", d:1, f:"", grades:[ // 亮明 價目表頁數 40
+    {g:"180g",price:65,perBig:143}
+  ]},
+  { v:"亮明紙品", grp:"美術紙", name:"和風（亮明）", t:"美術紙，表面質感以紙樣為準", d:1, f:"", grades:[ // 亮明 價目表頁數 41
+    {g:"116g",price:88,perBig:143}
+  ]},
+  { v:"亮明紙品", grp:"美術紙", name:"櫻花", t:"美術紙，表面質感以紙樣為準", d:1, f:"", grades:[ // 亮明 價目表頁數 41
+    {g:"233g",price:180,perBig:143}
+  ]},
+  { v:"亮明紙品", grp:"色紙", name:"麗彩象牙紙", t:"象牙色紙，實際以紙樣為準", d:0, f:"", grades:[ // 亮明 價目表頁數 42～43
+    {g:"180g",price:67,perBig:143},{g:"250g",price:78,perBig:143},{g:"315g",price:115,perBig:143},{g:"410g",price:144,perBig:143}
+  ]},
+  { v:"亮明紙品", grp:"美術紙", name:"美迪紙", t:"美術紙，表面質感以紙樣為準", d:1, f:"", grades:[ // 亮明 價目表頁數 43
+    {g:"120g",price:42,perBig:143},{g:"220g",price:67,perBig:143}
+  ]},
+  { v:"亮明紙品", grp:"美術紙", name:"綺麗紙", t:"美術紙，表面質感以紙樣為準", d:1, f:"", grades:[ // 亮明 價目表頁數 44
+    {g:"120g",price:44,perBig:143},{g:"240g",price:61,perBig:143}
+  ]},
+  { v:"亮明紙品", grp:"美術紙", name:"木紋紙（亮明）", t:"木紋壓紋，實際以紙樣為準", d:2, f:"", grades:[ // 亮明 價目表頁數 45
+    {g:"120g",price:44,perBig:143},{g:"240g",price:84,perBig:143}
+  ]},
+  { v:"亮明紙品", grp:"美術紙", name:"雅紋紙", t:"壓紋紙，實際以紙樣為準", d:2, f:"", grades:[ // 亮明 價目表頁數 45
+    {g:"120g",price:44,perBig:143},{g:"240g",price:84,perBig:143}
+  ]},
+  { v:"亮明紙品", grp:"美術紙", name:"羊皮紙", t:"仿羊皮紙，實際以紙樣為準", d:1, f:"", grades:[ // 亮明 價目表頁數 46
+    {g:"150g",price:42,perBig:143}
+  ]},
+  { v:"亮明紙品", grp:"美術紙", name:"飛雪紙", t:"美術紙，表面質感以紙樣為準", d:1, f:"", grades:[ // 亮明 價目表頁數 46
+    {g:"120g",price:44,perBig:143},{g:"240g",price:84,perBig:143}
+  ]},
+  { v:"亮明紙品", grp:"卡紙", name:"翡翠卡", t:"卡紙，表面質感以紙樣為準", d:0, f:"", grades:[ // 亮明 價目表頁數 47
+    {g:"300g",price:48,perBig:90},{g:"350g",price:55,perBig:90}
+  ]},
+  { v:"亮明紙品", grp:"再生紙", name:"再生書卡紙", t:"再生卡紙，實際以紙樣為準", d:1, f:"", grades:[ // 亮明 價目表頁數 47
+    {g:"220g",price:38,perBig:143},{g:"300g",price:50,perBig:143},{g:"350g",price:59,perBig:143}
+  ]},
+  { v:"亮明紙品", grp:"美術紙", name:"彩紋紙", t:"美術紙，表面質感以紙樣為準", d:1, f:"", grades:[ // 亮明 價目表頁數 48～49
+    {g:"150g",price:40,perBig:143},{g:"180g",price:55,perBig:143}
+  ]},
+  { v:"亮明紙品", grp:"美術紙", name:"粉彩紙（亮明）", t:"美術紙，表面質感以紙樣為準", d:1, f:"", grades:[ // 亮明 價目表頁數 50
+    {g:"150g",price:42,perBig:143}
+  ]},
+  { v:"亮明紙品", grp:"美術紙", name:"丹迪紙（亮明）", t:"美術紙，表面質感以紙樣為準", d:1, f:"", grades:[ // 亮明 價目表頁數 51
+    {g:"150g",price:42,perBig:143}
+  ]},
+  { v:"亮明紙品", grp:"美術紙", name:"琉璃", t:"美術紙，表面質感以紙樣為準", d:1, f:"", grades:[ // 亮明 價目表頁數 53
+    {g:"120g",price:78,perBig:90}
+  ]},
+  { v:"亮明紙品", grp:"卡紙", name:"精緻黑卡", t:"黑色卡紙，實際以紙樣為準", d:0, f:"", grades:[ // 亮明 價目表頁數 54
+    {g:"120g",price:38,perBig:143},{g:"150g",price:46,perBig:143},{g:"200g",price:63,perBig:143},{g:"250g",price:75,perBig:143},{g:"300g",price:92,perBig:143},{g:"350g",price:107,perBig:143},{g:"400g",price:125,perBig:143}
+  ]},
+  { v:"亮明紙品", grp:"卡紙", name:"進口黑卡", t:"黑色卡紙，實際以紙樣為準", d:0, f:"", grades:[ // 亮明 價目表頁數 54
+    {g:"120g",price:28,perBig:143},{g:"150g",price:38,perBig:143},{g:"200g",price:42,perBig:143},{g:"250g",price:48,perBig:143},{g:"300g",price:57,perBig:143},{g:"350g",price:65,perBig:143},{g:"400g",price:75,perBig:143},{g:"450g",price:84,perBig:143},{g:"500g",price:103,perBig:143}
+  ]},
+  { v:"亮明紙品", grp:"珠光紙", name:"金銀卡", t:"金屬色卡紙，實際以紙樣為準", d:0, f:"M", grades:[ // 亮明 價目表頁數 55
+    {g:"125g",price:73,perBig:143},{g:"153g",price:48,perBig:90},{g:"275g",price:67,perBig:90}
+  ]},
+  { v:"亮明紙品", grp:"牛皮紙", name:"牛皮紙（亮明）", t:"牛皮紙，實際以紙樣為準", d:1, f:"", grades:[ // 亮明 價目表頁數 56
+    {g:"175g",price:28,perBig:143},{g:"250g",price:34,perBig:143},{g:"300g",price:40,perBig:143},{g:"335g",price:46,perBig:143},{g:"400g",price:55,perBig:143},{g:"440g",price:59,perBig:143}
+  ]},
+  { v:"亮明紙品", grp:"卡紙", name:"元氣卡", t:"卡紙，表面質感以紙樣為準", d:0, f:"", grades:[ // 亮明 價目表頁數 56
+    {g:"300g",price:32,perBig:90},{g:"350g",price:38,perBig:90}
+  ]},
+  { v:"亮明紙品", grp:"環保紙", name:"環保紙（亮明）", t:"環保紙，表面質感以紙樣為準", d:1, f:"", grades:[ // 亮明 價目表頁數 56
+    {g:"216g",price:105,perBig:110},{g:"298g",price:163,perBig:110}
   ]}
 ];
 
